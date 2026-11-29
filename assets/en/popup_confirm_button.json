@@ -1,0 +1,20 @@
+{
+  "task": "popup",
+  "element": "confirm_button",
+  "lang": "en",
+  "roi": {
+    "x": 590,
+    "y": 474,
+    "w": 70,
+    "h": 20
+  },
+  "masks": [],
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "",
+  "capture_date": "2026-11-16",
+  "tool": "template_capture.py 0.1.0"
+}

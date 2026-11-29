@@ -1,0 +1,20 @@
+{
+  "task": "cash",
+  "element": "shop_confirm_free",
+  "lang": "en",
+  "roi": {
+    "x": 830,
+    "y": 431,
+    "w": 52,
+    "h": 22
+  },
+  "masks": [],
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "",
+  "capture_date": "2026-11-16",
+  "tool": "template_capture.py 0.1.0"
+}

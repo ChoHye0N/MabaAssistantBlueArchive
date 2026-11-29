@@ -1,0 +1,20 @@
+{
+  "task": "battle_pass",
+  "element": "mission_title",
+  "lang": "en",
+  "roi": {
+    "x": 642,
+    "y": 77,
+    "w": 66,
+    "h": 20
+  },
+  "masks": [],
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "",
+  "capture_date": "2026-11-15",
+  "tool": "template_capture.py 0.1.0"
+}

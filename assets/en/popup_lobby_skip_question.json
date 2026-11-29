@@ -1,0 +1,21 @@
+{
+  "task": "popups",
+  "element": "lobby_skip_question",
+  "lang": "en",
+  "roi": {
+    "x": 603,
+    "y": 320,
+    "w": 70,
+    "h": 36
+  },
+  "masks": [],
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "",
+  "capture_date": "2026-11-26",
+  "tool": "template_capture.py 0.1.0",
+  "notes": "'Skip?' of the memorial lobby start animation; keep the popup threshold at 0.95 (the quit dialog looks alike)."
+}

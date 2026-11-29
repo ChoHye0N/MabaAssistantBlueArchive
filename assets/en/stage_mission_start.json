@@ -1,0 +1,20 @@
+{
+  "task": "stage",
+  "element": "mission_start",
+  "lang": "en",
+  "roi": {
+    "x": 824,
+    "y": 520,
+    "w": 224,
+    "h": 32
+  },
+  "masks": [],
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "",
+  "capture_date": "2026-11-15",
+  "tool": "template_capture.py 0.1.0"
+}

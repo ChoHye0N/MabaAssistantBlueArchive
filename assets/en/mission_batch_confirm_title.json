@@ -1,0 +1,20 @@
+{
+  "task": "spend_mission",
+  "element": "batch_confirm_title",
+  "lang": "en",
+  "roi": {
+    "x": 520,
+    "y": 84,
+    "w": 240,
+    "h": 34
+  },
+  "masks": [],
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "",
+  "capture_date": "2026-11-24",
+  "tool": "template_capture.py 0.1.0"
+}

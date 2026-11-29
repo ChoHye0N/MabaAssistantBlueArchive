@@ -1,0 +1,20 @@
+{
+  "task": "battle",
+  "element": "complete_ok",
+  "lang": "en",
+  "roi": {
+    "x": 1112,
+    "y": 636,
+    "w": 106,
+    "h": 46
+  },
+  "masks": [],
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "",
+  "capture_date": "2026-11-24",
+  "tool": "template_capture.py 0.1.0"
+}

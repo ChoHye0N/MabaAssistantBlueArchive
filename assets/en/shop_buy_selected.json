@@ -1,0 +1,20 @@
+{
+  "task": "shop",
+  "element": "buy_selected",
+  "lang": "en",
+  "roi": {
+    "x": 1102,
+    "y": 641,
+    "w": 92,
+    "h": 38
+  },
+  "masks": [],
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "",
+  "capture_date": "2026-11-15",
+  "tool": "template_capture.py 0.1.0"
+}

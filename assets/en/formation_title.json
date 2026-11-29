@@ -1,0 +1,21 @@
+{
+  "task": "formation",
+  "element": "title",
+  "lang": "en",
+  "roi": {
+    "x": 100,
+    "y": 4,
+    "w": 96,
+    "h": 40
+  },
+  "masks": [],
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "",
+  "capture_date": "2026-11-24",
+  "tool": "template_capture.py 0.1.0",
+  "notes": "\"Format\" only: the whole word is wider than the search area of the tasks."
+}
