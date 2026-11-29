@@ -79,13 +79,13 @@ Release builds ask GitHub at start whether something new exists. A new program v
 | Feature | Description |
 |:---|:---|
 | Scheduled Execution | Scheduled runs after the server reset or at a set time each day |
-| Game Launch | Starts the game (Steam or emulator) when it is off, closes it afterwards (optional) |
+| Game Launch | Starts the game (Steam or emulator) when it is off, closes it afterwards (optional). Waits without tapping while a loading screen shows on the way in |
 | Recovery | Tries failed tasks once more at the end of a run (never after a sweep or a battle had already started); starts the game again through Steam when it closed during a run |
 | Run Summary | Reads AP, credits and pyroxene before and after a run and shows what the run gained and spent (select "Resources before the run" together with the account record) |
 | Notification | A Windows notification when a run ends |
 | Stop Key | `Ctrl+Alt+S` stops a run from any window |
 | After a Run | Closes the program or turns the PC off when a run ends (optional; turning the PC off can be cancelled for 60 seconds) |
-| Popup Handling | Login notices, attendance, reward and battle result popups, handled by one global handler |
+| Popup Handling | Login notices, attendance, reward and battle result popups, handled by one global handler; notices it does not know (expiring items, network notices) are closed too, and the run goes on |
 | Battle Automation | Keeps AUTO and 3x speed on in battles |
 | Story Skip | Stories are only skipped, never read |
 | Task Configuration | Enable each task and set its details |
@@ -93,6 +93,7 @@ Release builds ask GitHub at start whether something new exists. A new program v
 | Task Profiles | Save and switch sets of selected tasks, their settings and run order |
 | AP Purchase | Buy AP with pyroxene within a price limit and a count (off by default, runs only when selected) |
 | Display Language | Program UI in Korean and English (**Display language** in the settings; defaults to the Windows language) |
+| Game Language | Korean and English game clients (**Game language** in the settings; the log says so when the game seems to be in another language) |
 | Template Override | Custom screen-recognition templates |
 
 ## ✦ Architecture
@@ -167,11 +168,11 @@ Run `MabaAssistantBlueArchive.exe`.
 - Check the tasks to run on the Tasks tab. Clicking a task shows its description and settings on the right; drag the grip to change the order.
 - Starting with the game on its main screen is recommended.
 - To start the game automatically, use **Launch** in the settings. The Steam version is started through Steam; for an emulator, enter its executable and arguments. Scheduled runs use them too.
-- Enter the names of students to invite exactly as the game shows them. Example (Korean client): `아루, 히나(수영복)`
+- Enter the names of students to invite exactly as the game shows them. Example: `Aru, Hina (Swimsuit)` in the English client, `아루, 히나(수영복)` in the Korean client
 
 ### Template Customization
 
-The default screen-recognition templates are based on the Korean client.
+The default screen-recognition templates cover the Korean and English clients. Set **Game language** in the settings to the language of the game client.
 
 If recognition fails because of a different screen layout or UI, capture the templates again with the [template capture tool](tools/README.md).
 

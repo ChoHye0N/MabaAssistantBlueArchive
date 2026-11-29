@@ -4,7 +4,7 @@ Open items first; finished ones are kept below as a record of what was verified 
 
 ## Open
 ### M3: OCR-dependent tasks
-- [ ] Other languages
+- [ ] Other languages: Traditional Chinese and Thai (English is done, see below)
 - [ ] Decide how the AP collected from the mailbox is spent (owner, later)
 - [ ] Push campaign areas that are not cleared yet (grid maps: team movement per stage, from a written stage guide)
 - [ ] Schedule by owned students (`schedule_rooms`): run in the game on 2026-11-13 with twelve locations (one look round, rooms with three owned students run, no list scrolling). Open: a run with the setting off, a planned room that no longer opens, unit tests of the step with fakes. Preferring particular students is not planned yet
@@ -21,7 +21,8 @@ Open items first; finished ones are kept below as a record of what was verified 
 - [ ] A frozen game whose window stays (a closed game is started again, see below)
 - [ ] Second try of a sweeping task (bounty, commissions, scrimmage, event, missions; written 2026-11-14): verify in the game that a failure before the confirm click is repeated and one after it is not; whether entering an event story stage spends AP before the sortie is open
 - [ ] See the notification at the end of a run (the run that raised it ended normally on 2026-11-14; the notice itself was not looked at), and the change of resources after a run that spends (two read-only tasks gave 0, 0, 0)
-- [ ] Check the English UI in the running GUI (text length in the settings layout); English game client support (templates, `strings/en.json`) is separate
+- [ ] Check the English UI in the running GUI (text length in the settings layout)
+- [x] English game client: full template set and `strings/en.json`; every daily ran in the English client (2026-11-24 to 2026-11-29)
 - [x] Stop key Ctrl+Alt+S: stopped a run from the GUI with the game in front, 2026-11-14 (not tried with the game run as administrator)
 - [x] A game closed in the middle of a run: started again through Steam, and the failed task (`retry`) ran once more and succeeded, 2026-11-14 with the account record task
 - [x] Program update from inside the program: a separate updater, packages per part (`docs/notes/updates.md`)
@@ -30,7 +31,7 @@ Open items first; finished ones are kept below as a record of what was verified 
 
 ### Ideas from a survey of other tools (2026-11-14, not started)
 Each needs a decision or a look at the real game first.
-- [ ] Start-up while the game downloads a patch: the taps give up after `max_taps`; keep waiting while the progress bar moves
+- [x] Start-up loading: no taps while 'Now Loading' shows, outside `max_taps`, at most 15 minutes (2026-11-24); whether a big patch download shows that text is **verify**
 - [ ] A second slot a day for tasks that come back (cafe visitors change twice a day, **verify**)
 - [ ] Tactical challenge: choose the opponent by level and rank read with OCR, stop at rank 1
 - [ ] Cafe: invite by relationship rank or the starred list instead of names

@@ -75,6 +75,7 @@ Later logins skip the attendance screens. An "expiring items" notice can follow 
 | Relationship rank up | A tap; Esc does nothing. Seen after a schedule. In the cafe **verify** |
 | Reward and sweep results | Popups, see `popups/` |
 | Quit question | Esc on the main screen, or `WM_CLOSE`. Its text looks like the skip question |
+| Other notices (expiring event items, "network unavailable (1000x)") | They darken the page under them like any window; a tap at the top edge or Esc closes them |
 
 ## Events
 Banners at the top left of the campaign hub, newest first. There are two kinds:
@@ -82,7 +83,9 @@ Banners at the top left of the campaign hub, newest first. There are two kinds:
 - Story events have Story and Quest tabs; some also have a Challenge tab, which moves the Quest tab (2026-11-10 event: two tabs). First visit: a play guide opens, and a story stage that gives a student shows its introduction screen.
 - Other events (seen: a settlement event) have a shop and links to missions and commissions, with no stages of their own. AP spending skips them.
 
-An event whose play period ended still opens and says so.
+An event whose play period ended still opens and says so, in place of the stage list.
+
+A story stage with a battle can start the battle with a fixed team, without the formation screen (2026-11-24). Some events draw a divider between the white Story/Quest/Challenge tabs, so the white tab bar is not one area (2026-11-24).
 
 **Pyroxene purchases.** AP: the + beside AP on the main screen sells 120 AP (30 pyroxene at first, 20 a day); AP stops at 999. Shop "refresh now" (bottom right of the shop) renews the purchase counts, not the items (40 pyroxene at first, 3 a day). Both ask before spending.
 
