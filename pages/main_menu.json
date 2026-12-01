@@ -15,6 +15,7 @@
   "clear_tap": { "x": 300, "y": 2 },
   "enter": {
     "tap": { "x": 640, "y": 100 },
+    "still_tap": { "x": 1250, "y": 40 },
     "screens": [
       { "when": { "template": "title_menu_button.png", "roi": { "x": 10, "y": 600, "w": 120, "h": 70 }, "threshold": 0.9 }, "tap": { "x": 305, "y": 531 } }
     ],

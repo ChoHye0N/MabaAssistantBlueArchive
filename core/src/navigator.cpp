@@ -294,6 +294,8 @@ NavResult Navigator::EnterGame() {
     std::string last_error;
     std::chrono::milliseconds loading{0};  // time spent on loading screens, outside the tap count
     bool loading_logged = false;
+    Frame tapped_on;          // the screen of the last tap
+    bool still_tapped = false;  // the last tap was the one for an unchanged screen
 
     while (true) {
         bool recognized = false;
@@ -332,13 +334,23 @@ NavResult Navigator::EnterGame() {
 
         Point tap = enter.tap;
         std::string where = "start-up screen";
+        bool known_screen = false;
         for (const EnterTap& screen : enter.screens) {
             if (matcher_.Find(obs.frame, screen.when).found) {
                 tap = screen.tap;
                 where = "start-up screen (" + screen.when.file + ")";
+                known_screen = true;
                 break;
             }
         }
+        // The last tap changed nothing: something it cannot reach (a window) may be in the way.
+        const bool unchanged = !tapped_on.empty() && ChangedShare(tapped_on, obs.frame) < options_.settle.max_changed;
+        still_tapped = enter.still_tap && !known_screen && unchanged && !still_tapped;
+        if (still_tapped) {
+            tap = *enter.still_tap;
+            where += " (unchanged)";
+        }
+        tapped_on = obs.frame;
         Log(log_, LogLevel::kInfo, where + ", tapping");
         // A game that is still loading does not answer for a while and refuses input then. Such a
         // tap counts like one that changed nothing: the next round tries again, up to the cap.

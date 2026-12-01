@@ -81,6 +81,8 @@ PageDef ParsePageJson(const json& root) {
                                          ParsePoint(Require(entry, "tap", si), si + ".tap")});
             }
         }
+        if (auto p = it->find("still_tap"); p != it->end() && !p->is_null())
+            enter.still_tap = ParsePoint(*p, at + ".still_tap");
         if (auto l = it->find("loading"); l != it->end()) {
             if (!l->is_array()) throw ParseError(at + ": 'loading' must be an array");
             for (std::size_t i = 0; i < l->size(); ++i)

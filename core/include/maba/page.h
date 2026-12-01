@@ -49,6 +49,9 @@ struct EnterSpec {
     // count against `max_taps` (a long patch download), but all such waiting is capped.
     std::vector<TemplateRef> loading;
     std::chrono::milliseconds max_loading{900000};
+    // Tapped instead of `tap` when the screen did not change since the last tap (a window that a
+    // tap at `tap` does not close): a blank spot, outside windows. Taps then alternate.
+    std::optional<Point> still_tap;
 };
 
 struct PageDef {

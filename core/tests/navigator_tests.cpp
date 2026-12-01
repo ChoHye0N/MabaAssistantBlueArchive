@@ -172,6 +172,23 @@ MABA_TEST(EnterGameTriesAgainWhenATapIsRefused) {
     CHECK(rig.controller.clicks.size() == 1);
 }
 
+MABA_TEST(EnterGameTapsElsewhereWhenTheScreenStaysTheSame) {
+    NavRig rig;
+    // A window over the main screen that the start-up tap does not reach: after a tap that
+    // changed nothing the blank spot is tapped, which closes it.
+    maba::EnterSpec enter{{640, 100}, {}, 6, std::chrono::milliseconds{100}};
+    enter.still_tap = maba::Point{1250, 40};
+    rig.pages["main_menu"].enter = enter;
+    rig.controller.scene = NavRig::kUnknownScene;
+    rig.controller.clicks_to.push_back({NavRig::kUnknownScene, {1250, 40}, NavRig::kMainScene});
+    const maba::NavResult r = rig.Nav().EnterGame();
+    CHECK(r.ok && r.page == "main_menu");
+    CHECK(rig.controller.clicks.size() == 2);
+    if (rig.controller.clicks.size() == 2) CHECK(rig.controller.clicks[0].x == 640 && rig.controller.clicks[1].x == 1250);
+    CHECK(maba::ParsePage(R"({"id": "p", "anchors": [{"template": "a.png"}],
+        "enter": {"tap": {"x": 1, "y": 1}, "still_tap": {"x": 2, "y": 2}}})").ok);
+}
+
 MABA_TEST(EnterGameGivesUpAfterMaxTaps) {
     NavRig rig;
     rig.pages["main_menu"].enter = maba::EnterSpec{{640, 100}, {}, 5, std::chrono::milliseconds{100}};
