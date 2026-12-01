@@ -119,6 +119,9 @@ public:
     const std::map<std::string, PageDef>& Pages() const { return pages_; }
     const NavigatorOptions& Options() const { return options_; }
     const Frame& LastFrame() const { return last_frame_; }
+    // Looks in a row that captured no frame (the window or the emulator is gone, or the capture
+    // broke); 0 after a look with a frame.
+    int CaptureFailures() const { return capture_failures_; }
     bool Cancelled() const { return options_.cancel && options_.cancel->load(); }
 
 private:
@@ -138,6 +141,7 @@ private:
     NavigatorOptions options_;
     LogFn log_;
     Frame last_frame_;
+    int capture_failures_ = 0;
     std::optional<std::chrono::milliseconds> waited_at_;  // last seen on a waited-out page
 };
 

@@ -47,6 +47,9 @@ namespace {
 
 constexpr int kNumberCropMargin = 16;
 constexpr int kGoneLooks = 4;  // a pressed button is not recognized for a moment: that is not gone
+// Looks in a row without a frame that end a task at once: a long wait on a closed game would
+// otherwise run to its cap (minutes) before the run starts the game again.
+constexpr int kLostLooks = 5;
 constexpr int kReadNumberRetries = 3;
 constexpr milliseconds kReadNumberRetryWait{1500};
 
@@ -865,6 +868,11 @@ TaskRunner::Flow TaskRunner::RunSteps(const std::vector<Step>& steps, Context& c
     for (std::size_t i = 0; i < steps.size(); ++i) {
         const Step& s = steps[i];
         if (Cancelled()) return Flow::kCancel;
+        if (nav_.CaptureFailures() >= kLostLooks) {
+            ctx.error = "the game screen could not be captured " + std::to_string(nav_.CaptureFailures()) +
+                        " times in a row (is the game closed?)";
+            return Flow::kFail;
+        }
         if (s.action != StepAction::kIf && s.when && !Holds(*s.when, ctx)) continue;
         Log(log_, LogLevel::kDebug,
             std::string(ToString(s.action)) + (s.templ ? " " + Substitute(*s.templ, ctx.each_value).file : "") +
@@ -1049,6 +1057,8 @@ RunReport TaskRunner::Run(const std::vector<TaskSpec>& tasks,
             if (r.status == TaskStatus::kRunning) r = RunTask(task);
             if (r.status == TaskStatus::kFailed && options_.return_home_between_tasks &&
                 !Cancelled()) {
+                // A closed game is started again now, not after the next task's way home fails.
+                if (nav_.CaptureFailures() >= kLostLooks) recovered();
                 const NavResult home = nav_.ReturnHome();  // recovery for the next task
                 if (!home.ok) Log(log_, LogLevel::kWarn, "recovery failed: " + home.error);
             }

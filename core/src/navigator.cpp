@@ -84,6 +84,7 @@ Observation Navigator::Observe() {
     }
     SettleResult settle = popups_.Settle(controller_, clock_);
     obs.cancelled = settle.cancelled;
+    if (!settle.cancelled) capture_failures_ = settle.frame.empty() ? capture_failures_ + 1 : 0;
     if (!settle.frame.empty()) last_frame_ = settle.frame;
     obs.frame = std::move(settle.frame);
     if (!settle.ok) {

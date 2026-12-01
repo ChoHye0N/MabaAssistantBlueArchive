@@ -693,6 +693,20 @@ MABA_TEST(ClickButtonClicksTheLargestBlobOfItsColour) {
     CHECK(rig.controller.clicks.empty());
 }
 
+MABA_TEST(LongWaitEndsWhenTheScreenIsLost) {
+    NavRig rig;
+    // The game closes during a long wait: the task fails after a few looks without a frame
+    // instead of waiting out all 150 rounds.
+    rig.controller.scenes.push_back(maba::Frame{});
+    rig.controller.scene = rig.controller.scenes.size() - 1;
+    maba::TaskRunner runner(rig.Nav(), nullptr);
+    const auto r = runner.RunTask(Task(R"({"id": "t", "steps": [
+        {"action": "loop", "max": 150, "until": {"present": {"template": "mail_title.png"}}, "steps": [{"action": "sleep", "sleep_ms": 100}]}]})"));
+    CHECK(r.status == maba::TaskStatus::kFailed);
+    CHECK(r.message.find("could not be captured") != std::string::npos);
+    CHECK(rig.controller.screenshots < 20);
+}
+
 MABA_TEST(ClickTextScrollsUntilFound) {
     NavRig rig;
     maba_test::FakeOcr ocr;
