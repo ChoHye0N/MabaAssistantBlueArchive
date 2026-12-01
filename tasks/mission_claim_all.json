@@ -9,7 +9,8 @@
   "notes": [
     "Runs last: the other tasks complete daily missions.",
     "'Claim all' is pressed until it is grey: claiming can complete further missions. The bonus for 8 daily missions (bottom bar) is claimed when its button is yellow.",
-    "Both buttons are told apart by colour: yellow when claimable, grey otherwise."
+    "Both buttons are told apart by colour: yellow when claimable, grey otherwise.",
+    "Each round goes to the mission page first: the reward window of the last claim dims the buttons, and a dimmed yellow button looked grey and ended the loop early (2026-12-01)."
   ],
   "steps": [
     { "action": "goto", "page": "mission" },
@@ -17,6 +18,7 @@
       "action": "loop",
       "max": 8,
       "steps": [
+        { "action": "goto", "page": "mission" },
         {
           "action": "if",
           "when": {
