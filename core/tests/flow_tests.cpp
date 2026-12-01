@@ -654,6 +654,17 @@ MABA_TEST(LenientReadNumberDropsTheLabel) {
     CHECK(rig.controller.clicks.size() == 5);
 }
 
+MABA_TEST(LenientReadNumberSkipsASeparatorAfterTheLabel) {
+    NavRig rig;
+    maba_test::FakeOcr ocr;
+    ocr.results = {{"Lv.90", {0, 0, 50, 20}, 0.9f}};
+    maba::TaskRunner runner(rig.Nav(), &ocr);
+    const auto result = runner.RunTask(Task(R"({"id": "t", "steps": [
+        {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 100, "h": 30}, "store": "level", "lenient": true}]})"));
+    CHECK(result.status == maba::TaskStatus::kSucceeded);
+    CHECK(result.values.count("level") && result.values.at("level") == 90);
+}
+
 MABA_TEST(ClickColorRetriesOnceThenSkips) {
     NavRig rig;
     // A marker that never goes away (the click misses the student): first offset, then the

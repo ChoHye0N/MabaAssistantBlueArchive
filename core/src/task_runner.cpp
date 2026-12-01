@@ -189,7 +189,8 @@ std::string TrailingNumber(const std::string& text) {
     if (end == std::string::npos) return text;
     std::size_t begin = end;
     while (begin > 0 && chars.find(text[begin - 1]) != std::string::npos) --begin;
-    while (begin < end && text[begin] == ' ') ++begin;
+    // A number never starts with a separator: "Lv.90" reads 90.
+    while (begin < end && !std::isdigit(static_cast<unsigned char>(text[begin]))) ++begin;
     return text.substr(begin, end - begin + 1);
 }
 
