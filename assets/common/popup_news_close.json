@@ -1,0 +1,21 @@
+{
+  "task": "popups",
+  "element": "news_close",
+  "lang": "common",
+  "roi": {
+    "x": 1113,
+    "y": 104,
+    "w": 18,
+    "h": 19
+  },
+  "masks": [],
+  "alpha": "only the X strokes and a 1 px ring around them are matched; the dimmed main screen behind differs",
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "",
+  "capture_date": "2026-11-30",
+  "tool": "manual crop"
+}

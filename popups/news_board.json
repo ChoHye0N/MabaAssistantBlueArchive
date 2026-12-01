@@ -2,19 +2,20 @@
   "id": "news_board",
   "notes": [
     "Web news board that opens on the main screen a few seconds after login. Web text does not scale with the window, so no text template fits every window size.",
-    "Recognized by the wide white body over the main screen; measured on 1280 and 1920 windows: the board has at least 96000 white pixels here, other screens at most 16500."
+    "Recognized by the board itself: its close X (game UI, top right, matched on the strokes only because the main screen behind it is dimmed and differs) and the wide white body. Measured on the recordings: X 0.70 or more on every board, at most 0.60 elsewhere; the board has at least 94000 white pixels here, other screens with the X area dark at most 62000.",
+    "The main screen icons behind it are not used: the board dims them, and on 2026-11-30 the mail icon fell to 0.87 and the board was not closed."
   ],
   "priority": 12,
   "anchors": [
     {
-      "template": "main_menu_mail_icon.png",
+      "template": "popup_news_close.png",
       "roi": {
-        "x": 1110,
-        "y": 0,
-        "w": 90,
-        "h": 70
+        "x": 1095,
+        "y": 90,
+        "w": 60,
+        "h": 50
       },
-      "threshold": 0.9
+      "threshold": 0.65
     }
   ],
   "colors": [
@@ -30,7 +31,7 @@
         255
       ],
       "area": [
-        40000,
+        80000,
         158400
       ],
       "roi": {
