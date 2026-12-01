@@ -62,195 +62,25 @@
       ]
     },
     {
-      "action": "if",
-      "when": { "setting": "invite", "equals": true },
-      "then": [
+      "action": "loop",
+      "max": 2,
+      "steps": [
         {
           "action": "if",
-          "when": {
-            "color": { "hsv_min": [160, 50, 150], "hsv_max": [180, 255, 255], "area": [40, 2000], "roi": { "x": 845, "y": 615, "w": 75, "h": 65 } },
-            "timeout_ms": 3000
-          },
+          "when": { "first_iteration": false },
           "then": [
+            { "action": "break", "when": { "setting": "second_cafe", "equals": false } },
             {
               "action": "click",
-              "x": 885,
-              "y": 650,
-              "expect": { "template": "cafe_momotalk.png", "roi": { "x": 410, "y": 60, "w": 250, "h": 80 }, "threshold": 0.9 },
-              "timeout_ms": 5000,
-              "optional": true
+              "template": "cafe_move_to_second.png",
+              "roi": { "x": 30, "y": 70, "w": 220, "h": 70 },
+              "threshold": 0.95,
+              "expect": { "template": "cafe_move_to_first.png", "roi": { "x": 30, "y": 70, "w": 220, "h": 70 }, "threshold": 0.95 },
+              "timeout_ms": 15000
             },
-            {
-              "action": "if",
-              "when": { "present": { "template": "cafe_momotalk.png", "roi": { "x": 410, "y": 60, "w": 250, "h": 80 }, "threshold": 0.9 } },
-              "then": [
-                {
-                  "action": "click_text",
-                  "text_setting": "invite_first",
-                  "roi": { "x": 410, "y": 180, "w": 460, "h": 420 },
-                  "click_x": 770,
-                  "offset": { "x": 0, "y": 10 },
-                  "max_scrolls": 60,
-                  "from": { "x": 640, "y": 520 },
-                  "to": { "x": 640, "y": 230 },
-                  "optional": true
-                },
-                {
-                  "action": "loop",
-                  "max": 3,
-                  "steps": [
-                    {
-                      "action": "if",
-                      "when": {
-                        "present": { "template": "dialog_ok_button.png", "roi": { "x": 660, "y": 440, "w": 240, "h": 200 }, "threshold": 0.9 },
-                        "timeout_ms": 3000
-                      },
-                      "then": [{"action": "click", "template": "dialog_ok_button.png", "roi": {"x": 660, "y": 440, "w": 240, "h": 200}, "threshold": 0.9}],
-                      "else": [{"action": "break"}]
-                    }
-                  ]
-                },
-                {
-                  "action": "back",
-                  "when": { "present": { "template": "cafe_momotalk.png", "roi": { "x": 410, "y": 60, "w": 250, "h": 80 }, "threshold": 0.9 } }
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "action": "if",
-      "when": { "setting": "tap_students", "equals": true },
-      "then": [
-        { "action": "wheel", "x": 640, "y": 360, "notches": -8, "optional": true, "quiet": true },
-        {
-          "action": "click_color",
-          "color": {
-            "hsv_min": [20, 200, 230],
-            "hsv_max": [30, 255, 255],
-            "width": [30, 40],
-            "height": [9, 15],
-            "area": [240, 330],
-            "roi": { "x": 130, "y": 140, "w": 1000, "h": 420 }
-          },
-          "offset": { "x": 55, "y": 0 },
-          "retry_offset": { "x": 45, "y": 25 },
-          "max": 15,
-          "sleep_ms": 3500
-        },
-        {
-          "action": "loop",
-          "max": 2,
-          "steps": [
-            { "action": "swipe", "from": { "x": 400, "y": 250 }, "to": { "x": 900, "y": 500 }, "duration_ms": 500 },
             { "action": "wait_stable", "timeout_ms": 4000 }
           ]
         },
-        { "action": "wait_stable", "timeout_ms": 4000 },
-        {
-          "action": "click_color",
-          "color": {
-            "hsv_min": [20, 200, 230],
-            "hsv_max": [30, 255, 255],
-            "width": [30, 40],
-            "height": [9, 15],
-            "area": [240, 330],
-            "roi": { "x": 130, "y": 140, "w": 1000, "h": 420 }
-          },
-          "offset": { "x": 55, "y": 0 },
-          "retry_offset": { "x": 45, "y": 25 },
-          "max": 15,
-          "sleep_ms": 3500
-        },
-        {
-          "action": "loop",
-          "max": 3,
-          "steps": [
-            { "action": "swipe", "from": { "x": 900, "y": 300 }, "to": { "x": 300, "y": 300 }, "duration_ms": 500 },
-            { "action": "wait_stable", "timeout_ms": 4000 }
-          ]
-        },
-        { "action": "wait_stable", "timeout_ms": 4000 },
-        {
-          "action": "click_color",
-          "color": {
-            "hsv_min": [20, 200, 230],
-            "hsv_max": [30, 255, 255],
-            "width": [30, 40],
-            "height": [9, 15],
-            "area": [240, 330],
-            "roi": { "x": 130, "y": 140, "w": 1000, "h": 420 }
-          },
-          "offset": { "x": 55, "y": 0 },
-          "retry_offset": { "x": 45, "y": 25 },
-          "max": 15,
-          "sleep_ms": 3500
-        },
-        {
-          "action": "loop",
-          "max": 2,
-          "steps": [
-            { "action": "swipe", "from": { "x": 640, "y": 500 }, "to": { "x": 640, "y": 200 }, "duration_ms": 500 },
-            { "action": "wait_stable", "timeout_ms": 4000 }
-          ]
-        },
-        { "action": "wait_stable", "timeout_ms": 4000 },
-        {
-          "action": "click_color",
-          "color": {
-            "hsv_min": [20, 200, 230],
-            "hsv_max": [30, 255, 255],
-            "width": [30, 40],
-            "height": [9, 15],
-            "area": [240, 330],
-            "roi": { "x": 130, "y": 140, "w": 1000, "h": 420 }
-          },
-          "offset": { "x": 55, "y": 0 },
-          "retry_offset": { "x": 45, "y": 25 },
-          "max": 15,
-          "sleep_ms": 3500
-        },
-        {
-          "action": "loop",
-          "max": 3,
-          "steps": [
-            { "action": "swipe", "from": { "x": 300, "y": 300 }, "to": { "x": 900, "y": 300 }, "duration_ms": 500 },
-            { "action": "wait_stable", "timeout_ms": 4000 }
-          ]
-        },
-        { "action": "wait_stable", "timeout_ms": 4000 },
-        {
-          "action": "click_color",
-          "color": {
-            "hsv_min": [20, 200, 230],
-            "hsv_max": [30, 255, 255],
-            "width": [30, 40],
-            "height": [9, 15],
-            "area": [240, 330],
-            "roi": { "x": 130, "y": 140, "w": 1000, "h": 420 }
-          },
-          "offset": { "x": 55, "y": 0 },
-          "retry_offset": { "x": 45, "y": 25 },
-          "max": 15,
-          "sleep_ms": 3500
-        }
-      ]
-    },
-    {
-      "action": "if",
-      "when": { "setting": "second_cafe", "equals": true },
-      "then": [
-        {
-          "action": "click",
-          "template": "cafe_move_to_second.png",
-          "roi": { "x": 30, "y": 70, "w": 220, "h": 70 },
-          "threshold": 0.95,
-          "expect": { "template": "cafe_move_to_first.png", "roi": { "x": 30, "y": 70, "w": 220, "h": 70 }, "threshold": 0.95 },
-          "timeout_ms": 15000
-        },
-        { "action": "wait_stable", "timeout_ms": 4000 },
         {
           "action": "if",
           "when": { "setting": "invite", "equals": true },
@@ -275,15 +105,34 @@
                   "when": { "present": { "template": "cafe_momotalk.png", "roi": { "x": 410, "y": 60, "w": 250, "h": 80 }, "threshold": 0.9 } },
                   "then": [
                     {
-                      "action": "click_text",
-                      "text_setting": "invite_second",
-                      "roi": { "x": 410, "y": 180, "w": 460, "h": 420 },
-                      "click_x": 770,
-                      "offset": { "x": 0, "y": 10 },
-                      "max_scrolls": 60,
-                      "from": { "x": 640, "y": 520 },
-                      "to": { "x": 640, "y": 230 },
-                      "optional": true
+                      "action": "if",
+                      "when": { "first_iteration": true },
+                      "then": [
+                        {
+                          "action": "click_text",
+                          "text_setting": "invite_first",
+                          "roi": { "x": 410, "y": 180, "w": 460, "h": 420 },
+                          "click_x": 770,
+                          "offset": { "x": 0, "y": 10 },
+                          "max_scrolls": 60,
+                          "from": { "x": 640, "y": 520 },
+                          "to": { "x": 640, "y": 230 },
+                          "optional": true
+                        }
+                      ],
+                      "else": [
+                        {
+                          "action": "click_text",
+                          "text_setting": "invite_second",
+                          "roi": { "x": 410, "y": 180, "w": 460, "h": 420 },
+                          "click_x": 770,
+                          "offset": { "x": 0, "y": 10 },
+                          "max_scrolls": 60,
+                          "from": { "x": 640, "y": 520 },
+                          "to": { "x": 640, "y": 230 },
+                          "optional": true
+                        }
+                      ]
                     },
                     {
                       "action": "loop",
@@ -295,14 +144,7 @@
                             "present": { "template": "dialog_ok_button.png", "roi": { "x": 660, "y": 440, "w": 240, "h": 200 }, "threshold": 0.9 },
                             "timeout_ms": 3000
                           },
-                          "then": [
-                            {
-                              "action": "click",
-                              "template": "dialog_ok_button.png",
-                              "roi": { "x": 660, "y": 440, "w": 240, "h": 200 },
-                              "threshold": 0.9
-                            }
-                          ],
+                          "then": [{"action": "click", "template": "dialog_ok_button.png", "roi": {"x": 660, "y": 440, "w": 240, "h": 200}, "threshold": 0.9}],
                           "else": [{"action": "break"}]
                         }
                       ]
@@ -321,7 +163,7 @@
           "action": "if",
           "when": { "setting": "tap_students", "equals": true },
           "then": [
-              { "action": "wheel", "x": 640, "y": 360, "notches": -8, "optional": true, "quiet": true },
+            { "action": "wheel", "x": 640, "y": 360, "notches": -8, "optional": true, "quiet": true },
             {
               "action": "click_color",
               "color": {
