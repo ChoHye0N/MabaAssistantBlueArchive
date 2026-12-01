@@ -10,7 +10,7 @@
     "'Select all' then 'buy selected'. The list is longer than the screen; 'select all' covers it without scrolling.",
     "Activity reports (first row) are poor value for credits: with 'buy_reports' off they are unticked after 'select all' (a ticked box shows a green check).",
     "'Refresh now' (bottom right) costs pyroxene and is never pressed.",
-    "The tactical challenge tab is further down the tab list: the list is scrolled until the tab shows (a swipe right after a purchase can be ignored); it has 'select all' like the general list. Its first row starts with two AP drinks (30 and 60 AP)."
+    "The tactical challenge tab is further down the tab list: the list is scrolled until the tab shows (a swipe right after a purchase can be ignored); it has 'select all' like the general list. The tab counts as opened once the tactical challenge coin shows at the top (the same icon in every language). Its first row starts with two AP drinks (30 and 60 AP)."
   ],
   "settings": [
     { "key": "buy_reports", "type": "bool", "default": false, "description": "Also buy the activity reports (first row)." },
@@ -110,7 +110,7 @@
           "roi": { "x": 0, "y": 90, "w": 230, "h": 480 },
           "threshold": 0.85,
           "on_page": "shop",
-          "no_verify": true
+          "expect": { "template": "shop_contest_coin.png", "roi": { "x": 690, "y": 55, "w": 120, "h": 65 }, "threshold": 0.8 }
         },
         { "action": "wait_stable", "timeout_ms": 4000 },
         {

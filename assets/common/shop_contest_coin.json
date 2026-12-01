@@ -1,0 +1,20 @@
+{
+  "task": "shop",
+  "element": "contest_coin",
+  "lang": "common",
+  "roi": {
+    "x": 716,
+    "y": 73,
+    "w": 30,
+    "h": 28
+  },
+  "masks": [],
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "",
+  "capture_date": "2026-11-29",
+  "tool": "manual crop"
+}
