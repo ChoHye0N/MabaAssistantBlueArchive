@@ -196,6 +196,9 @@ struct TaskSpec {
     std::string id;
     std::string name;
     std::vector<std::string> after;  // must run first; a failed one blocks this task
+    // Should run after this one when both run (it gives AP they spend); an order the player set
+    // that puts one of them first is only warned about, never changed.
+    std::vector<std::string> prefer_before;
     int order = kDefaultTaskOrder;   // run order among tasks that do not depend on each other
     std::string status;   // todo | wip | ready (informational)
     bool needs_ocr = false;

@@ -3,6 +3,7 @@
   "name": "Buy AP with pyroxene",
   "order": 62,
   "after": [],
+  "prefer_before": ["spend_event", "spend_mission"],
   "status": "wip",
   "needs_ocr": true,
   "keep_popups": ["ap_purchase"],

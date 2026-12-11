@@ -3,6 +3,9 @@
 // Task definitions and the task runner.
 #include <algorithm>
 #include <atomic>
+#include <filesystem>
+#include <fstream>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -443,6 +446,14 @@ MABA_TEST(RepoTaskFilesLoad) {
     const auto popups = maba::LoadPopupDir(std::string(MABA_SOURCE_DIR) + "/popups");
     if (!popups.ok) std::printf("%s\n", popups.error.c_str());
     CHECK(popups.ok);
+    // The data's own order keeps every soft hint (the warning is only for an order a player set).
+    std::map<std::string, std::size_t> at;
+    for (std::size_t i = 0; i < order.order.size(); ++i) at[order.order[i]] = i;
+    for (const auto& t : set.tasks)
+        for (const auto& later : t.prefer_before) {
+            if (at[t.id] > at[later]) std::printf("%s comes after %s\n", t.id.c_str(), later.c_str());
+            CHECK(at[t.id] < at[later]);
+        }
 }
 
 MABA_TEST(SummaryLogsWhatTheTaskCounted) {
@@ -462,6 +473,36 @@ MABA_TEST(SummaryLogsWhatTheTaskCounted) {
     CHECK(!maba::ParseTask(R"({"id": "t", "summary": "{nothing}", "steps": [{"action": "back"}]})").ok);
     CHECK(maba::ParseTask(R"({"id": "t", "summary": "AP {ap} of {ap_max}", "steps": [
         {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 9, "h": 9}, "store": "ap"}]})").ok);
+}
+
+MABA_TEST(SelectedOrderWarnsWhenATaskThatGivesApComesLater) {
+    NavRig rig;
+    std::vector<maba::TaskSpec> tasks = {
+        Task(R"({"id": "cafe", "order": 10, "prefer_before": ["spend"], "steps": [{"action": "goto", "page": "main_menu"}]})"),
+        Task(R"({"id": "spend", "order": 20, "steps": [{"action": "goto", "page": "shop"}]})"),
+    };
+    std::vector<std::string> warnings;
+    maba::TaskRunner runner(rig.Nav(), nullptr, {}, [&](maba::LogLevel level, const std::string& m) {
+        if (level == maba::LogLevel::kWarn && m.rfind("order:", 0) == 0) warnings.push_back(m);
+    });
+    const maba::RunReport moved = runner.Run(tasks, {"spend", "cafe"}, true);
+    CHECK(moved.ok && moved.tasks.size() == 2 && moved.tasks[0].id == "spend");  // the order stands
+    CHECK(warnings.size() == 1 && warnings[0].find("'cafe' runs after 'spend'") != std::string::npos);
+    warnings.clear();
+    CHECK(runner.Run(tasks, {"cafe", "spend"}, true).ok);
+    CHECK(runner.Run(tasks, {"spend"}, true).ok);  // nothing to compare with
+    CHECK(warnings.empty());
+}
+
+MABA_TEST(LoadTaskDirRefusesAnUnknownPreferBefore) {
+    const auto dir = std::filesystem::temp_directory_path() / "maba_prefer_before_test";
+    std::filesystem::remove_all(dir);
+    std::filesystem::create_directories(dir);
+    std::ofstream(dir / "a.json") << R"({"id": "a", "prefer_before": ["b"], "steps": []})";
+    CHECK(!maba::LoadTaskDir(dir).ok);
+    std::ofstream(dir / "b.json") << R"({"id": "b", "steps": []})";
+    CHECK(maba::LoadTaskDir(dir).ok);
+    std::filesystem::remove_all(dir);
 }
 
 }  // namespace

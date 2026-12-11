@@ -3,6 +3,7 @@
   "name": "Pyroxene shop: daily free package",
   "order": 40,
   "after": [],
+  "prefer_before": ["spend_event", "spend_mission"],
   "status": "wip",
   "needs_ocr": false,
   "retry": true,

@@ -3,6 +3,7 @@
   "name": "Scrimmage: spend tickets",
   "order": 67,
   "after": [],
+  "prefer_before": ["spend_event", "spend_mission"],
   "status": "wip",
   "needs_ocr": true,
   "retry": true,

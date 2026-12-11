@@ -1088,6 +1088,18 @@ RunReport TaskRunner::Run(const std::vector<TaskSpec>& tasks,
             return report;
         }
     }
+    // An order the player set may put a task that gives AP behind the ones that spend it: that AP
+    // waits for the next run. Only a warning; the player's order stands.
+    {
+        std::map<std::string, std::size_t> at;
+        for (const auto& id : order.order)
+            if (wanted.count(id)) at.emplace(id, at.size());
+        for (const auto& [id, pos] : at)
+            for (const auto& later : by_id.at(id)->prefer_before)
+                if (const auto it = at.find(later); it != at.end() && it->second < pos)
+                    Log(log_, LogLevel::kWarn, "order: '" + id + "' runs after '" + later +
+                                                   "', which usually comes later (reset the task order for the usual one)");
+    }
 
     // Start-up screens first (title, event splash): tap through to a known page once per run.
     // A failure is only logged; the first task's return home then reports it.

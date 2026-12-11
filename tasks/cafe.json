@@ -3,6 +3,7 @@
   "name": "Cafe: collect income, invite, tap students",
   "order": 10,
   "after": [],
+  "prefer_before": ["spend_event", "spend_mission"],
   "status": "wip",
   "needs_ocr": true,
   "retry": true,

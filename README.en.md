@@ -91,7 +91,7 @@ Release builds ask GitHub at start whether something new exists. A new program v
 | Story Skip | Stories are only skipped, never read |
 | Task Configuration | Enable each task and set its details |
 | Account Tracking | Nickname, level, credits, pyroxene and AP per account, shown on the My info tab (stored on this PC only) |
-| Task Profiles | Save and switch sets of selected tasks, their settings and run order |
+| Task Profiles | Save and switch sets of selected tasks, their settings and run order; a task that gives AP (cafe, free package, AP purchase and others) moved behind the AP spending is reported in the log when the run starts |
 | AP Purchase | Buy AP with pyroxene within a price limit and a count (off by default, runs only when selected) |
 | Display Language | Program UI in Korean and English (**Display language** in the settings; defaults to the Windows language) |
 | Game Language | Korean and English game clients (**Game language** in the settings; the log says so when the game seems to be in another language) |

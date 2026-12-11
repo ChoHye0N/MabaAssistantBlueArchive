@@ -551,6 +551,7 @@ TaskSpec ParseTaskJson(const json& root) {
     const std::string where = "task '" + t.id + "'";
     t.name = OptString(root, "name", where, t.id);
     t.after = OptStringArray(root, "after", where);
+    t.prefer_before = OptStringArray(root, "prefer_before", where);
     t.order = OptInt(root, "order", where, kDefaultTaskOrder, 0, 100000);
     t.status = OptString(root, "status", where, "todo");
     t.needs_ocr = OptBool(root, "needs_ocr", where, false);
@@ -621,6 +622,14 @@ TaskSetLoadResult LoadTaskDir(const fs::path& dir) {
     } catch (const ParseError& e) {
         result.error = e.what();
         return result;
+    }
+    for (const TaskSpec& t : result.tasks) {
+        for (const std::string& id : t.prefer_before) {
+            if (!ids.count(id) || id == t.id) {
+                result.error = "task '" + t.id + "': 'prefer_before' names '" + id + "', which is no other task";
+                return result;
+            }
+        }
     }
     SortTasksByOrder(result.tasks);
     result.ok = true;
