@@ -86,7 +86,7 @@ MABA는 블루 아카이브의 반복적인 일일 숙제를 자동으로 처리
 | Notification | 실행이 끝나면 Windows 알림 |
 | Stop Key | 실행 중 어느 창에서든 `Ctrl+Alt+S`로 중지 |
 | After a Run | 실행이 끝나면 프로그램 종료 또는 PC 종료 (선택, PC 종료는 60초 동안 취소 가능) |
-| Popup Handling | 로그인 공지, 출석, 보상, 전투 결과 팝업을 하나의 전역 처리기로 처리, 등록되지 않은 알림 창(사용 기한, 네트워크 알림 등)도 닫고 이어서 진행 |
+| Popup Handling | 로그인 공지, 출석, 보상, 전투 결과, 도움말 팝업을 하나의 전역 처리기로 처리, 등록되지 않은 알림 창(사용 기한, 네트워크 알림 등)도 닫고 이어서 진행 |
 | Battle Automation | 전투 중 AUTO 및 3배속 유지 |
 | Story Skip | 스토리는 읽지 않고 건너뛰기만 수행 |
 | Task Configuration | 작업별 활성화 및 세부 설정 |

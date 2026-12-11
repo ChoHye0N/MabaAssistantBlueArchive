@@ -1,0 +1,20 @@
+{
+  "task": "popup",
+  "element": "help_title",
+  "lang": "ko",
+  "roi": {
+    "x": 598,
+    "y": 116,
+    "w": 84,
+    "h": 34
+  },
+  "masks": [],
+  "source_client": "steam-pc-global",
+  "source_size": {
+    "w": 1280,
+    "h": 720
+  },
+  "game_version": "485453",
+  "capture_date": "2026-12-11",
+  "tool": "template_capture.py 0.1.0"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "help_dialog",
+  "notes": [
+    "Help window ('help' title at the top, pages of pictures with dots below), closed with the X at its top right. Seen once over the bounty location list (2026-12-11), explaining the new ticket purchase; whether the game opens it by itself on the first visit after an update is verify. No task opens a help window on purpose.",
+    "The title template matched nothing else on 21,890 saved frames (best 0.47)."
+  ],
+  "priority": 5,
+  "anchors": [
+    {
+      "template": "popup_help_title.png",
+      "roi": {
+        "x": 570,
+        "y": 105,
+        "w": 140,
+        "h": 60
+      },
+      "threshold": 0.9
+    }
+  ],
+  "dismiss": {
+    "x": 1017,
+    "y": 132
+  }
+}

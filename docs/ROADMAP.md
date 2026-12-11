@@ -22,6 +22,7 @@ Open items first; finished ones are kept below as a record of what was verified 
 - [ ] Second try of a sweeping task (bounty, commissions, scrimmage, event, missions; written 2026-11-14): verify in the game that a failure before the confirm click is repeated and one after it is not; whether entering an event story stage spends AP before the sortie is open
 - [ ] Game started through Steam (written 2026-12-11): entering through the age rating, the opening movie and the title worked once with the CLI (3 taps); verify the wait while the new window gives no picture (not met that time) and that a title screen met during a task is entered instead of backed out of
 - [ ] A lost event battle (written 2026-12-11): verify in the game that a story stage or quest left uncleared stops its loop with a warning instead of being played again (checked on saved frames only)
+- [ ] Help window over the bounty list (written 2026-12-11): verify that the popup handler closes it with its X the next time it shows
 - [x] The run log file of the GUI (`data/logs/`): written from start to end of a real run on 2026-12-11 (game started through Steam, one task)
 - [ ] See the notification at the end of a run (the run that raised it ended normally on 2026-11-14; the notice itself was not looked at), and the change of resources after a run that spends (two read-only tasks gave 0, 0, 0)
 - [ ] Check the English UI in the running GUI (text length in the settings layout)

@@ -86,7 +86,7 @@ Release builds ask GitHub at start whether something new exists. A new program v
 | Notification | A Windows notification when a run ends |
 | Stop Key | `Ctrl+Alt+S` stops a run from any window |
 | After a Run | Closes the program or turns the PC off when a run ends (optional; turning the PC off can be cancelled for 60 seconds) |
-| Popup Handling | Login notices, attendance, reward and battle result popups, handled by one global handler; notices it does not know (expiring items, network notices) are closed too, and the run goes on |
+| Popup Handling | Login notices, attendance, reward, battle result and help popups, handled by one global handler; notices it does not know (expiring items, network notices) are closed too, and the run goes on |
 | Battle Automation | Keeps AUTO and 3x speed on in battles |
 | Story Skip | Stories are only skipped, never read |
 | Task Configuration | Enable each task and set its details |
