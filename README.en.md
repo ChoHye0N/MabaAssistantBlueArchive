@@ -79,7 +79,7 @@ Release builds ask GitHub at start whether something new exists. A new program v
 | Feature | Description |
 |:---|:---|
 | Scheduled Execution | Scheduled runs after the server reset or at a set time each day |
-| Game Launch | Starts the game (Steam or emulator) when it is off, closes it afterwards (optional). Waits without tapping while a loading screen shows on the way in |
+| Game Launch | Starts the game (Steam or emulator) when it is off, closes it afterwards (optional). Waits without tapping while a loading screen shows on the way in; enters again when the game goes back to its title screen during a run |
 | Recovery | Tries failed tasks once more at the end of a run (never after a sweep or a battle had already started); starts the game again through Steam when it closed during a run; an event story stage or quest left uncleared by a lost battle is not played again |
 | Run Log | Saves each run's log in `data/logs/` (newest 30) and the screen at a failure in `data/captures/` (newest 100); the log can hold the UID, the screens the nickname and UID |
 | Run Summary | Reads AP, credits and pyroxene before and after a run and shows what the run gained and spent (select "Resources before the run" together with the account record) |

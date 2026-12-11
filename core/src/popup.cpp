@@ -179,7 +179,8 @@ SettleResult PopupHandler::Settle(IController& controller, IClock& clock) {
         }
         result.frame = controller.Screenshot();
         if (result.frame.empty()) {
-            result.error = "no frame captured";
+            const std::string why = controller.Error();  // e.g. an all-black frame while the game starts
+            result.error = "no frame captured" + (why.empty() ? "" : ": " + why);
             return result;
         }
         const PopupDef* popup = Detect(result.frame);

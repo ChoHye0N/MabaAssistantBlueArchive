@@ -60,7 +60,9 @@ public:
         return can_scroll;
     }
     bool Back() override { ++backs; return true; }
+    std::string Error() const override { return error; }
 
+    std::string error;  // the reason of the last failure, as a real controller reports it
     int scrolled = 0;
     int refuse_clicks = 0;
     bool can_scroll = true;

@@ -18,6 +18,10 @@ namespace maba {
 namespace {
 constexpr int kMaxClears = 4;    // per GoTo: two taps at a free spot, then two back presses
 constexpr int kMaxDimLooks = 8;  // per GoTo: second looks at a page that looked covered
+constexpr int kMaxEntries = 2;   // per GoTo: start-up screens found on the way, entered again
+// A game window that has just appeared gives no picture for a few seconds while the game starts
+// (seen when Steam started the game, 2026-12-11). Entering waits this long for one.
+constexpr std::chrono::milliseconds kMaxBlankStart{60000};
 }  // namespace
 
 std::vector<std::string> FindPath(const std::map<std::string, PageDef>& pages,
@@ -163,6 +167,7 @@ NavResult Navigator::GoTo(const std::string& target) {
     int backs = 0;
     int clears = 0;      // taps and back presses spent on windows over a known page
     int dim_looks = 0;   // second looks at a page that looked covered
+    int entries = 0;     // start-up screens entered on the way
     std::chrono::milliseconds waited{0};
 
     while (true) {
@@ -236,6 +241,23 @@ NavResult Navigator::GoTo(const std::string& target) {
                                     (recognized ? " (stuck at '" + obs.page + "')" : ""));
         }
 
+        // The title screen (or a notice on it) on the way: the game went back to its start, or
+        // entering it failed when the run began. Back there opens the quit dialog; enter instead.
+        if (!recognized && entries < kMaxEntries && !obs.frame.empty() && AtStartUpScreen(obs.frame)) {
+            ++entries;
+            Log(log_, LogLevel::kInfo, "start-up screen on the way to '" + target + "', entering the game");
+            const NavResult entered = EnterGame();
+            if (entered.cancelled) {
+                result.cancelled = true;
+                return Fail(result, "cancelled");
+            }
+            if (!entered.ok) {
+                result.error = "could not enter the game: " + entered.error;  // EnterGame logged it
+                return result;
+            }
+            continue;
+        }
+
         // Unknown screen, or no route from here: step back and look again.
         const std::vector<std::string> path =
             recognized ? FindPath(pages_, obs.page, target) : std::vector<std::string>{};
@@ -296,6 +318,14 @@ NavResult Navigator::GoTo(const std::string& target) {
     }
 }
 
+bool Navigator::AtStartUpScreen(const Frame& frame) {
+    const auto home = pages_.find(options_.home);
+    if (home == pages_.end() || !home->second.enter) return false;
+    const auto& screens = home->second.enter->screens;
+    return std::any_of(screens.begin(), screens.end(),
+                       [&](const EnterTap& s) { return matcher_.Find(frame, s.when).found; });
+}
+
 NavResult Navigator::EnterGame() {
     NavResult result;
     const auto home = pages_.find(options_.home);
@@ -309,6 +339,7 @@ NavResult Navigator::EnterGame() {
     bool loading_logged = false;
     Frame tapped_on;          // the screen of the last tap
     bool still_tapped = false;  // the last tap was the one for an unchanged screen
+    std::optional<std::chrono::milliseconds> blank_since;  // the window gave no picture since then
 
     while (true) {
         bool recognized = false;
@@ -326,8 +357,18 @@ NavResult Navigator::EnterGame() {
                                                std::to_string(result.steps) + " taps");
             return result;
         }
-        if (obs.frame.empty())
-            return Fail(result, "capture failed" + (obs.error.empty() ? "" : " (" + obs.error + ")"));
+        if (obs.frame.empty()) {
+            if (!blank_since) {
+                blank_since = clock_.Now();
+                Log(log_, LogLevel::kInfo, "no picture from the game window yet, waiting");
+            } else if (clock_.Now() - *blank_since >= kMaxBlankStart) {
+                return Fail(result, "capture failed" + (obs.error.empty() ? "" : " (" + obs.error + ")") +
+                                        " for " + std::to_string(kMaxBlankStart.count() / 1000) + " s");
+            }
+            clock_.Sleep(enter.interval);
+            continue;
+        }
+        blank_since.reset();
         if (result.steps >= enter.max_taps)
             return Fail(result, "no known page after " + std::to_string(enter.max_taps) + " taps" +
                                     (last_error.empty() ? "" : " (" + last_error + ")"));

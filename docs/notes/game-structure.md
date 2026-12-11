@@ -61,6 +61,8 @@ The server resets at 04:00 KST (19:00 UTC). Mission deadlines read 03:59:59.
 
 Login order on the first login of the day: logos, notices on the title screen, title, loading, event countdown, attendance reward, attendance board, main screen, then the web news board a few seconds later.
 
+Start of the Steam client (seen 2026-12-11): the age rating notice (black, text in the middle), the opening movie and the title screen ("TAP TO START"), whose background picture differs between looks. Between them the capture can give no picture for a few seconds (one run lost it right after the notice, another did not); that it is an all-black frame, which the capture reports as a failure, is **verify** (the reason is in the log since 2026-12-11). Back on the title screen opens the quit dialog.
+
 Later logins skip the attendance screens. An "expiring items" notice can follow the news board. It shares its title with other dialogs and is not a popup yet: a confirm click could hit a purchase dialog.
 
 ## Interruptions

@@ -103,7 +103,8 @@ public:
 
     // Start-up: while no known page is visible (title, event splash, loading), tap the home
     // page's `enter` point, at most `max_taps` times. Popups are settled on every look. Stops at
-    // the first known page; succeeds at once when the home page has no `enter` entry.
+    // the first known page; succeeds at once when the home page has no `enter` entry. A window
+    // that gives no picture yet (a game that is still starting) is waited for, up to a minute.
     NavResult EnterGame();
 
     // Wait until `ref` is visible (popups settled on every attempt). nullopt on timeout.
@@ -128,6 +129,8 @@ public:
 private:
     WaitOptions WithCancel(WaitOptions w) const;
     NavResult Fail(NavResult r, std::string reason);
+    // One of the home page's own start-up screens (`enter.screens`, the title) is visible.
+    bool AtStartUpScreen(const Frame& frame);
 
     IController& controller_;
     IMatcher& matcher_;

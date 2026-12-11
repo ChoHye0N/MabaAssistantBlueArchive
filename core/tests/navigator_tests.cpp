@@ -172,6 +172,57 @@ MABA_TEST(EnterGameTriesAgainWhenATapIsRefused) {
     CHECK(rig.controller.clicks.size() == 1);
 }
 
+MABA_TEST(EnterGameWaitsWhileANewWindowGivesNoPicture) {
+    // A game window that has just appeared: no picture for the first looks, then a start-up
+    // screen that one tap passes.
+    NavRig rig;
+    rig.pages["main_menu"].enter = maba::EnterSpec{{640, 100}, {}, 5, std::chrono::milliseconds{100}};
+    rig.controller.scenes.push_back(maba::Frame{});
+    const std::size_t blank = rig.controller.scenes.size() - 1;
+    rig.controller.scene = blank;
+    rig.controller.before_screenshot = [blank](maba_test::FakeController& c) {
+        if (c.screenshots == 40 && c.scene == blank) c.scene = NavRig::kUnknownScene;
+    };
+    rig.controller.clicks_to.push_back({NavRig::kUnknownScene, {640, 100}, NavRig::kMainScene});
+    const maba::NavResult r = rig.Nav().EnterGame();
+    CHECK(r.ok && r.page == "main_menu");
+    CHECK(rig.controller.clicks.size() == 1);
+
+    // A window that never gives a picture: entering gives up after a while, without tapping.
+    NavRig dead;
+    dead.pages["main_menu"].enter = maba::EnterSpec{{640, 100}, {}, 5, std::chrono::milliseconds{100}};
+    dead.controller.scenes.push_back(maba::Frame{});
+    dead.controller.scene = dead.controller.scenes.size() - 1;
+    dead.controller.error = "captured an all-black frame";
+    const maba::NavResult d = dead.Nav().EnterGame();
+    CHECK(!d.ok && d.error.find("capture failed (no frame captured: captured an all-black frame)") != std::string::npos);
+    CHECK(dead.controller.clicks.empty());
+    CHECK(dead.clock.Now() >= std::chrono::milliseconds{60000});
+}
+
+MABA_TEST(GoToEntersTheGameFromTheTitleScreen) {
+    // The title screen on the way (the game went back to its start): enter the game instead of
+    // pressing back, which opens the quit dialog there.
+    NavRig rig;
+    rig.matcher.Add("title.png", {10});  // the unknown scene is the title screen
+    maba::EnterSpec enter{{640, 100}, {}, 5, std::chrono::milliseconds{100}};
+    enter.screens.push_back({maba::TemplateRef{"title.png"}, {305, 531}});
+    rig.pages["main_menu"].enter = enter;
+    rig.controller.scene = NavRig::kUnknownScene;
+    rig.controller.clicks_to.push_back({NavRig::kUnknownScene, {305, 531}, NavRig::kMainScene});
+    const maba::NavResult r = rig.Nav().GoTo("mail");
+    CHECK(r.ok && r.page == "mail");
+    CHECK(rig.controller.backs == 0);
+
+    // Any other unknown screen is still backed out of.
+    NavRig other;
+    other.pages["main_menu"].enter = enter;
+    other.controller.scene = NavRig::kUnknownScene;
+    other.controller.back_to[NavRig::kUnknownScene] = NavRig::kMainScene;
+    const maba::NavResult o = other.Nav().GoTo("mail");
+    CHECK(o.ok && other.controller.backs == 1);
+}
+
 MABA_TEST(EnterGameTapsElsewhereWhenTheScreenStaysTheSame) {
     NavRig rig;
     // A window over the main screen that the start-up tap does not reach: after a tap that
