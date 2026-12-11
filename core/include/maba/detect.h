@@ -19,6 +19,10 @@ struct PageDetection {
     bool detected = false;
     double min_score = 0;       // lowest anchor score (the weakest link)
     std::string failed_anchor;  // first anchor below its threshold
+    // The anchor furthest below its threshold (or closest above it), for "how near was it" logs.
+    std::string worst_anchor;
+    double worst_score = 0;
+    double worst_threshold = 0;
 };
 
 // Detected when every anchor matches (an empty list never matches).
@@ -31,10 +35,13 @@ PageDetection DetectPage(IMatcher& matcher, const Frame& frame, const PageDef& p
 struct CurrentPage {
     std::string id;        // empty when no page is detected
     double score = 0;      // min anchor score of the chosen page
+    // No page detected: the page whose worst anchor missed its threshold by the least.
+    std::string closest;
+    PageDetection closest_detection;
 };
 
 // The detected page with the highest score; ties go to the page with more anchors
-// (the more specific one), then to the smaller id.
+// (the more specific one), then to the smaller id. With none detected, the closest page instead.
 CurrentPage DetectCurrentPage(IMatcher& matcher, const Frame& frame,
                               const std::map<std::string, PageDef>& pages);
 

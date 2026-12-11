@@ -71,6 +71,7 @@ struct Observation {
     Frame frame;
     std::string page;        // detected page id, empty if none
     double score = 0;
+    std::string closest;     // no page: one that nearly matched and its missed anchor, for the log
     std::string error;
     bool cancelled = false;
 };

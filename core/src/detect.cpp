@@ -19,6 +19,11 @@ PageDetection CheckAnchors(IMatcher& matcher, const Frame& frame,
             d.detected = false;
             d.failed_anchor = anchor.file;
         }
+        if (d.worst_anchor.empty() || r.score - anchor.threshold < d.worst_score - d.worst_threshold) {
+            d.worst_anchor = anchor.file;
+            d.worst_score = r.score;
+            d.worst_threshold = anchor.threshold;
+        }
     }
     return d;
 }
@@ -31,15 +36,28 @@ CurrentPage DetectCurrentPage(IMatcher& matcher, const Frame& frame,
                               const std::map<std::string, PageDef>& pages) {
     CurrentPage best;
     std::size_t best_anchors = 0;
+    std::string closest;
+    PageDetection closest_detection;
     for (const auto& [id, page] : pages) {  // std::map: ascending id, so ties keep the smaller id
         const PageDetection d = DetectPage(matcher, frame, page);
-        if (!d.detected) continue;
+        if (!d.detected) {
+            const auto miss = [](const PageDetection& p) { return p.worst_score - p.worst_threshold; };
+            if (!d.worst_anchor.empty() && (closest.empty() || miss(d) > miss(closest_detection))) {
+                closest = id;
+                closest_detection = d;
+            }
+            continue;
+        }
         const bool better = best.id.empty() || d.min_score > best.score ||
                             (d.min_score == best.score && page.anchors.size() > best_anchors);
         if (better) {
             best = {id, d.min_score};
             best_anchors = page.anchors.size();
         }
+    }
+    if (best.id.empty()) {
+        best.closest = closest;
+        best.closest_detection = closest_detection;
     }
     return best;
 }

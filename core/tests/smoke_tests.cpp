@@ -188,4 +188,20 @@ MABA_TEST(DetectPageRequiresEveryAnchor) {
     CHECK(maba::DetectPage(m, maba_test::BlankFrame(1280, 720, kMain), page).detected);
 }
 
+MABA_TEST(NoPageDetectedNamesTheClosestPage) {
+    FakeMatcher m;
+    m.entries["a.png"] = {{kMain}, {}};
+    m.entries["b.png"] = {{kMail}, {}};
+    std::map<std::string, maba::PageDef> pages;
+    pages["far"].anchors = {{"b.png", std::nullopt, 0.9}};  // 0.42 of 0.90
+    pages["near"].anchors = {{"a.png", std::nullopt, 0.9}, {"b.png", std::nullopt, 0.5}};  // 0.42 of 0.50
+    const auto cur = maba::DetectCurrentPage(m, maba_test::BlankFrame(1280, 720, kMain), pages);
+    CHECK(cur.id.empty() && cur.closest == "near");
+    CHECK(cur.closest_detection.worst_anchor == "b.png" && cur.closest_detection.worst_threshold == 0.5);
+
+    pages["near"].anchors.pop_back();  // now detected: nothing is "closest"
+    const auto found = maba::DetectCurrentPage(m, maba_test::BlankFrame(1280, 720, kMain), pages);
+    CHECK(found.id == "near" && found.closest.empty());
+}
+
 }  // namespace

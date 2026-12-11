@@ -5,6 +5,7 @@
 #include "maba/screen_change.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <deque>
 #include <set>
 #include <utility>
@@ -95,6 +96,15 @@ Observation Navigator::Observe() {
     const CurrentPage cur = DetectCurrentPage(matcher_, obs.frame, pages_);
     obs.page = cur.id;
     obs.score = cur.score;
+    // Only a near miss says something (a page whose look changed a little); a title screen or a
+    // movie is far from every page, and naming one would mislead.
+    constexpr double kNearMiss = 0.15;
+    if (const PageDetection& d = cur.closest_detection;
+        cur.id.empty() && !cur.closest.empty() && d.worst_score >= d.worst_threshold - kNearMiss) {
+        char score[48];
+        std::snprintf(score, sizeof score, " %.2f of %.2f)", d.worst_score, d.worst_threshold);
+        obs.closest = "'" + cur.closest + "' (" + d.worst_anchor + score;
+    }
     return obs;
 }
 
@@ -230,15 +240,16 @@ NavResult Navigator::GoTo(const std::string& target) {
         const std::vector<std::string> path =
             recognized ? FindPath(pages_, obs.page, target) : std::vector<std::string>{};
         if (path.size() < 2) {
+            const std::string closest = obs.closest.empty() ? "" : ", closest " + obs.closest;
             if (backs >= options_.max_back_presses) {
                 std::string why = recognized ? "no route from '" + obs.page + "' to '" + target + "'"
-                                             : "screen not recognized";
+                                             : "screen not recognized" + closest;
                 if (!obs.error.empty()) why += " (" + obs.error + ")";
                 return Fail(result, why + " after " + std::to_string(backs) + " back presses");
             }
             Log(log_, LogLevel::kInfo,
                 recognized ? "no route from '" + obs.page + "', pressing back"
-                           : "unknown screen, pressing back");
+                           : "unknown screen" + closest + ", pressing back");
             if (!recognized && options_.on_unknown) options_.on_unknown(obs.frame);
             if (!controller_.Back()) return Fail(result, Failed("back", controller_));
             ++backs;
@@ -254,8 +265,10 @@ NavResult Navigator::GoTo(const std::string& target) {
             const MatchResult m = matcher_.Find(obs.frame, *t->click_template);
             if (!m.found) {
                 // Often an animation still running: spend a step and look again.
+                char score[48];
+                std::snprintf(score, sizeof score, " (best %.2f of %.2f)", m.score, t->click_template->threshold);
                 Log(log_, LogLevel::kInfo, "transition target " + t->click_template->file +
-                                               " not visible on '" + obs.page + "'");
+                                               " not visible on '" + obs.page + "'" + score);
                 ++result.steps;
                 clock_.Sleep(options_.detect.interval);
                 continue;

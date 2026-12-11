@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <fstream>
@@ -98,6 +99,14 @@ constexpr double kSameShare = 5.0;
 // opening would not look like the same window at rest.
 constexpr double kStillShare = 1.0;
 constexpr int kStillWaitMs = 3000;
+
+// " (best 0.87 of 0.90)": how close a template that was not found came on the last frame.
+std::string BestScore(IMatcher& matcher, const Frame& frame, const TemplateRef& ref) {
+    if (frame.empty()) return "";
+    char text[48];
+    std::snprintf(text, sizeof text, " (best %.2f of %.2f)", matcher.Find(frame, ref).score, ref.threshold);
+    return text;
+}
 
 TemplateRef Substitute(TemplateRef ref, const std::string& value) {
     const std::string key = "{value}";
@@ -352,7 +361,7 @@ bool TaskRunner::CheckPrecondition(const Step& s, Context& ctx, std::string& err
     if (s.require) {
         const TemplateRef ref = Substitute(*s.require, ctx.each_value);
         if (!nav_.WaitForTemplate(ref, StepWait(s.timeout_ms, options_.cancel))) {
-            error = ref.file + " is not visible, nothing clicked";
+            error = ref.file + " is not visible, nothing clicked" + BestScore(nav_.Matcher(), nav_.LastFrame(), ref);
             return false;
         }
     }
@@ -439,7 +448,9 @@ bool TaskRunner::CheckedAction(const Step& s, Context& ctx, const std::function<
     if (gone) {
         error = gone->file + " stayed after " + what;
     } else {
-        error = expect ? expect->file + " did not appear after " + what : "no reaction to " + what;
+        error = expect ? expect->file + " did not appear after " + what +
+                             BestScore(nav_.Matcher(), nav_.LastFrame(), *expect)
+                       : "no reaction to " + what;
     }
     return false;
 }
@@ -453,7 +464,7 @@ bool TaskRunner::ClickTemplate(const Step& s, Context& ctx, std::string& error) 
             Log(log_, LogLevel::kDebug, ref.file + " not present, skipped");
             return true;
         }
-        error = ref.file + " not found";
+        error = ref.file + " not found" + BestScore(nav_.Matcher(), nav_.LastFrame(), ref);
         return false;
     }
     Point target = m->center;
@@ -568,7 +579,7 @@ bool TaskRunner::RunStep(const Step& s, Context& ctx, std::string& error) {
         case StepAction::kWaitTemplate: {
             const TemplateRef ref = Substitute(*s.templ, ctx.each_value);
             const auto m = nav_.WaitForTemplate(ref, StepWait(s.timeout_ms, options_.cancel));
-            if (!m) error = ref.file + " did not appear";
+            if (!m) error = ref.file + " did not appear" + BestScore(nav_.Matcher(), nav_.LastFrame(), ref);
             return m.has_value();
         }
         case StepAction::kBack:

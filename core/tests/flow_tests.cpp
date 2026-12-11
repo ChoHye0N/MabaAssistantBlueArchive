@@ -639,6 +639,15 @@ MABA_TEST(SameRegionStopsALoopThatMakesNoProgress) {
     CHECK(!maba::ParseTask(R"({"id": "t", "steps": [{"action": "remember", "store": "stage"}]})").ok);
 }
 
+MABA_TEST(MissingTemplateShowsItsBestScore) {
+    NavRig rig;
+    maba::TaskRunner runner(rig.Nav(), nullptr);
+    const auto r = runner.RunTask(Task(R"({"id": "t", "steps": [
+        {"action": "wait_template", "template": "mail_title.png", "threshold": 0.9, "timeout_ms": 100}]})"));
+    CHECK(r.status == maba::TaskStatus::kFailed);
+    CHECK(r.message.find("mail_title.png did not appear (best 0.30 of 0.90)") != std::string::npos);
+}
+
 MABA_TEST(ClickPicksOffsetsAndRetriesUntilExpected) {
     NavRig rig;
     rig.matcher.entries["mail_claim.png"].more = {{1000, 300, 100, 40}, {1000, 650, 100, 40}};
