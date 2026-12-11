@@ -445,4 +445,23 @@ MABA_TEST(RepoTaskFilesLoad) {
     CHECK(popups.ok);
 }
 
+MABA_TEST(SummaryLogsWhatTheTaskCounted) {
+    NavRig rig;
+    std::vector<std::string> lines;
+    maba::TaskRunner runner(rig.Nav(), nullptr, {},
+                            [&](maba::LogLevel, const std::string& m) { lines.push_back(m); });
+    const auto r = runner.RunTask(Task(R"({"id": "t", "summary": "clicked {clicks} time(s), swept {sweeps}",
+        "steps": [
+          {"action": "click", "x": 3, "y": 3, "no_verify": true, "repeat": 2, "count": "clicks"},
+          {"action": "click", "x": 3, "y": 3, "no_verify": true, "count": "sweeps",
+           "when": {"present": {"template": "never.png"}}}]})"));
+    CHECK(r.status == maba::TaskStatus::kSucceeded);
+    CHECK(r.values.count("clicks") && r.values.at("clicks") == 2);
+    CHECK(std::find(lines.begin(), lines.end(), "t: clicked 2 time(s), swept 0") != lines.end());
+    // A name that no step counts or reads would always print 0: refused.
+    CHECK(!maba::ParseTask(R"({"id": "t", "summary": "{nothing}", "steps": [{"action": "back"}]})").ok);
+    CHECK(maba::ParseTask(R"({"id": "t", "summary": "AP {ap} of {ap_max}", "steps": [
+        {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 9, "h": 9}, "store": "ap"}]})").ok);
+}
+
 }  // namespace

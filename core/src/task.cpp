@@ -207,6 +207,7 @@ Step ParseStep(const json& obj, const std::string& where, int depth) {
     s.optional = OptBool(obj, "optional", where, false);
     s.quiet = OptBool(obj, "quiet", where, false);
     s.commits = OptBool(obj, "commits", where, false);
+    s.count = OptString(obj, "count", where, "");
     s.fuzzy = OptBool(obj, "fuzzy", where, false);
     s.no_verify = OptBool(obj, "no_verify", where, false);
     s.change_roi = ParseRoi(obj, where, "change_roi");
@@ -441,6 +442,31 @@ void CollectRegions(const std::vector<Step>& steps, std::set<std::string>& kept,
     }
 }
 
+// The numbers a task can put in its `summary`: what `count` adds up and what `read_number` reads.
+void CollectNumbers(const std::vector<Step>& steps, std::set<std::string>& numbers) {
+    for (const Step& s : steps) {
+        if (!s.count.empty()) numbers.insert(s.count);
+        if (s.action == StepAction::kReadNumber) {
+            numbers.insert(s.store);
+            numbers.insert(s.store + "_max");
+        }
+        CollectNumbers(s.steps, numbers);
+        CollectNumbers(s.else_steps, numbers);
+        for (const auto& [value, body] : s.cases) CollectNumbers(body, numbers);
+    }
+}
+
+// The "{name}" parts of a summary, in order.
+std::vector<std::string> SummaryNames(const std::string& summary) {
+    std::vector<std::string> names;
+    for (auto open = summary.find('{'); open != std::string::npos; open = summary.find('{', open + 1)) {
+        const auto close = summary.find('}', open + 1);
+        if (close == std::string::npos) break;
+        names.push_back(summary.substr(open + 1, close - open - 1));
+    }
+    return names;
+}
+
 std::vector<Step> ParseSteps(const json& arr, const std::string& where, int depth) {
     if (!arr.is_array()) throw ParseError(where + ": must be an array");
     std::vector<Step> steps;
@@ -552,6 +578,12 @@ TaskSpec ParseTaskJson(const json& root) {
     CollectRegions(t.steps, kept, used);
     for (const std::string& name : used)
         if (!kept.count(name)) throw ParseError(where + ": 'same' names '" + name + "', which no remember step keeps");
+    t.summary = OptString(root, "summary", where, "");
+    std::set<std::string> numbers;
+    CollectNumbers(t.steps, numbers);
+    for (const std::string& name : SummaryNames(t.summary))
+        if (!numbers.count(name))
+            throw ParseError(where + ": 'summary' names '" + name + "', which no step counts or reads");
     return t;
 }
 

@@ -6,6 +6,7 @@
   "status": "wip",
   "needs_ocr": true,
   "retry": true,
+  "summary": "played {story_played} story stage(s) and {quests_played} quest(s), confirmed {sweeps} sweep(s)",
   "notes": [
     "A story episode with a battle can skip the formation screen and fight with a fixed team (seen 2026-11-24): the sortie wait is optional and the later wait for the event page covers that battle.",
     "Story stages, then the highest 3-star Quest of the event banner set in 'event_banner'.",
@@ -148,7 +149,7 @@
             {
               "action": "if",
               "when": { "present": { "template": "stage_episode_enter.png", "roi": { "x": 480, "y": 470, "w": 320, "h": 100 }, "threshold": 0.9 } },
-              "then": [{ "action": "click", "template": "stage_episode_enter.png", "roi": { "x": 480, "y": 470, "w": 320, "h": 100 }, "threshold": 0.9 }],
+              "then": [{ "action": "click", "template": "stage_episode_enter.png", "roi": { "x": 480, "y": 470, "w": 320, "h": 100 }, "threshold": 0.9, "count": "story_played" }],
               "else": [
                 {
                   "action": "if",
@@ -160,7 +161,7 @@
                       "then": [{ "action": "back" }, { "action": "break", "message": "story stage still not cleared after its battle (lost?): stopped the story" }]
                     },
                     { "action": "remember", "store": "event_story", "roi": { "x": 140, "y": 195, "w": 400, "h": 40 } },
-                    { "action": "click", "template": "stage_mission_start.png", "roi": { "x": 780, "y": 490, "w": 280, "h": 90 }, "threshold": 0.9 },
+                    { "action": "click", "template": "stage_mission_start.png", "roi": { "x": 780, "y": 490, "w": 280, "h": 90 }, "threshold": 0.9, "count": "story_played" },
                     {
                       "action": "wait_template",
                       "template": "formation_sortie.png",
@@ -289,6 +290,7 @@
             {
               "action": "click",
               "commits": true,
+              "count": "quests_played",
               "template": "formation_sortie.png",
               "roi": { "x": 1090, "y": 610, "w": 190, "h": 100 },
               "threshold": 0.9,
@@ -396,6 +398,7 @@
         {
           "action": "click",
           "commits": true,
+          "count": "quests_played",
           "template": "formation_sortie.png",
           "roi": { "x": 1090, "y": 610, "w": 190, "h": 100 },
           "threshold": 0.9,
@@ -455,6 +458,7 @@
         {
           "action": "click",
           "commits": true,
+          "count": "sweeps",
           "template": "dialog_ok_button.png",
           "roi": { "x": 660, "y": 440, "w": 240, "h": 120 },
           "threshold": 0.9,

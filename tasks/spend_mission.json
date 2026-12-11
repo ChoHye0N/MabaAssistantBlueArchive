@@ -6,6 +6,7 @@
   "status": "wip",
   "needs_ocr": true,
   "retry": true,
+  "summary": "confirmed {sweeps} sweep(s)",
   "notes": [
     "Sweeps a stage of the campaign area shown when the page opens. Missions that are not cleared are grid maps and are not played yet (roadmap).",
     "Sweeps are confirmed only on the 'run the sweep?' question; any other dialog (for example an AP purchase offer) is closed with back. AP is read with OCR; below 20 AP the task is skipped.",
@@ -232,6 +233,7 @@
                   "x": 767,
                   "y": 585,
                   "commits": true,
+                  "count": "sweeps",
                   "require": { "template": "mission_batch_confirm_title.png", "roi": { "x": 510, "y": 70, "w": 260, "h": 70 }, "threshold": 0.9 },
                   "no_verify": true
                 },
@@ -347,6 +349,7 @@
         {
           "action": "click",
           "commits": true,
+          "count": "sweeps",
           "template": "dialog_ok_button.png",
           "roi": { "x": 660, "y": 440, "w": 240, "h": 120 },
           "threshold": 0.9,

@@ -108,6 +108,22 @@ std::string BestScore(IMatcher& matcher, const Frame& frame, const TemplateRef& 
     return text;
 }
 
+// A task summary with every "{name}" replaced by that stored number; 0 when the task never stored
+// it (a counted step that never ran).
+std::string FillNumbers(const std::string& text, const std::map<std::string, long long>& values) {
+    std::string out;
+    std::size_t at = 0;
+    while (true) {
+        const auto open = text.find('{', at);
+        const auto close = open == std::string::npos ? open : text.find('}', open + 1);
+        if (close == std::string::npos) break;
+        const auto it = values.find(text.substr(open + 1, close - open - 1));
+        out += text.substr(at, open - at) + std::to_string(it != values.end() ? it->second : 0);
+        at = close + 1;
+    }
+    return out + text.substr(at);
+}
+
 TemplateRef Substitute(TemplateRef ref, const std::string& value) {
     const std::string key = "{value}";
     if (const auto pos = ref.file.find(key); pos != std::string::npos) ref.file.replace(pos, key.size(), value);
@@ -973,6 +989,7 @@ TaskRunner::Flow TaskRunner::RunSteps(const std::vector<Step>& steps, Context& c
                 return flow;
             }
             if (flow != Flow::kNext) return flow;
+            if (!s.count.empty()) ++ctx.result.values[s.count];
             if (s.action != StepAction::kSleep && s.sleep_ms > 0 &&
                 s.action != StepAction::kClickColor)
                 nav_.Clock().Sleep(milliseconds{s.sleep_ms});
@@ -1021,6 +1038,9 @@ TaskRunResult TaskRunner::RunTask(const TaskSpec& task) {
         const std::string note = std::to_string(ctx.skipped.size()) + " step(s) did not work: " + ctx.skipped.front();
         result.message = result.message.empty() ? note : result.message + "; " + note;
     }
+    // What the task did, on whichever way it ended (e.g. stages played and sweeps).
+    if (!task.summary.empty() && result.status != TaskStatus::kCancelled)
+        Log(log_, LogLevel::kInfo, task.id + ": " + FillNumbers(task.summary, result.values));
     return result;
 }
 

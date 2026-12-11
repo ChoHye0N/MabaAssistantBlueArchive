@@ -171,6 +171,8 @@ struct Step {
     bool optional = false;             // a failure is reported in the result, the task continues
     bool commits = false;              // this step spends (confirms a sweep, starts a battle): once it
                                        // was reached, a failed task is not run a second time
+    std::string count;                 // any step: this stored number grows by 1 each time the step
+                                       // runs without failing (for the task's `summary`)
     bool quiet = false;                // optional: failing here is normal, nothing to report
     bool fuzzy = false;                // kClickText: a text of 4+ characters may differ in one
     std::optional<Condition> when;     // the step runs only when this holds (kIf: the branch test)
@@ -199,6 +201,8 @@ struct TaskSpec {
     bool needs_ocr = false;
     std::vector<std::string> keep_popups;  // popups this task works in itself (not dismissed)
     bool retry = false;   // safe to run again after a failure: a second run cannot spend twice
+    std::string summary;  // logged when the task ends; "{name}" is a number the task read or counted
+                          // (0 when it never did)
     std::vector<SettingDef> settings;
     std::vector<Step> steps;  // empty = not implemented yet (the runner skips it)
 
