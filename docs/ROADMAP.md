@@ -21,6 +21,7 @@ Open items first; finished ones are kept below as a record of what was verified 
 - [ ] A frozen game whose window stays (a closed game is started again, see below)
 - [ ] Second try of a sweeping task (bounty, commissions, scrimmage, event, missions; written 2026-11-14): verify in the game that a failure before the confirm click is repeated and one after it is not; whether entering an event story stage spends AP before the sortie is open
 - [ ] A lost event battle (written 2026-12-11): verify in the game that a story stage or quest left uncleared stops its loop with a warning instead of being played again (checked on saved frames only)
+- [x] The run log file of the GUI (`data/logs/`): written from start to end of a real run on 2026-12-11 (game started through Steam, one task)
 - [ ] See the notification at the end of a run (the run that raised it ended normally on 2026-11-14; the notice itself was not looked at), and the change of resources after a run that spends (two read-only tasks gave 0, 0, 0)
 - [ ] Check the English UI in the running GUI (text length in the settings layout)
 - [x] English game client: full template set and `strings/en.json`; every daily ran in the English client (2026-11-24 to 2026-11-29)

@@ -234,6 +234,8 @@
     <sys:String x:Key="Log.SaveFailed">Could not save the settings.</sys:String>
     <sys:String x:Key="Log.NoDevices">No devices connected.</sys:String>
     <sys:String x:Key="Log.FailureFrame">Saved the failure screen: {0}</sys:String>
+    <sys:String x:Key="Log.RunLog">Run log file: {0}</sys:String>
+    <sys:String x:Key="Log.RunLogFailed">Could not create the run log file: {0}</sys:String>
     <sys:String x:Key="Log.ScheduledStart">Scheduled time reached; starting the dailies.</sys:String>
 
     <sys:String x:Key="About.Disclaimer">This tool only uses screen recognition and ordinary input. Using automation tools may violate the game's terms of service; the risk is yours.</sys:String>

@@ -783,6 +783,45 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _resourcesBefore = _resourcesAfter = null;
         IsRunning = true;
         StatusText = Strings.Get(scheduled ? "Status.RunningScheduled" : "Status.Running");
+        // Core events reach this thread through the dispatcher, after this method: none is missed.
+        OpenRunLog(selected);
+    }
+
+    // Each run's log is also written to <data>/logs/run_<time>.log (the newest MaxRunLogs are kept),
+    // next to the failure screens in <data>/captures/, so a failure can be explained after the run.
+    private const int MaxRunLogs = 30;
+    private const int MaxRunLogLines = 100_000;
+    private System.IO.StreamWriter? _runLog;
+    private int _runLogLines;
+
+    private void OpenRunLog(IReadOnlyList<string> tasks)
+    {
+        CloseRunLog();
+        try
+        {
+            var dir = System.IO.Path.Combine(DataRoot, "logs");
+            System.IO.Directory.CreateDirectory(dir);
+            var path = System.IO.Path.Combine(dir, $"run_{DateTime.Now:yyyyMMdd_HHmmss}.log");
+            _runLog = new System.IO.StreamWriter(path, append: true, new System.Text.UTF8Encoding(false)) { AutoFlush = true };
+            _runLogLines = 0;
+            _runLog.WriteLine($"MABA {AppVersion}, core {CoreVersion}, resources {ResourceVersion}, " +
+                              $"retry {RetryFailed}, tasks: {string.Join(", ", tasks)}");
+            foreach (var old in new System.IO.DirectoryInfo(dir).GetFiles("run_*.log")
+                         .OrderByDescending(f => f.Name).Skip(MaxRunLogs))
+                old.Delete();
+            AddLog("info", Strings.Format("Log.RunLog", path));
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+        {
+            CloseRunLog();
+            AddLog("warn", Strings.Format("Log.RunLogFailed", e.Message));
+        }
+    }
+
+    private void CloseRunLog()
+    {
+        _runLog?.Dispose();
+        _runLog = null;
     }
 
     [RelayCommand(CanExecute = nameof(IsRunning))]
@@ -911,6 +950,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
                     ResourceChange("ap"), ResourceChange("credits"), ResourceChange("pyroxene"));
                 var changes = ChangesText(_settings.LastRun);
                 if (changes.Length > 0) AddLog("info", changes);
+                CloseRunLog();
                 Save();
                 UpdateSummary();
                 if (NotifyOnFinish && !cancelled)
@@ -994,8 +1034,18 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private void AddLog(string level, string message)
     {
         if (string.IsNullOrEmpty(message)) return;
-        Log.Add(new LogEntry(DateTime.Now, level, message));
+        var entry = new LogEntry(DateTime.Now, level, message);
+        Log.Add(entry);
         while (Log.Count > MaxLogEntries) Log.RemoveAt(0);
+        if (_runLog is null || _runLogLines++ >= MaxRunLogLines) return;
+        try
+        {
+            _runLog.WriteLine($"{entry.Time:HH:mm:ss} [{level}] {message}");
+        }
+        catch (System.IO.IOException)
+        {
+            CloseRunLog();  // a full or lost disk: the run goes on without its file
+        }
     }
 
     private ScheduleInfo? QuerySchedule() =>
