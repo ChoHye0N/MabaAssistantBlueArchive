@@ -41,6 +41,7 @@ const char* ToString(StepAction action) {
         case StepAction::kFail: return "fail";
         case StepAction::kBreak: return "break";
         case StepAction::kScheduleRooms: return "schedule_rooms";
+        case StepAction::kRemember: return "remember";
     }
     return "?";
 }
@@ -72,6 +73,7 @@ const std::map<std::string, StepAction>& Actions() {
         {"fail", StepAction::kFail},
         {"break", StepAction::kBreak},
         {"schedule_rooms", StepAction::kScheduleRooms},
+        {"remember", StepAction::kRemember},
     };
     return actions;
 }
@@ -179,7 +181,13 @@ Condition ParseCondition(const json& obj, const std::string& where) {
         c.first = OptBool(obj, "first_iteration", where, true);
         return c;
     }
-    throw ParseError(where + ": condition needs 'setting', 'present', 'absent', 'color', 'no_color', 'value' or 'first_iteration'");
+    if (obj.contains("same")) {
+        c.kind = ConditionKind::kSame;
+        c.key = RequireString(obj, "same", where);
+        return c;
+    }
+    throw ParseError(where + ": condition needs 'setting', 'present', 'absent', 'color', 'no_color', 'value', "
+                             "'first_iteration' or 'same'");
 }
 
 std::vector<Step> ParseSteps(const json& arr, const std::string& where, int depth);
@@ -400,12 +408,35 @@ Step ParseStep(const json& obj, const std::string& where, int depth) {
         case StepAction::kFail:
             s.message = RequireString(obj, "message", where);
             break;
+        case StepAction::kBreak:
+            s.message = OptString(obj, "message", where, "");
+            break;
+        case StepAction::kRemember:
+            s.roi = ParseRoi(obj, where);
+            if (!s.roi) throw ParseError(where + ": remember needs a non-empty 'roi'");
+            s.store = RequireString(obj, "store", where);
+            break;
         case StepAction::kReturnHome:
         case StepAction::kBack:
-        case StepAction::kBreak:
             break;
     }
     return s;
+}
+
+// Every `same` condition names a region some `remember` step keeps: a misspelt name would never
+// hold, and the guard it belongs to would silently do nothing.
+void CollectRegions(const std::vector<Step>& steps, std::set<std::string>& kept, std::set<std::string>& used) {
+    const auto use = [&](const std::optional<Condition>& c) {
+        if (c && c->kind == ConditionKind::kSame) used.insert(c->key);
+    };
+    for (const Step& s : steps) {
+        if (s.action == StepAction::kRemember) kept.insert(s.store);
+        use(s.when);
+        use(s.until);
+        CollectRegions(s.steps, kept, used);
+        CollectRegions(s.else_steps, kept, used);
+        for (const auto& [value, body] : s.cases) CollectRegions(body, kept, used);
+    }
 }
 
 std::vector<Step> ParseSteps(const json& arr, const std::string& where, int depth) {
@@ -515,6 +546,10 @@ TaskSpec ParseTaskJson(const json& root) {
     }
     if (auto it = root.find("steps"); it != root.end() && !it->is_null())
         t.steps = ParseSteps(*it, where + ".steps", 0);
+    std::set<std::string> kept, used;
+    CollectRegions(t.steps, kept, used);
+    for (const std::string& name : used)
+        if (!kept.count(name)) throw ParseError(where + ": 'same' names '" + name + "', which no remember step keeps");
     return t;
 }
 

@@ -609,6 +609,36 @@ MABA_TEST(LoopStopsOnUntilAndValue) {
     CHECK(rig.controller.clicks.size() == 1);
 }
 
+MABA_TEST(SameRegionStopsALoopThatMakesNoProgress) {
+    NavRig rig;
+    // Two stage windows told apart by the name in their title line. The click opens the next
+    // stage once; after that the same stage opens again, like after a lost battle.
+    maba::Frame first = maba_test::BlankFrame(maba::kNormWidth, maba::kNormHeight, 20);
+    maba::Frame second = first;
+    Paint(first, {150, 200, 100, 30}, 250, 250, 250);
+    Paint(second, {300, 200, 100, 30}, 250, 250, 250);
+    rig.controller.scenes.push_back(first);
+    rig.controller.scenes.push_back(second);
+    const std::size_t a = rig.controller.scenes.size() - 2, b = a + 1;
+    rig.controller.scene = a;
+    rig.controller.clicks_to.push_back({a, {5, 5}, b});
+    maba::TaskRunner runner(rig.Nav(), nullptr);
+    const auto r = runner.RunTask(Task(R"({"id": "t", "steps": [
+        {"action": "loop", "max": 5, "steps": [
+            {"action": "if", "when": {"same": "stage"},
+             "then": [{"action": "break", "message": "the same stage opened again"}]},
+            {"action": "remember", "store": "stage", "roi": {"x": 140, "y": 195, "w": 400, "h": 40}},
+            {"action": "click", "x": 5, "y": 5, "no_verify": true}]}]})"));
+    CHECK(r.status == maba::TaskStatus::kSucceeded);
+    CHECK(r.message.find("the same stage opened again") != std::string::npos);
+    CHECK(rig.controller.clicks.size() == 2);
+
+    // A name no remember step keeps, and a remember step without its region, do not load.
+    CHECK(!maba::ParseTask(R"({"id": "t", "steps": [
+        {"action": "if", "when": {"same": "stage"}, "then": [{"action": "break"}]}]})").ok);
+    CHECK(!maba::ParseTask(R"({"id": "t", "steps": [{"action": "remember", "store": "stage"}]})").ok);
+}
+
 MABA_TEST(ClickPicksOffsetsAndRetriesUntilExpected) {
     NavRig rig;
     rig.matcher.entries["mail_claim.png"].more = {{1000, 300, 100, 40}, {1000, 650, 100, 40}};

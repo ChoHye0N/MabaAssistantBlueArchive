@@ -91,6 +91,14 @@ WaitOptions StepWait(int timeout_ms, const std::atomic<bool>* cancel) {
     return w;
 }
 
+// A remembered region counts as the same when less than this share of it changed. Measured on the
+// mission info window: one stage at rest changes 0 %, stages with similar names 11 % and more.
+constexpr double kSameShare = 5.0;
+// Two looks at a region that differ less than this: it stopped moving. A window that is still
+// opening would not look like the same window at rest.
+constexpr double kStillShare = 1.0;
+constexpr int kStillWaitMs = 3000;
+
 TemplateRef Substitute(TemplateRef ref, const std::string& value) {
     const std::string key = "{value}";
     if (const auto pos = ref.file.find(key); pos != std::string::npos) ref.file.replace(pos, key.size(), value);
@@ -205,6 +213,11 @@ struct TaskRunner::Context {
     std::string error;            // why the run stopped (kFail)
     std::vector<std::string> skipped;  // optional steps that failed, for the result
     int depth = 0;
+    struct Region {
+        Rect roi;
+        Frame frame;
+    };
+    std::map<std::string, Region> remembered;  // kRemember, for kSame (this run of the task only)
 };
 
 // The colour of a condition, with its area taken from roi_by_value when it has one.
@@ -298,8 +311,32 @@ bool TaskRunner::Holds(const Condition& c, Context& ctx) {
         }
         case ConditionKind::kFirstIteration:
             return (ctx.loop_index.empty() || ctx.loop_index.back() == 0) == c.first;
+        case ConditionKind::kSame: {
+            const auto it = ctx.remembered.find(c.key);
+            if (it == ctx.remembered.end()) return false;
+            const Frame now = StillFrame(it->second.roi);
+            if (now.empty()) return false;
+            const double share = ChangedShare(it->second.frame, now, it->second.roi);
+            Log(log_, LogLevel::kDebug,
+                "'" + c.key + "' changed " + std::to_string(std::lround(share)) + " % since it was remembered");
+            return share < kSameShare;
+        }
     }
     return false;
+}
+
+Frame TaskRunner::StillFrame(const Rect& roi) {
+    Frame last;
+    WaitUntil(
+        [&] {
+            const Observation obs = nav_.Observe();
+            if (!obs.ok) return false;
+            const bool still = !last.empty() && ChangedShare(last, obs.frame, roi) < kStillShare;
+            last = obs.frame;
+            return still;
+        },
+        StepWait(kStillWaitMs, options_.cancel), nav_.Clock());
+    return last;
 }
 
 bool TaskRunner::CheckPrecondition(const Step& s, Context& ctx, std::string& error) {
@@ -550,6 +587,15 @@ bool TaskRunner::RunStep(const Step& s, Context& ctx, std::string& error) {
             if (!nav_.WaitSettled(milliseconds{s.timeout_ms}))
                 Log(log_, LogLevel::kDebug, "the screen kept moving, going on");
             return true;
+        case StepAction::kRemember: {
+            Frame frame = StillFrame(*s.roi);
+            if (frame.empty()) {
+                error = "screen capture failed";
+                return false;
+            }
+            ctx.remembered[s.store] = {*s.roi, std::move(frame)};
+            return true;
+        }
         case StepAction::kReadText: {
             if (!ocr_) {
                 error = "OCR is not available (start the OCR sidecar)";
@@ -857,6 +903,11 @@ TaskRunner::Flow TaskRunner::RunAction(const Step& s, Context& ctx, std::string&
             error = s.message;
             return Flow::kFail;
         case StepAction::kBreak:
+            // A loop left because something went wrong: "succeeded" must still say so.
+            if (!s.message.empty()) {
+                Log(log_, LogLevel::kWarn, ctx.task.id + ": " + s.message);
+                ctx.skipped.push_back(s.message);
+            }
             return Flow::kBreak;
         case StepAction::kScheduleRooms:
             return RunScheduleRooms(s, ctx, error) ? Flow::kNext : Flow::kFail;

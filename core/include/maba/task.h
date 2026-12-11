@@ -40,8 +40,9 @@ enum class StepAction {
     kEach,            // for every value of a list setting: its `cases` entry, then `steps`
     kEnd,             // finish the task now (succeeded or skipped)
     kFail,            // fail the task with `message`
-    kBreak,           // leave the innermost loop or each
+    kBreak,           // leave the innermost loop or each; a `message` is a warning in the result
     kScheduleRooms,   // schedule: look at the chosen locations, then run the best rooms (ScheduleSpec)
+    kRemember,        // keep how `roi` looks now under the name `store` (for the `same` condition)
 };
 
 const char* ToString(StepAction action);
@@ -76,12 +77,13 @@ struct SettingDef {
 
 using TaskSettings = std::map<std::string, SettingValue>;
 
-enum class ConditionKind { kSetting, kPresent, kAbsent, kColor, kNoColor, kValue, kFirstIteration };
+enum class ConditionKind { kSetting, kPresent, kAbsent, kColor, kNoColor, kValue, kFirstIteration, kSame };
 enum class CompareOp { kEquals, kNotEquals, kContains, kLess, kLessEqual, kGreater, kGreaterEqual };
 
 struct Condition {
     ConditionKind kind = ConditionKind::kSetting;
-    std::string key;                   // setting key (kSetting) or stored value name (kValue)
+    std::string key;                   // setting key (kSetting), stored value name (kValue) or
+                                       // remembered region (kSame: it looks as it did then)
     CompareOp op = CompareOp::kEquals;
     std::string text;                  // kSetting: compared value as text
     long long number = 0;              // kValue: compared number
@@ -157,8 +159,8 @@ struct Step {
     Point to;                          // kSwipe end, kClickText scroll end
     int duration_ms = 400;             // kSwipe
     int notches = 0;                   // kWheel: negative turns it towards the user
-    std::optional<Rect> roi;           // kReadNumber, kClickText
-    std::string store;                 // kReadNumber: result name
+    std::optional<Rect> roi;           // kReadNumber, kClickText, kRemember
+    std::string store;                 // kReadNumber: result name; kRemember: region name
     bool lenient = false;              // kReadNumber: read the number at the end of the text
                                        // (a label such as 'tickets 5/5' in front is dropped)
     int repeat = 1;                    // run the action this many times (1..kMaxStepRepeat)
@@ -179,7 +181,7 @@ struct Step {
     std::vector<Step> steps;           // kIf (then), kLoop and kEach bodies
     std::vector<Step> else_steps;      // kIf
     std::vector<std::pair<std::string, std::vector<Step>>> cases;  // kEach: per value
-    std::string message;               // kEnd, kFail
+    std::string message;               // kEnd, kFail, kBreak
     bool end_skipped = false;          // kEnd: report the task as skipped
     std::optional<ScheduleSpec> schedule;  // kScheduleRooms
 };

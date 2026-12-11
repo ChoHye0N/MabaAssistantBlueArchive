@@ -16,7 +16,8 @@
     "Story stages are taken from the top 'Story' tag (cleared stages lose the tag). Story scenes are skipped like the owner's earlier project does: back opens the skip confirmation, which is confirmed (popups/story_*.json). Battles use the event's preset team with AUTO.",
     "After a story stage the event page shows for a moment, then the reward result opens over it; the event title and the story tags still match through its dark overlay. The next stage is picked only once the Story/Quest tab bar is bright white again (no overlay); one white tab of at least 5000 pixels is enough, because some events draw a divider that splits the white tabs into two blobs of about 8000 (2026-11-24).",
     "Every player's progress differs, so stages are chosen on screen: 'highest' takes the highest stage with 3 stars; a number picks that stage (found with OCR while scrolling). Event bonuses depend on the students in the team, so the farmed quest and the team are settings.",
-    "Sweeps are confirmed only on the 'run the sweep?' question; any other dialog (for example an AP purchase offer) is closed with back. AP is read with OCR; below 20 AP the task is skipped."
+    "Sweeps are confirmed only on the 'run the sweep?' question; any other dialog (for example an AP purchase offer) is closed with back. AP is read with OCR; below 20 AP the task is skipped.",
+    "A lost battle leaves its stage uncleared, so the next round would pick the same stage and spend AP on it again. The number and name line of the mission info window (the same window for story battles and quests) is remembered; when the same stage opens twice in a row, the window is closed and that loop stops with a warning. Measured on saved frames: the same stage at rest changes 0 % of that line, two stages with similar names 11 % and more."
   ],
   "settings": [
     {
@@ -124,6 +125,12 @@
                   "action": "if",
                   "when": { "present": { "template": "stage_mission_start.png", "roi": { "x": 780, "y": 490, "w": 280, "h": 90 }, "threshold": 0.9 } },
                   "then": [
+                    {
+                      "action": "if",
+                      "when": { "same": "event_story" },
+                      "then": [{ "action": "back" }, { "action": "break", "message": "story stage still not cleared after its battle (lost?): stopped the story" }]
+                    },
+                    { "action": "remember", "store": "event_story", "roi": { "x": 140, "y": 195, "w": 400, "h": 40 } },
                     { "action": "click", "template": "stage_mission_start.png", "roi": { "x": 780, "y": 490, "w": 280, "h": 90 }, "threshold": 0.9 },
                     {
                       "action": "wait_template",
@@ -203,6 +210,12 @@
               "when": { "absent": { "template": "popup_stage_info_title.png", "roi": { "x": 540, "y": 70, "w": 200, "h": 110 }, "threshold": 0.9 } },
               "then": [{ "action": "break" }]
             },
+            {
+              "action": "if",
+              "when": { "same": "event_quest" },
+              "then": [{ "action": "back" }, { "action": "break", "message": "quest still not cleared after its battle (lost?): stopped clearing quests" }]
+            },
+            { "action": "remember", "store": "event_quest", "roi": { "x": 140, "y": 195, "w": 400, "h": 40 } },
             {
               "action": "click",
               "template": "stage_mission_start.png",

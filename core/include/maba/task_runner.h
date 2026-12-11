@@ -98,6 +98,9 @@ private:
     Flow RunAction(const Step& step, Context& ctx, std::string& error);
     bool RunStep(const Step& step, Context& ctx, std::string& error);
     bool Holds(const Condition& c, Context& ctx);
+    // The frame once `roi` stopped changing between two looks (bounded); empty when the screen
+    // could not be captured.
+    Frame StillFrame(const Rect& roi);
     bool ClickTemplate(const Step& s, Context& ctx, std::string& error);
     bool ClickButton(const Step& s, Context& ctx, std::string& error);
     bool RunScheduleRooms(const Step& s, Context& ctx, std::string& error);
