@@ -273,6 +273,8 @@ Step ParseStep(const json& obj, const std::string& where, int depth) {
             if (!s.roi) throw ParseError(where + ": read_number needs a non-empty 'roi'");
             s.store = RequireString(obj, "store", where);
             s.lenient = OptBool(obj, "lenient", where, false);
+            if (s.action == StepAction::kReadNumber && obj.contains("at_most"))
+                s.at_most = OptInt(obj, "at_most", where, 1, 1, 1000000000);
             break;
         case StepAction::kClickColor:
             s.color = ParseColor(Require(obj, "color", where), where + ".color");

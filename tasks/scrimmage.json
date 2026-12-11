@@ -80,7 +80,7 @@
       "timeout_ms": 6000,
       "when": { "setting": "academy", "equals": 3 }
     },
-    { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap", "optional": true },
+    { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap", "at_most": 999, "optional": true },
     {
       "action": "if",
       "when": { "value": "ap", "lt": 20 },

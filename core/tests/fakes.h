@@ -82,8 +82,14 @@ public:
         ++calls;
         last_width = frame.width;
         last_language = language;
+        if (!queue.empty()) {
+            auto next = queue.front();
+            queue.pop_front();
+            return next;
+        }
         return results;
     }
+    std::deque<std::vector<maba::OcrResult>> queue;  // returned first, one per call; then `results`
     std::vector<maba::OcrResult> results{{"123", {}, 0.9f}};
     std::string last_language;
     int calls = 0;

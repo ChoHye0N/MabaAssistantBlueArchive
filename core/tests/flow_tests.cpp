@@ -693,6 +693,30 @@ MABA_TEST(LenientReadNumberDropsTheLabel) {
     CHECK(rig.controller.clicks.size() == 5);
 }
 
+MABA_TEST(ReadNumberRejectsANumberBeyondAtMost) {
+    // "999/240" with its slash read as a digit: too large to be AP, so it is read again.
+    NavRig rig;
+    maba_test::FakeOcr ocr;
+    ocr.queue.push_back({{"9991240", {}, 0.9f}});
+    ocr.results = {{"999/240", {}, 0.9f}};
+    maba::TaskRunner runner(rig.Nav(), &ocr);
+    const char* read = R"({"id": "t", "steps": [
+        {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 100, "h": 30}, "store": "ap", "at_most": 999}]})";
+    const auto again = runner.RunTask(Task(read));
+    CHECK(again.status == maba::TaskStatus::kSucceeded);
+    CHECK(ocr.calls == 2);
+    CHECK(again.values.count("ap") && again.values.at("ap") == 999 && again.values.at("ap_max") == 240);
+
+    ocr.results = {{"120/2400", {}, 0.9f}};  // the second part counts too
+    const auto never = runner.RunTask(Task(read));
+    CHECK(never.status == maba::TaskStatus::kFailed);
+    CHECK(never.message.find("more than 999 (a misread)") != std::string::npos);
+    CHECK(!never.values.count("ap"));
+
+    CHECK(!maba::ParseTask(R"({"id": "t", "steps": [
+        {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 100, "h": 30}, "store": "ap", "at_most": 0}]})").ok);
+}
+
 MABA_TEST(LenientReadNumberSkipsASeparatorAfterTheLabel) {
     NavRig rig;
     maba_test::FakeOcr ocr;

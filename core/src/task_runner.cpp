@@ -654,20 +654,31 @@ bool TaskRunner::RunStep(const Step& s, Context& ctx, std::string& error) {
                 // Numbers only: measured on 1920x1080 crops, the margin fixes them but disturbs names.
                 const auto pieces = ocr_->Recognize(AddMargin(crop, kNumberCropMargin), Rect{}, options_.language);
                 const std::string text = s.lenient ? TrailingNumber(JoinLeftToRight(pieces)) : JoinLeftToRight(pieces);
+                // A number beyond `at_most` cannot be on the screen ("999/240" read without its
+                // slash is 9991240): it counts as unreadable.
+                const auto too_big = [&](long long n) { return s.at_most && n > *s.at_most; };
+                bool misread = false;
                 if (const auto frac = ParseFraction(text)) {
-                    value = frac->value;
-                    result.values[s.store + "_max"] = frac->max;
-                    break;
-                }
-                if (const auto n = ParseInteger(text)) {
-                    value = *n;
-                    break;
+                    misread = too_big(frac->value) || too_big(frac->max);
+                    if (!misread) {
+                        value = frac->value;
+                        result.values[s.store + "_max"] = frac->max;
+                        break;
+                    }
+                } else if (const auto n = ParseInteger(text)) {
+                    misread = too_big(*n);
+                    if (!misread) {
+                        value = *n;
+                        break;
+                    }
                 }
                 if (attempt >= kReadNumberRetries || Cancelled()) {
-                    error = "could not read a number from '" + text + "'";
-                    if (!ocr_->LastError().empty()) error += ": " + ocr_->LastError();
+                    error = misread ? "read '" + text + "', more than " + std::to_string(*s.at_most) + " (a misread)"
+                                    : "could not read a number from '" + text + "'";
+                    if (!misread && !ocr_->LastError().empty()) error += ": " + ocr_->LastError();
                     return false;
                 }
+                if (misread) Log(log_, LogLevel::kDebug, s.store + ": '" + text + "' is too large, reading again");
                 nav_.Clock().Sleep(kReadNumberRetryWait);
             }
             result.values[s.store] = value;

@@ -162,6 +162,8 @@ struct Step {
     std::optional<Rect> roi;           // kReadNumber, kClickText, kRemember
     std::string store;                 // kReadNumber: result name; kRemember: region name
     bool lenient = false;              // kReadNumber: read the number at the end of the text
+    std::optional<int> at_most;        // kReadNumber: a larger number (either part of "a/b") is a
+                                       // misread, e.g. a slash read as a digit; it is read again
                                        // (a label such as 'tickets 5/5' in front is dropped)
     int repeat = 1;                    // run the action this many times (1..kMaxStepRepeat)
     int sleep_ms = 0;                  // kSleep; also the pause after each repetition

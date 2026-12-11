@@ -22,7 +22,7 @@
       "action": "loop",
       "max_setting": "purchases",
       "steps": [
-        { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap" },
+        { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap", "at_most": 999 },
         { "action": "if", "when": { "value": "ap", "gt": 879 }, "then": [{ "action": "end", "status": "succeeded", "message": "AP would pass 999" }] },
         {
           "action": "click",

@@ -102,7 +102,7 @@
           "max": 12,
           "until": { "absent": { "template": "event_story_tag.png", "roi": { "x": 680, "y": 140, "w": 540, "h": 550 }, "threshold": 0.9 } },
           "steps": [
-            { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap", "optional": true },
+            { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap", "at_most": 999, "optional": true },
             {
               "action": "if",
               "when": { "value": "ap", "lt": 10 },
@@ -187,7 +187,7 @@
           "max": 12,
           "until": { "absent": { "template": "stage_no_stars.png", "roi": { "x": 680, "y": 130, "w": 560, "h": 560 }, "threshold": 0.9 } },
           "steps": [
-            { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap", "optional": true },
+            { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap", "at_most": 999, "optional": true },
             {
               "action": "if",
               "when": { "value": "ap", "lt": 20 },
@@ -277,7 +277,7 @@
         }
       ]
     },
-    { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap", "optional": true },
+    { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap", "at_most": 999, "optional": true },
     {
       "action": "if",
       "when": { "value": "ap", "lt": 20 },
