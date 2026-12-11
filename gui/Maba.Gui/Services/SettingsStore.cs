@@ -29,6 +29,10 @@ public sealed class AppSettings
     // Steam client: open the game through Steam before a run, close it after.
     public bool SteamStartGame { get; set; }
     public bool SteamCloseGame { get; set; }
+    // Seconds a started game (Steam window or emulator app) and a started emulator may take to show
+    // up before the run gives up; slow PCs and a Steam sign-in need more (10..1800).
+    public int GameStartWaitSeconds { get; set; } = 180;
+    public int EmulatorBootWaitSeconds { get; set; } = 180;
     // Ctrl+Alt+S stops a run from any window: the run owns the mouse, so the stop button is hard to reach.
     public bool StopHotkey { get; set; } = true;
     // Failed tasks that are safe to repeat (never a purchase) run once more at the end of a run.

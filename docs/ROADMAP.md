@@ -24,6 +24,7 @@ Open items first; finished ones are kept below as a record of what was verified 
 - [ ] A lost event battle (written 2026-12-11): verify in the game that a story stage or quest left uncleared stops its loop with a warning instead of being played again (checked on saved frames only)
 - [ ] Event story list (written 2026-12-11): verify in the game that each pick drags the list to its top, then down to the first 'Story' tag, and that the end of the list stops the dragging (the list was looked at and dragged by hand-written steps; nothing was played)
 - [ ] Help window over the bounty list (written 2026-12-11): verify that the popup handler closes it with its X the next time it shows
+- [ ] In a real run (written 2026-12-11, unit tests only): the end-of-task summary lines (`summary`), the AP misread check (`at_most`), the order warning (`prefer_before`) and the start waits set in the GUI
 - [x] The run log file of the GUI (`data/logs/`): written from start to end of a real run on 2026-12-11 (game started through Steam, one task)
 - [ ] See the notification at the end of a run (the run that raised it ended normally on 2026-11-14; the notice itself was not looked at), and the change of resources after a run that spends (two read-only tasks gave 0, 0, 0)
 - [ ] Check the English UI in the running GUI (text length in the settings layout)

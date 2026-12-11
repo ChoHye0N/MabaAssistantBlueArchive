@@ -58,6 +58,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _closeEmulatorAfter = settings.CloseEmulatorAfter;
         _steamStartGame = settings.SteamStartGame;
         _steamCloseGame = settings.SteamCloseGame;
+        _gameStartWaitSeconds = Math.Clamp(settings.GameStartWaitSeconds, MinStartWait, MaxStartWait);
+        _emulatorBootWaitSeconds = Math.Clamp(settings.EmulatorBootWaitSeconds, MinStartWait, MaxStartWait);
         _stopHotkey = settings.StopHotkey;
         _retryFailed = settings.RetryFailed;
         _notifyOnFinish = settings.NotifyOnFinish;
@@ -151,6 +153,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _closeEmulatorAfter;
     [ObservableProperty] private bool _steamStartGame;
     [ObservableProperty] private bool _steamCloseGame;
+    // Waits for a started game and emulator, in seconds (Core accepts 10..1800).
+    public const int MinStartWait = 10;
+    public const int MaxStartWait = 1800;
+    [ObservableProperty] private int _gameStartWaitSeconds;
+    [ObservableProperty] private int _emulatorBootWaitSeconds;
     [ObservableProperty] private bool _stopHotkey;
     [ObservableProperty] private bool _retryFailed;
     [ObservableProperty] private bool _notifyOnFinish;
@@ -657,6 +664,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _settings.CloseEmulatorAfter = CloseEmulatorAfter;
         _settings.SteamStartGame = SteamStartGame;
         _settings.SteamCloseGame = SteamCloseGame;
+        _settings.GameStartWaitSeconds = Math.Clamp(GameStartWaitSeconds, MinStartWait, MaxStartWait);
+        _settings.EmulatorBootWaitSeconds = Math.Clamp(EmulatorBootWaitSeconds, MinStartWait, MaxStartWait);
         _settings.StopHotkey = StopHotkey;
         _settings.RetryFailed = RetryFailed;
         _settings.NotifyOnFinish = NotifyOnFinish;
@@ -716,7 +725,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
             return new JsonObject
             {
                 ["connect"] = ConnectArgs(),
-                ["launch"] = new JsonObject { ["start_game"] = SteamStartGame },
+                ["launch"] = new JsonObject
+                {
+                    ["start_game"] = SteamStartGame,
+                    ["game_timeout_s"] = Math.Clamp(GameStartWaitSeconds, MinStartWait, MaxStartWait),
+                },
                 ["finish"] = new JsonObject { ["close_game"] = SteamCloseGame },
             };
         }
@@ -729,6 +742,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 ["emulator_path"] = StartEmulator ? EmulatorPath.Trim().Trim('"') : "",
                 ["emulator_args"] = StartEmulator ? EmulatorArgs : "",
                 ["start_game"] = StartGame,
+                ["boot_timeout_s"] = Math.Clamp(EmulatorBootWaitSeconds, MinStartWait, MaxStartWait),
+                ["game_timeout_s"] = Math.Clamp(GameStartWaitSeconds, MinStartWait, MaxStartWait),
             },
             ["finish"] = new JsonObject
             {

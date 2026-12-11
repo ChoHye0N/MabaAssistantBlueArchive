@@ -311,6 +311,12 @@
                                        Text="{DynamicResource Settings.Launch}" Margin="0,8,0,8" />
                             <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.SteamStartGame}" IsChecked="{Binding SteamStartGame}"
                                       Margin="0,0,0,8" />
+                            <hc:NumericUpDown hc:InfoElement.Title="{DynamicResource Settings.GameStartWait}"
+                                              hc:InfoElement.TitlePlacement="Left" hc:InfoElement.TitleWidth="140"
+                                              Minimum="10" Maximum="1800" Value="{Binding GameStartWaitSeconds}"
+                                              IsEnabled="{Binding SteamStartGame}" Style="{StaticResource NumericUpDownExtend}" />
+                            <TextBlock Margin="140,4,0,8" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"
+                                       Text="{DynamicResource Settings.StartWaitHint}" />
                             <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.CloseGameAfter}" IsChecked="{Binding SteamCloseGame}"
                                       Margin="0,0,0,4" />
                             <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"
@@ -362,9 +368,19 @@
                                             Text="{Binding EmulatorArgs, UpdateSourceTrigger=LostFocus}" />
                                 <TextBlock Margin="140,4,0,8" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"
                                            Text="{DynamicResource Settings.EmulatorPathHint}" />
+                                <hc:NumericUpDown hc:InfoElement.Title="{DynamicResource Settings.EmulatorBootWait}"
+                                                  hc:InfoElement.TitlePlacement="Left" hc:InfoElement.TitleWidth="140"
+                                                  Minimum="10" Maximum="1800" Value="{Binding EmulatorBootWaitSeconds}"
+                                                  Style="{StaticResource NumericUpDownExtend}" Margin="0,0,0,8" />
                             </StackPanel>
                             <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.StartGame}" IsChecked="{Binding StartGame}"
                                       Margin="0,0,0,8" />
+                            <hc:NumericUpDown hc:InfoElement.Title="{DynamicResource Settings.GameStartWait}"
+                                              hc:InfoElement.TitlePlacement="Left" hc:InfoElement.TitleWidth="140"
+                                              Minimum="10" Maximum="1800" Value="{Binding GameStartWaitSeconds}"
+                                              IsEnabled="{Binding StartGame}" Style="{StaticResource NumericUpDownExtend}" />
+                            <TextBlock Margin="140,4,0,8" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"
+                                       Text="{DynamicResource Settings.StartWaitHint}" />
                             <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.CloseGameAfter}" IsChecked="{Binding CloseGameAfter}"
                                       Margin="0,0,0,8" />
                             <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.CloseEmulatorAfter}" IsChecked="{Binding CloseEmulatorAfter}"

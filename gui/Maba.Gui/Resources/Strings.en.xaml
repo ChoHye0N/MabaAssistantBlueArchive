@@ -208,7 +208,10 @@
     <sys:String x:Key="Settings.CloseEmulatorAfter">Close the emulator when done (only if this run started it)</sys:String>
     <sys:String x:Key="Settings.FitWindow">Fit the game window to 1280x720 (when it is not 16:9 or smaller)</sys:String>
     <sys:String x:Key="Settings.SteamStartGame">Start the game through Steam if it is not running</sys:String>
-    <sys:String x:Key="Settings.SteamLaunchHint">Steam is started first when it is not running (up to 3 minutes). A run you stop yourself leaves the game open.</sys:String>
+    <sys:String x:Key="Settings.SteamLaunchHint">Steam is started first when it is not running (within the game start wait). A run you stop yourself leaves the game open.</sys:String>
+    <sys:String x:Key="Settings.GameStartWait">Game start wait (s)</sys:String>
+    <sys:String x:Key="Settings.EmulatorBootWait">Emulator wait (s)</sys:String>
+    <sys:String x:Key="Settings.StartWaitHint">A game or emulator that was started and does not show up within this time stops the run (10 to 1800, default 180). Raise it on a slow PC or when Steam has to sign in.</sys:String>
     <sys:String x:Key="Settings.LaunchHint">Booting can take a few minutes. A run you stop yourself leaves the game and the emulator open.</sys:String>
     <sys:String x:Key="Settings.BackKeycodeHint">111 = ESC, 4 = BACK. Check which one acts as "back" in the game.</sys:String>
     <sys:String x:Key="Settings.Auto">Automatic (faster one)</sys:String>

@@ -208,7 +208,10 @@
     <sys:String x:Key="Settings.CloseEmulatorAfter">끝나면 에뮬레이터 종료 (이번 실행에서 켠 경우만)</sys:String>
     <sys:String x:Key="Settings.FitWindow">게임 창을 1280x720으로 맞추기 (16:9가 아니거나 더 작을 때)</sys:String>
     <sys:String x:Key="Settings.SteamStartGame">게임이 꺼져 있으면 Steam으로 켜기</sys:String>
-    <sys:String x:Key="Settings.SteamLaunchHint">Steam이 꺼져 있으면 먼저 켭니다 (최대 3분 대기). 직접 중지한 실행은 게임을 끄지 않습니다.</sys:String>
+    <sys:String x:Key="Settings.SteamLaunchHint">Steam이 꺼져 있으면 먼저 켭니다 (게임 시작 대기 시간까지 기다림). 직접 중지한 실행은 게임을 끄지 않습니다.</sys:String>
+    <sys:String x:Key="Settings.GameStartWait">게임 시작 대기(초)</sys:String>
+    <sys:String x:Key="Settings.EmulatorBootWait">에뮬레이터 대기(초)</sys:String>
+    <sys:String x:Key="Settings.StartWaitHint">켠 게임이나 에뮬레이터가 이 시간 안에 뜨지 않으면 실행을 멈춥니다 (10~1800, 기본 180). 느린 PC나 Steam 로그인이 필요하면 늘리세요.</sys:String>
     <sys:String x:Key="Settings.LaunchHint">부팅에 몇 분 걸릴 수 있습니다. 직접 중지한 실행은 게임과 에뮬레이터를 끄지 않습니다.</sys:String>
     <sys:String x:Key="Settings.BackKeycodeHint">111 = ESC, 4 = BACK. 게임에서 어느 쪽이 뒤로 가기인지 확인하세요.</sys:String>
     <sys:String x:Key="Settings.Auto">자동 (빠른 쪽)</sys:String>
