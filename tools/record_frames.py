@@ -41,10 +41,16 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     stop, tmp = out / "stop.flag", out / "tmp.png"
     stop.unlink(missing_ok=True)
+    # An absolute path: Windows does not find a relative one with forward slashes.
+    cli = str(Path(args.cli).resolve())
+    # No console window per grab: one that opens takes the foreground from the game, and the
+    # Steam controller of the run being recorded then refuses its clicks.
+    no_window = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     last, saved = None, 0
     end = time.time() + args.seconds
     while time.time() < end and not stop.exists():
-        r = subprocess.run([args.cli, "grab", "--out", str(tmp)], cwd=ROOT, capture_output=True)
+        r = subprocess.run([cli, "grab", "--out", str(tmp)], cwd=ROOT, capture_output=True,
+                           creationflags=no_window)
         if r.returncode == 0 and tmp.exists():
             frame = np.asarray(Image.open(tmp).convert("RGB")).astype(np.int16)
             if changed(last, frame):
