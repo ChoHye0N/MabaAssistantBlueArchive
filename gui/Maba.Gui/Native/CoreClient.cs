@@ -71,9 +71,11 @@ public sealed class CoreClient : IDisposable
 
     public bool IsRunning => _handle != IntPtr.Zero && NativeMethods.MabaIsRunning(_handle) != 0;
 
-    public IReadOnlyList<CoreTask> GetTasks()
+    public IReadOnlyList<CoreTask> GetTasks() => ParseTasks(NativeMethods.Utf8(NativeMethods.MabaGetTasks(Handle)));
+
+    // The task list as Core writes it (`MabaGetTasks`). A field that is not there is empty.
+    internal static IReadOnlyList<CoreTask> ParseTasks(string json)
     {
-        var json = NativeMethods.Utf8(NativeMethods.MabaGetTasks(Handle));
         var list = new List<CoreTask>();
         foreach (var node in JsonNode.Parse(json)?.AsArray() ?? new JsonArray())
         {
