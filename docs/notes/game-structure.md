@@ -63,7 +63,7 @@ Login order on the first login of the day: logos, notices on the title screen, t
 
 Start of the Steam client (seen 2026-12-11): the age rating notice (black, text in the middle), the opening movie and the title screen ("TAP TO START"), whose background picture differs between looks. Between them the capture can give no picture for a few seconds (one run lost it right after the notice, another did not); that it is an all-black frame, which the capture reports as a failure, is **verify** (the reason is in the log since 2026-12-11). Back on the title screen opens the quit dialog.
 
-Later logins skip the attendance screens. An "expiring items" notice can follow the news board. It shares its title with other dialogs and is not a popup yet: a confirm click could hit a purchase dialog.
+Later logins skip the attendance screens. An "expiring items" notice can follow the news board. It shares its title with other dialogs and is not a popup yet: a confirm click could hit a purchase dialog. A game closed in the middle of a battle asks at the next login whether to continue it (stop on the left, continue on the right, seen 2026-12-17); the program stops it (`popups/resume_battle.json`). What follows the stop button is **verify**.
 
 ## Interruptions
 

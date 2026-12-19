@@ -1,0 +1,10 @@
+{
+  "id": "resume_battle",
+  "notes": [
+    "'A battle is in progress, continue it?' at login, after the game was closed in the middle of a battle. Always ended with the left button: a run never plays on a battle it did not start.",
+    "The second line names the kind of stage, so only the first line is the anchor."
+  ],
+  "priority": 19,
+  "anchors": [{ "template": "popup_resume_battle_question.png", "roi": { "x": 440, "y": 280, "w": 400, "h": 80 }, "threshold": 0.9 }],
+  "dismiss": { "x": 513, "y": 505 }
+}
