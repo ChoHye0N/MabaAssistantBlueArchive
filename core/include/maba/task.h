@@ -43,6 +43,7 @@ enum class StepAction {
     kBreak,           // leave the innermost loop or each; a `message` is a warning in the result
     kScheduleRooms,   // schedule: look at the chosen locations, then run the best rooms (ScheduleSpec)
     kRemember,        // keep how `roi` looks now under the name `store` (for the `same` condition)
+    kSubtract,        // `store` = stored number `minuend` - stored number `subtrahend`, never below 0
 };
 
 const char* ToString(StepAction action);
@@ -165,7 +166,9 @@ struct Step {
     int duration_ms = 400;             // kSwipe
     int notches = 0;                   // kWheel: negative turns it towards the user
     std::optional<Rect> roi;           // kReadNumber, kClickText, kRemember
-    std::string store;                 // kReadNumber: result name; kRemember: region name
+    std::string store;                 // kReadNumber, kSubtract: result name; kRemember: region name
+    std::string minuend;               // kSubtract (`from`): the stored number to take from
+    std::string subtrahend;            // kSubtract (`value`): the stored number taken away
     bool lenient = false;              // kReadNumber: read the number at the end of the text
     std::optional<int> at_most;        // kReadNumber: a larger number (either part of "a/b") is a
                                        // misread, e.g. a slash read as a digit; it is read again

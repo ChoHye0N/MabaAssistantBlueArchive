@@ -940,6 +940,14 @@ TaskRunner::Flow TaskRunner::RunAction(const Step& s, Context& ctx, std::string&
         case StepAction::kFail:
             error = s.message;
             return Flow::kFail;
+        case StepAction::kSubtract: {
+            // A number that was never read gives no result: an unreadable reading is not a zero.
+            const auto from = ctx.result.values.find(s.minuend);
+            const auto less = ctx.result.values.find(s.subtrahend);
+            if (from != ctx.result.values.end() && less != ctx.result.values.end())
+                ctx.result.values[s.store] = std::max<long long>(from->second - less->second, 0);
+            return Flow::kNext;
+        }
         case StepAction::kBreak:
             // A loop left because something went wrong: "succeeded" must still say so.
             if (!s.message.empty()) {

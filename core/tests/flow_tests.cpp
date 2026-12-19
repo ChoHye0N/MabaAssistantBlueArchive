@@ -898,6 +898,25 @@ MABA_TEST(PopupDismissesByButtonColour) {
     CHECK(!maba::ParsePopup(R"({"id": "x", "anchors": [{"template": "a.png"}], "dismiss": {"button": {}}})").ok);
 }
 
+MABA_TEST(SubtractStoresTheDifferenceNeverBelowZero) {
+    NavRig rig;
+    maba_test::FakeOcr ocr;
+    ocr.queue = {{{"120", {}, 0.9f}}, {{"80", {}, 0.9f}}};
+    maba::TaskRunner runner(rig.Nav(), &ocr);
+    const auto r = runner.RunTask(Task(R"({"id": "t", "summary": "used {used}", "steps": [
+        {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 9, "h": 9}, "store": "a"},
+        {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 9, "h": 9}, "store": "b"},
+        {"action": "subtract", "from": "a", "value": "b", "store": "used"},
+        {"action": "subtract", "from": "b", "value": "a", "store": "floor"},
+        {"action": "subtract", "from": "a", "value": "never", "store": "nothing"}]})"));
+    CHECK(r.status == maba::TaskStatus::kSucceeded);
+    CHECK(r.values.count("used") && r.values.at("used") == 40);
+    CHECK(r.values.count("floor") && r.values.at("floor") == 0);
+    CHECK(!r.values.count("nothing"));
+    CHECK(!maba::ParseTask(R"({"id": "t", "steps": [{"action": "subtract", "from": "a", "store": "x"}]})").ok);
+    CHECK(!maba::ParseTask(R"({"id": "t", "steps": [{"action": "subtract", "from": "a", "value": "b"}]})").ok);
+}
+
 MABA_TEST(ClickColorTapsEveryMarker) {
     NavRig rig;
     // Two markers on the main menu; each tap clears the one it hit (the student was touched).

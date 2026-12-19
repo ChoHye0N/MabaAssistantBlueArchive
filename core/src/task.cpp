@@ -51,6 +51,7 @@ const char* ToString(StepAction action) {
         case StepAction::kBreak: return "break";
         case StepAction::kScheduleRooms: return "schedule_rooms";
         case StepAction::kRemember: return "remember";
+        case StepAction::kSubtract: return "subtract";
     }
     return "?";
 }
@@ -83,6 +84,7 @@ const std::map<std::string, StepAction>& Actions() {
         {"break", StepAction::kBreak},
         {"schedule_rooms", StepAction::kScheduleRooms},
         {"remember", StepAction::kRemember},
+        {"subtract", StepAction::kSubtract},
     };
     return actions;
 }
@@ -420,6 +422,11 @@ Step ParseStep(const json& obj, const std::string& where, int depth) {
         case StepAction::kFail:
             s.message = RequireString(obj, "message", where);
             break;
+        case StepAction::kSubtract:
+            s.minuend = RequireString(obj, "from", where);
+            s.subtrahend = RequireString(obj, "value", where);
+            s.store = RequireString(obj, "store", where);
+            break;
         case StepAction::kBreak:
             s.message = OptString(obj, "message", where, "");
             break;
@@ -451,7 +458,8 @@ void CollectRegions(const std::vector<Step>& steps, std::set<std::string>& kept,
     }
 }
 
-// The numbers a task can put in its `summary`: what `count` adds up and what `read_number` reads.
+// The numbers a task can put in its `summary`: what `count` adds up, what `read_number` reads and
+// what `subtract` works out.
 void CollectNumbers(const std::vector<Step>& steps, std::set<std::string>& numbers) {
     for (const Step& s : steps) {
         if (!s.count.empty()) numbers.insert(s.count);
@@ -459,6 +467,7 @@ void CollectNumbers(const std::vector<Step>& steps, std::set<std::string>& numbe
             numbers.insert(s.store);
             numbers.insert(s.store + "_max");
         }
+        if (s.action == StepAction::kSubtract) numbers.insert(s.store);
         CollectNumbers(s.steps, numbers);
         CollectNumbers(s.else_steps, numbers);
         for (const auto& [value, body] : s.cases) CollectNumbers(body, numbers);
