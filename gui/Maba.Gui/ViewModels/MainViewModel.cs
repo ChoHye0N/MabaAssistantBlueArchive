@@ -93,8 +93,9 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _selectedProfile = settings.Profiles[Math.Clamp(settings.ActiveProfile, 0, settings.Profiles.Count - 1)];
 
         _scheduleTimer = new DispatcherTimer(TimeSpan.FromSeconds(30), DispatcherPriority.Background,
-                                             (_, _) => CheckSchedule(), dispatcher);
+                                             (_, _) => { FollowGameDay(); CheckSchedule(); }, dispatcher);
         PropertyChanged += OnSettingChanged;
+        Calendar = new CalendarViewModel(() => _runs.Load(), GameToday, AccountName, Strings.Find) { ResetNote = ResetNote() };
     }
 
     // The run-order list: the steps fixed first, the list the player orders, the steps fixed last.
@@ -105,8 +106,52 @@ public partial class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<TaskProfile> Profiles { get; } = new();
     [ObservableProperty] private TaskProfile _selectedProfile;
     [ObservableProperty] private TaskItemViewModel? _selectedTask;
-    // The screen in view: "tasks", "account", "settings" or "log". Not a setting: the window opens on the tasks.
+    // The screen in view: "tasks", "calendar", "account", "settings" or "log". Not a setting: the window opens
+    // on the tasks.
     [ObservableProperty] private string _selectedTab = "tasks";
+    // The calendar screen: the run records by game day.
+    public CalendarViewModel Calendar { get; }
+
+    // The screen reads the records when it comes into view.
+    partial void OnSelectedTabChanged(string value)
+    {
+        if (value == "calendar") Calendar.Reload();
+    }
+
+    // The calendar on the day of the newest run (the link of the tile "마지막 실행").
+    [RelayCommand]
+    private void ShowCalendar()
+    {
+        if (SelectedTab == "calendar") Calendar.Reload();
+        else SelectedTab = "calendar";
+        Calendar.ShowNewest();
+    }
+
+    // Today as the game counts it: the day changes at the server reset, not at midnight.
+    private DateOnly GameToday() =>
+        GameDay.Of(DateTimeOffset.UtcNow, Math.Clamp(ResetHourUtc, 0, 23), Math.Clamp(ResetMinuteUtc, 0, 59), TimeZoneInfo.Local);
+
+    // An account's nickname from its record, else its UID.
+    private string AccountName(long uid)
+    {
+        var id = uid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return Accounts.FirstOrDefault(a => a.Uid == id) is { Nickname.Length: > 0 } card ? card.Nickname : id;
+    }
+
+    // The local time of the next server reset: where clocks change for the summer, the hour changes too.
+    private string ResetClock() =>
+        GameDay.NextReset(DateTimeOffset.UtcNow, ResetHourUtc, ResetMinuteUtc, TimeZoneInfo.Local).ToString("HH:mm");
+
+    private string ResetNote() => Strings.Format("Calendar.ResetNote", ResetClock());
+
+    // Called with the timer. The server reset passed while the program was open: the calendar's
+    // today moves on, and the reset time shown is worked out for the new day.
+    private void FollowGameDay()
+    {
+        if (!Calendar.FollowToday()) return;
+        Calendar.ResetNote = ResetNote();
+        OnPropertyChanged(nameof(ResetLocalText));
+    }
     public bool HasSelectedTask => SelectedTask is not null;
 
     partial void OnSelectedTaskChanged(TaskItemViewModel? value)
@@ -314,10 +359,6 @@ public partial class MainViewModel : ObservableObject, IDisposable
     public bool IsSteam => Controller == "steam";
     public bool IsClockSchedule => ScheduleMode == "clock";
     public bool IsResetSchedule => !IsClockSchedule;
-    // The local time of the next server reset: where clocks change for the summer, the hour changes too.
-    private string ResetClock() =>
-        GameDay.NextReset(DateTimeOffset.UtcNow, ResetHourUtc, ResetMinuteUtc, TimeZoneInfo.Local).ToString("HH:mm");
-
     public string ResetLocalText => Strings.Format("Settings.ResetLocal", ResetClock());
 
     public void Initialize()
@@ -710,6 +751,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
             case nameof(ResetHourUtc):
             case nameof(ResetMinuteUtc):
                 OnPropertyChanged(nameof(ResetLocalText));
+                Calendar.ResetNote = ResetNote();
+                Calendar.Reload();      // today may be another game day now
                 break;
             case nameof(ScheduleMode):
                 OnPropertyChanged(nameof(IsClockSchedule));
@@ -976,6 +1019,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         Accounts.Clear();
         foreach (var card in AccountCard.LoadAll(AccountsFolder)) Accounts.Add(card);
         OnPropertyChanged(nameof(HasAccounts));
+        Calendar.Reload();      // the names of the accounts, and what a deleted account took along
     }
 
     private void ShowLastRun(RunRecord? run) => LastRun = LastRunTile.From(run, Strings.Find, TimeZoneInfo.Local);
@@ -1055,6 +1099,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
                         AddLog("warn", Strings.Format("Log.RunRecordFailed", x.Message));
                     }
                     ShowLastRun(record);
+                    Calendar.Reload();
                     changes = ChangesText(record);
                     if (changes.Length > 0) AddLog("info", changes);
                 }

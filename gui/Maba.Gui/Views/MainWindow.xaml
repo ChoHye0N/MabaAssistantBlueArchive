@@ -115,6 +115,9 @@
                 <RadioButton x:Name="TabTasks" GroupName="MainTabs" Style="{StaticResource Maba.HeaderTab}"
                              Content="{DynamicResource Tab.Tasks}"
                              IsChecked="{Binding SelectedTab, Converter={StaticResource Tab}, ConverterParameter=tasks}" />
+                <RadioButton x:Name="TabCalendar" GroupName="MainTabs" Margin="4,0,0,0" Style="{StaticResource Maba.HeaderTab}"
+                             Content="{DynamicResource Tab.Calendar}"
+                             IsChecked="{Binding SelectedTab, Converter={StaticResource Tab}, ConverterParameter=calendar}" />
                 <RadioButton x:Name="TabAccount" GroupName="MainTabs" Margin="4,0,0,0" Style="{StaticResource Maba.HeaderTab}"
                              Content="{DynamicResource Tab.Account}"
                              IsChecked="{Binding SelectedTab, Converter={StaticResource Tab}, ConverterParameter=account}" />
@@ -127,9 +130,10 @@
             </StackPanel>
         </DockPanel>
 
-        <!-- The screen of the chosen tab. All four exist from the start, so a hidden one keeps its state. -->
+        <!-- The screen of the chosen tab. All five exist from the start, so a hidden one keeps its state. -->
         <Grid Margin="16,0,16,16" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="2">
             <views:TasksView Visibility="{Binding SelectedTab, Converter={StaticResource Tab}, ConverterParameter=tasks}" />
+            <views:CalendarView Visibility="{Binding SelectedTab, Converter={StaticResource Tab}, ConverterParameter=calendar}" />
             <views:AccountView Visibility="{Binding SelectedTab, Converter={StaticResource Tab}, ConverterParameter=account}" />
             <views:SettingsView Visibility="{Binding SelectedTab, Converter={StaticResource Tab}, ConverterParameter=settings}" />
             <views:LogView Visibility="{Binding SelectedTab, Converter={StaticResource Tab}, ConverterParameter=log}" />

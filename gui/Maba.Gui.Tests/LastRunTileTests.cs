@@ -217,7 +217,7 @@ public static class LastRunTileTests
         try
         {
             using var model = RunOrderTests.Model(RunOrderTests.Saved());
-            T.Check(model.LastRun is null && !model.HasLastRun);
+            T.Check(model.LastRun is null && !model.HasLastRun && !model.Calendar.HasRecords);
         }
         finally
         {

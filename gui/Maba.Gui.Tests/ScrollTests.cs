@@ -80,5 +80,8 @@ public static class ScrollTests
         var log = new LogView { DataContext = model };
         Lay(log, 936, 480);
         T.Check(Apart(log, 1));
+        var calendar = CalendarViewTests.Filled();
+        Lay(calendar, 936, 300);
+        T.Check(Apart(calendar, 2, 4));                              // the month and the chosen day
     }
 }

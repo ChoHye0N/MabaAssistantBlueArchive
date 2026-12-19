@@ -206,11 +206,18 @@
             <Border DockPanel.Dock="Bottom" Padding="20,10,20,12" BorderThickness="0,1,0,0"
                     BorderBrush="{DynamicResource Maba.Line}">
                 <StackPanel>
-                    <WrapPanel>
-                        <TextBlock Margin="0,0,10,0" Style="{StaticResource Maba.Text.Heading}" Text="{DynamicResource Tile.LastRun}" />
-                        <TextBlock VerticalAlignment="Bottom" Style="{StaticResource Maba.Text.Muted}" Text="{Binding LastRun.When}"
-                                   Visibility="{Binding HasLastRun, Converter={StaticResource Boolean2VisibilityConverter}}" />
-                    </WrapPanel>
+                    <DockPanel>
+                        <!-- Opens the calendar on the day of this run. -->
+                        <Button DockPanel.Dock="Right" Margin="12,-2,0,-2" VerticalAlignment="Center"
+                                Content="{DynamicResource Tile.ShowInCalendar}"
+                                Command="{Binding ShowCalendarCommand}"
+                                Visibility="{Binding HasLastRun, Converter={StaticResource Boolean2VisibilityConverter}}" />
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Margin="0,0,10,0" Style="{StaticResource Maba.Text.Heading}" Text="{DynamicResource Tile.LastRun}" />
+                            <TextBlock VerticalAlignment="Bottom" Style="{StaticResource Maba.Text.Muted}" Text="{Binding LastRun.When}"
+                                       Visibility="{Binding HasLastRun, Converter={StaticResource Boolean2VisibilityConverter}}" />
+                        </WrapPanel>
+                    </DockPanel>
                     <TextBlock Margin="0,4,0,0" Style="{StaticResource Maba.Text.Muted}" Text="{DynamicResource Summary.NoRun}"
                                Visibility="{Binding HasLastRun, Converter={StaticResource Boolean2VisibilityReConverter}}" />
                     <StackPanel Visibility="{Binding HasLastRun, Converter={StaticResource Boolean2VisibilityConverter}}">

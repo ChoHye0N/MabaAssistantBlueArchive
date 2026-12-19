@@ -83,6 +83,7 @@ Release builds ask GitHub at start whether something new exists. A new program v
 | Recovery | Tries failed tasks once more at the end of a run (never after a sweep or a battle had already started); starts the game again through Steam when it closed during a run; an event story stage or quest left uncleared by a lost battle is not played again |
 | Run Log | Saves each run's log in `data/logs/` (newest 30) and the screen at a failure in `data/captures/` (newest 100); sweep and event tasks end with one line on what they did (story stages and quests played, sweeps); the log can hold the UID, the screens the nickname and UID |
 | Run Summary | Records each run: what it gained and spent in credits and pyroxene, the AP it used and the task results, shown as "Last run" on the Tasks tab (credits and pyroxene need both "Read resources" at the start and "Account record" at the end; a value that was not read is shown as "–") |
+| Calendar | The Calendar tab shows how the run of each day went (done, failed, run error, stopped, not run), what that day changed in credits and pyroxene, the AP it used and each task's result; the month is shown as charts or as a table (a day changes at the server reset) |
 | Notification | A Windows notification when a run ends |
 | Stop Key | `Ctrl+Alt+S` stops a run from any window |
 | After a Run | Closes the program or turns the PC off when a run ends (optional; turning the PC off can be cancelled for 60 seconds) |
@@ -168,6 +169,7 @@ Run `MabaAssistantBlueArchive.exe`.
 - Run the game and MABA with the same privilege level. If only the game runs as administrator, Windows blocks the input.
 - Set up teams 1-4 for quests in advance.
 - Check the tasks to run on the Tasks tab. Clicking a task shows its description and settings on the right; drag the grip to change the order. Read resources at the start and Account record at the end keep their place and have a switch each. "Last run" at the bottom right shows what the newest run changed in credits and pyroxene, the AP it used and the task results.
+- The Calendar tab shows the days the dailies ran and how each went. Click a day to see its changes in credits and pyroxene, the AP used and the task results on the right; below, the month is shown as charts or as a table. "Show in calendar" on "Last run" opens that run's day.
 - Starting with the game on its main screen is recommended.
 - To start the game automatically, use **Launch** in the settings. The Steam version is started through Steam; for an emulator, enter its executable and arguments. Scheduled runs use them too.
 - Enter the names of students to invite exactly as the game shows them. Example: `Aru, Hina (Swimsuit)` in the English client, `아루, 히나(수영복)` in the Korean client

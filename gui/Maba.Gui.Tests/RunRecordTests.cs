@@ -108,6 +108,7 @@ public static class RunRecordTests
     {
         var stopped = Recorder().Finish(Start.AddMinutes(1), cancelled: true, "stopped");
         T.Check(stopped.Cancelled && stopped.Error is null);
+        T.Check(CalendarModel.Day([stopped], null, new DateOnly(2026, 12, 19)).State == DayState.Stopped);
         var broken = Recorder().Finish(Start.AddMinutes(1), cancelled: false, "the game did not start");
         T.Check(!broken.Cancelled && broken.Error == "the game did not start");
     }

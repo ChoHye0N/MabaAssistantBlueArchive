@@ -394,6 +394,7 @@ public static class FrameTests
         Host.App();
         using var model = Model();
         T.Check(Lays(new TasksView(), model, 936, 480));
+        T.Check(Lays(new CalendarView(), model, 936, 480));
         T.Check(Lays(new AccountView(), model, 936, 480));
         T.Check(Lays(new SettingsView(), model, 936, 480));
         T.Check(Lays(new LogView(), model, 936, 480));
