@@ -7,13 +7,15 @@
   "status": "wip",
   "needs_ocr": true,
   "retry": true,
+  "spends_ap": true,
   "summary": "confirmed {sweeps} sweep(s)",
   "notes": [
     "Route: main screen -> campaign -> commissions -> request -> stage -> sweep.",
     "Base Defense gives student EXP items, Item Retrieval gives credits. Both have the same stage list and stage dialog as bounty.",
     "There are no tickets: each sweep costs AP (40 on stage 14) until AP runs out, so MAX would spend all AP. 'runs' sets the count; the stepper starts at 1, so '+' is pressed runs - 1 times.",
     "Runs before AP spending so that the set count comes out of the AP before it goes to events. Verify whether the game limits commissions per day.",
-    "The sweep is confirmed only on the 'run the sweep?' question; any other dialog (for example an AP purchase offer) is closed with back."
+    "The sweep is confirmed only on the 'run the sweep?' question; any other dialog (for example an AP purchase offer) is closed with back.",
+    "AP used: AP is read from the top bar before the first spending step (`ap_start`) and again before every way home that can follow one (`ap_end`); the difference is stored as `ap_used` (`spends_ap`). Both readings are optional: when one fails after something was spent, the run reports the AP used as unknown, not as zero."
   ],
   "settings": [
     {
@@ -55,6 +57,7 @@
       ]
     },
     { "action": "goto", "page": "commission" },
+    { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_start", "at_most": 999, "optional": true },
     {
       "action": "each",
       "setting": "requests",
@@ -192,6 +195,8 @@
         { "action": "wait_stable", "timeout_ms": 4000 }
       ]
     },
+    { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_end", "at_most": 999, "optional": true },
+    { "action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used" },
     { "action": "return_home" }
   ]
 }

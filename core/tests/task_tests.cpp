@@ -577,7 +577,27 @@ MABA_TEST(MissionSaysWhyNothingWasSwept) {
         CHECK(r.message == c.message);
         CHECK(rig.controller.scene == NavRig::kMainScene);  // back on the main screen
         CHECK(!r.committed);
+        CHECK(r.reports_ap_used && r.ap_used == 0);  // nothing was spent
     }
+}
+
+// In a task that spends AP every way home after its first spending step comes right after the
+// closing reading (`subtract` into `ap_used`). The order in the file stands in for "can follow".
+bool WaysHomeReportAp(const std::vector<maba::Step>& steps, bool& spent) {
+    bool ok = true;
+    for (std::size_t i = 0; i < steps.size(); ++i) {
+        const maba::Step& s = steps[i];
+        if (s.commits) spent = true;
+        if (s.action == maba::StepAction::kReturnHome && spent) {
+            const bool read = i > 0 && steps[i - 1].action == maba::StepAction::kSubtract && steps[i - 1].store == "ap_used";
+            if (!read) ok = false;
+        }
+        if (!WaysHomeReportAp(s.steps, spent)) ok = false;
+        if (!WaysHomeReportAp(s.else_steps, spent)) ok = false;
+        for (const auto& [value, body] : s.cases)
+            if (!WaysHomeReportAp(body, spent)) ok = false;
+    }
+    return ok;
 }
 
 MABA_TEST(RepoTaskFilesLoad) {
@@ -607,6 +627,20 @@ MABA_TEST(RepoTaskFilesLoad) {
                               : task.id == "account_info" ? maba::Pin::kLast : maba::Pin::kNone;
         if (task.pin != pin) std::printf("%s: pin '%s'\n", task.id.c_str(), maba::ToString(task.pin));
         CHECK(task.pin == pin);
+    }
+    // The tasks that spend AP say how much they used.
+    std::vector<std::string> spenders;
+    for (const auto& task : set.tasks)
+        if (task.spends_ap) spenders.push_back(task.id);
+    std::sort(spenders.begin(), spenders.end());
+    CHECK((spenders == std::vector<std::string>{"commission", "scrimmage", "spend_event", "spend_mission"}));
+    for (const auto& task : set.tasks) {
+        if (!task.spends_ap) continue;
+        bool spent = false;
+        const bool reported = WaysHomeReportAp(task.steps, spent);
+        if (!reported || !spent) std::printf("%s: a way home after spending without the AP reading\n", task.id.c_str());
+        CHECK(spent);  // it has a step marked `commits`
+        CHECK(reported);
     }
     const auto pages = maba::LoadPageDir(std::string(MABA_SOURCE_DIR) + "/pages");
     CHECK(pages.ok);

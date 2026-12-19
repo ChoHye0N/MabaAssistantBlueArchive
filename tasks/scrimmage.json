@@ -7,11 +7,13 @@
   "status": "wip",
   "needs_ocr": true,
   "retry": true,
+  "spends_ap": true,
   "summary": "confirmed {sweeps} sweep(s)",
   "notes": [
     "Route: main screen -> campaign -> scrimmage -> academy -> stage -> sweep. Each sweep uses a ticket and AP.",
     "Runs before AP spending, so that its AP comes out before the rest goes to events and missions.",
-    "The sweep is confirmed only on the 'run the sweep?' question; any other dialog is closed with back."
+    "The sweep is confirmed only on the 'run the sweep?' question; any other dialog is closed with back.",
+    "AP used: AP is read from the top bar before the first spending step (`ap_start`) and again before every way home that can follow one (`ap_end`); the difference is stored as `ap_used` (`spends_ap`). Both readings are optional: when one fails after something was spent, the run reports the AP used as unknown, not as zero."
   ],
   "settings": [
     {
@@ -83,6 +85,7 @@
       "when": { "setting": "academy", "equals": 3 }
     },
     { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap", "at_most": 999, "optional": true },
+    { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_start", "at_most": 999, "optional": true },
     {
       "action": "if",
       "when": { "value": "ap", "lt": 20 },
@@ -192,6 +195,8 @@
       "when": { "present": { "template": "popup_stage_info_title.png", "roi": { "x": 540, "y": 70, "w": 200, "h": 110 }, "threshold": 0.9 } }
     },
     { "action": "wait_stable", "timeout_ms": 4000 },
+    { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_end", "at_most": 999, "optional": true },
+    { "action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used" },
     { "action": "return_home" }
   ]
 }

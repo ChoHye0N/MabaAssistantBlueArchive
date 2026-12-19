@@ -6,6 +6,7 @@
   "status": "wip",
   "needs_ocr": true,
   "retry": true,
+  "spends_ap": true,
   "summary": "played {story_played} story stage(s) and {quests_played} quest(s), confirmed {sweeps} sweep(s)",
   "notes": [
     "A story episode with a battle can skip the formation screen and fight with a fixed team (seen 2026-11-24): the sortie wait is optional and the later wait for the event page covers that battle.",
@@ -18,7 +19,8 @@
     "After a story stage the event page shows for a moment, then the reward result opens over it; the event title and the story tags still match through its dark overlay. The next stage is picked only once the Story/Quest tab bar is bright white again (no overlay); one white tab of at least 5000 pixels is enough, because some events draw a divider that splits the white tabs into two blobs of about 8000 (2026-11-24).",
     "Every player's progress differs, so stages are chosen on screen: 'highest' takes the highest stage with 3 stars; a number picks that stage (found with OCR while scrolling). Event bonuses depend on the students in the team, so the farmed quest and the team are settings.",
     "Sweeps are confirmed only on the 'run the sweep?' question; any other dialog (for example an AP purchase offer) is closed with back. AP is read with OCR; below 20 AP the task is skipped.",
-    "A lost battle leaves its stage uncleared, so the next round would pick the same stage and spend AP on it again. The number and name line of the mission info window (the same window for story battles and quests) is remembered; when the same stage opens twice in a row, the window is closed and that loop stops with a warning. Measured on saved frames: the same stage at rest changes 0 % of that line, two stages with similar names 11 % and more."
+    "A lost battle leaves its stage uncleared, so the next round would pick the same stage and spend AP on it again. The number and name line of the mission info window (the same window for story battles and quests) is remembered; when the same stage opens twice in a row, the window is closed and that loop stops with a warning. Measured on saved frames: the same stage at rest changes 0 % of that line, two stages with similar names 11 % and more.",
+    "AP used: AP is read from the top bar before the first spending step (`ap_start`) and again before every way home that can follow one (`ap_end`); the difference is stored as `ap_used` (`spends_ap`). Both readings are optional: when one fails after something was spent, the run reports the AP used as unknown, not as zero."
   ],
   "settings": [
     {
@@ -93,6 +95,7 @@
       "when": { "present": { "template": "event_ended.png", "roi": { "x": 780, "y": 370, "w": 330, "h": 70 }, "threshold": 0.9 } },
       "then": [{ "action": "return_home" }, { "action": "end", "status": "skipped", "message": "nothing to sweep here" }]
     },
+    { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_start", "at_most": 999, "optional": true },
     {
       "action": "if",
       "when": { "setting": "event_story", "equals": true },
@@ -149,7 +152,7 @@
             {
               "action": "if",
               "when": { "present": { "template": "stage_episode_enter.png", "roi": { "x": 480, "y": 470, "w": 320, "h": 100 }, "threshold": 0.9 } },
-              "then": [{ "action": "click", "template": "stage_episode_enter.png", "roi": { "x": 480, "y": 470, "w": 320, "h": 100 }, "threshold": 0.9, "count": "story_played" }],
+              "then": [{ "action": "click", "commits": true, "template": "stage_episode_enter.png", "roi": { "x": 480, "y": 470, "w": 320, "h": 100 }, "threshold": 0.9, "count": "story_played" }],
               "else": [
                 {
                   "action": "if",
@@ -161,7 +164,7 @@
                       "then": [{ "action": "back" }, { "action": "break", "message": "story stage still not cleared after its battle (lost?): stopped the story" }]
                     },
                     { "action": "remember", "store": "event_story", "roi": { "x": 140, "y": 195, "w": 400, "h": 40 } },
-                    { "action": "click", "template": "stage_mission_start.png", "roi": { "x": 780, "y": 490, "w": 280, "h": 90 }, "threshold": 0.9, "count": "story_played" },
+                    { "action": "click", "commits": true, "template": "stage_mission_start.png", "roi": { "x": 780, "y": 490, "w": 280, "h": 90 }, "threshold": 0.9, "count": "story_played" },
                     {
                       "action": "wait_template",
                       "template": "formation_sortie.png",
@@ -206,7 +209,12 @@
     {
       "action": "if",
       "when": { "absent": { "template": "event_quest_tab_active.png", "roi": { "x": 680, "y": 75, "w": 540, "h": 70 }, "threshold": 0.9 } },
-      "then": [{ "action": "return_home" }, { "action": "end", "status": "skipped", "message": "nothing to sweep here" }]
+      "then": [
+        { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_end", "at_most": 999, "optional": true },
+        { "action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used" },
+        { "action": "return_home" },
+        { "action": "end", "status": "skipped", "message": "nothing to sweep here" }
+      ]
     },
     {
       "action": "if",
@@ -312,7 +320,12 @@
     {
       "action": "if",
       "when": { "value": "ap", "lt": 20 },
-      "then": [{ "action": "return_home" }, { "action": "end", "status": "skipped", "message": "not enough AP" }]
+      "then": [
+        { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_end", "at_most": 999, "optional": true },
+        { "action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used" },
+        { "action": "return_home" },
+        { "action": "end", "status": "skipped", "message": "not enough AP" }
+      ]
     },
     {
       "action": "if",
@@ -347,7 +360,12 @@
     {
       "action": "if",
       "when": { "absent": { "template": "popup_stage_info_title.png", "roi": { "x": 540, "y": 70, "w": 200, "h": 110 }, "threshold": 0.9 } },
-      "then": [{ "action": "return_home" }, { "action": "end", "status": "skipped", "message": "nothing to sweep here" }]
+      "then": [
+        { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_end", "at_most": 999, "optional": true },
+        { "action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used" },
+        { "action": "return_home" },
+        { "action": "end", "status": "skipped", "message": "nothing to sweep here" }
+      ]
     },
     { "action": "wait_stable", "timeout_ms": 3000 },
     {
@@ -412,6 +430,8 @@
           "steps": [{ "action": "sleep", "sleep_ms": 2000 }]
         },
         { "action": "click", "when": { "absent": { "template": "event_quest_tab_active.png", "roi": { "x": 680, "y": 75, "w": 540, "h": 70 }, "threshold": 0.9 } }, "template": "event_quest_tab.png", "roi": { "x": 680, "y": 75, "w": 540, "h": 70 }, "threshold": 0.9, "on_page": "event", "no_verify": true, "optional": true, "quiet": true },
+        { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_end", "at_most": 999, "optional": true },
+        { "action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used" },
         { "action": "return_home" },
         { "action": "end", "status": "skipped", "message": "nothing to sweep here" }
       ]
@@ -485,6 +505,8 @@
       "when": { "present": { "template": "popup_stage_info_title.png", "roi": { "x": 540, "y": 70, "w": 200, "h": 110 }, "threshold": 0.9 } }
     },
     { "action": "wait_stable", "timeout_ms": 4000 },
+    { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_end", "at_most": 999, "optional": true },
+    { "action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used" },
     { "action": "return_home" }
   ]
 }
