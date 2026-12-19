@@ -27,10 +27,6 @@ from the cafe to the daily missions, in a fixed order
 &nbsp;·&nbsp;
 [Contributing](CONTRIBUTING.md)
 
-<br/>
-
-<img src="docs/images/screenshot-ko.png" alt="MABA screen" width="720">
-
 </div>
 
 ---
@@ -43,7 +39,12 @@ It captures the game screen, recognizes the current state with image matching an
 
 It never accesses game files, process memory or network packets. Only screen capture and ordinary input are used.
 
-Release builds ask GitHub at start whether something new exists. A new program version shows as a link; clicking it downloads and installs the version and starts the program again (the settings can change this to automatic download or automatic install). Newer resources (task data, page definitions, templates) are downloaded and applied at once, after their checksum and content were checked. No game or account data is sent, and it can be turned off in the settings.
+### Updates
+
+Release builds ask GitHub at start whether something new exists. No game or account data is sent, and it can be turned off in the settings.
+
+- **Program**: a new version shows as a link. Clicking it downloads and installs the version and starts the program again. **Program update** in the settings can make it download or install by itself.
+- **Resources** (task data, page definitions, templates): newer ones are downloaded and applied at once, after their checksum and content were checked.
 
 ## ✦ Features
 
@@ -55,16 +56,16 @@ Release builds ask GitHub at start whether something new exists. A new program v
 - Circle attendance
 - Claim campaign attendance rewards in the attendance book
 - Claim the daily free package
-- Claim finished crafting and quick crafting
+- Claim finished crafting and quick crafting (choose the preset and the count)
 
 ### 02. Spend
 
 - Shop bulk purchase
-- Bounty
+- Bounty (choose the location)
 - Commission sweeps (Base Defense, Item Retrieval)
-- Scrimmage
+- Scrimmage (with several academies chosen, the tickets are shared among them)
 - Event story and quests
-- Campaign mission sweeps and batch sweeps (Normal, Hard presets)
+- Campaign missions: batch sweeps (Normal, Hard presets), then a sweep with the AP that is left
 - Tactical challenge: claim rewards and use tickets
 
 ### 03. Complete
@@ -90,12 +91,12 @@ Release builds ask GitHub at start whether something new exists. A new program v
 | Popup Handling | Login notices, attendance, reward, battle result and help popups, handled by one global handler; notices it does not know (expiring items, network notices) are closed too, and the run goes on |
 | Battle Automation | Keeps AUTO and 3x speed on in battles |
 | Story Skip | Stories are only skipped, never read |
-| Task Configuration | Enable each task and set its details |
+| Task Configuration | Turn each task on or off and set its details; a setting with few values is chosen with buttons; campaign missions sum up what the current settings will do in one line, "Settings summary" |
 | Account Tracking | Nickname, level, credits, pyroxene and AP per account, shown on the My info tab (stored on this PC only) |
 | Task Profiles | Save and switch sets of selected tasks, their settings and run order; Read resources and Account record stay at the start and the end of a run whatever the order (a switch turns each on and off); a task that gives AP (cafe, free package, AP purchase and others) moved behind the AP spending is reported in the log when the run starts |
 | AP Purchase | Buy AP with pyroxene within a price limit and a count (off by default, runs only when selected) |
 | Display Language | Program UI in Korean and English (**Display language** in the settings; defaults to the Windows language) |
-| Theme | Light and dark themes (**Theme** in the settings or the button at the top of the window; follows the Windows app mode by default) |
+| Theme | Light and dark themes (**Theme** in the settings; follows the Windows app mode by default) |
 | Game Language | Korean and English game clients (**Game language** in the settings; the log says so when the game seems to be in another language) |
 | Template Override | Custom screen-recognition templates |
 
@@ -105,13 +106,14 @@ Release builds ask GitHub at start whether something new exists. A new program v
 MabaAssistantBlueArchive/
 │
 ├── gui/                # C# WPF Desktop Application
-│   └── Maba.Gui
+│   ├── Maba.Gui
+│   └── Maba.Gui.Tests
 │
 ├── core/               # C++20 Automation Engine
 │   ├── include/maba    # Public Headers & C API
 │   ├── src             # Controller, Vision, Navigator, Task Engine
 │   │   └── platform/windows   # Screen Capture & Input (Windows only)
-│   ├── apps            # Command-line Tool (maba_cli)
+│   ├── apps            # Command-line Tool (maba_cli), Updater
 │   └── tests           # Unit Tests
 │
 ├── ocr/                # Python OCR Sidecar
@@ -128,7 +130,7 @@ MabaAssistantBlueArchive/
 
 ### Task-driven Architecture
 
-The order and the steps of each task are declared in JSON files.
+The order, the steps and the settings of each task are declared in JSON files.
 
 `order` sets the run order; `after` is used only where a failed task must block the next one.
 
@@ -157,20 +159,27 @@ Run `MabaAssistantBlueArchive.exe`.
 
 > **Runtime Notice**
 >
-> The release package includes the .NET runtime, the Python runtime, the OCR models and the screen-recognition templates, so nothing else needs to be installed.
+> The release package includes the .NET runtime, the Python runtime, the Korean OCR model and the screen-recognition templates, so nothing else needs to be installed. The OCR model of the English client is downloaded once, at its first use.
 >
-> Settings (selected tasks, task settings, order, profiles), account records and run records are stored in `%APPDATA%\MabaAssistantBlueArchive`. From 0.2.0 on a new version can be installed from inside the program; older versions unpack the new one into a new folder. Either way the settings carry over.
+> Settings (selected tasks, task settings, order, profiles), account records and run records are stored in `%APPDATA%\MabaAssistantBlueArchive`. A new version is installed from inside the program or unpacked into a new folder; either way the settings carry over.
 
 ### Before Running
+
+**The game and the PC**
 
 - Run the game in a 16:9 window of at least 1280x720. A window that does not fit is changed to 1280x720 at the start of a run (can be turned off in the settings).
 - Leave the mouse alone while MABA is running. If another window covers the game, MABA stops instead of clicking. Press `Ctrl+Alt+S` to stop a run.
 - Turning HDR off in the Windows display settings is recommended. With HDR on, the captured screen can have other colours and recognition may fail; the log says so when MABA connects.
 - Run the game and MABA with the same privilege level. If only the game runs as administrator, Windows blocks the input.
 - Set up teams 1-4 for quests in advance.
-- Check the tasks to run on the Tasks tab. Clicking a task shows its description and settings on the right; drag the grip to change the order. Read resources at the start and Account record at the end keep their place and have a switch each. "Last run" at the bottom right shows what the newest run changed in credits and pyroxene, the AP it used and the task results.
-- The Calendar tab shows the days the dailies ran and how each went. Click a day to see its changes in credits and pyroxene, the AP used and the task results on the right; below, the month is shown as charts or as a table. "Show in calendar" on "Last run" opens that run's day.
 - Starting with the game on its main screen is recommended.
+
+**The program**
+
+- Check the tasks to run on the Tasks tab. Clicking a task shows its description and settings on the right; drag the grip to change the order.
+- Read resources at the start and Account record at the end keep their place and have a switch each.
+- "Last run" at the bottom right shows what the newest run changed in credits and pyroxene, the AP it used and the task results. "Show in calendar" opens that run's day.
+- On the Calendar tab, click a day to see its changes in credits and pyroxene, the AP used and the task results on the right; below, the month is shown as charts or as a table.
 - To start the game automatically, use **Launch** in the settings. The Steam version is started through Steam; for an emulator, enter its executable and arguments. Scheduled runs use them too.
 - Enter the names of students to invite exactly as the game shows them. Example: `Aru, Hina (Swimsuit)` in the English client, `아루, 히나(수영복)` in the Korean client
 
@@ -211,7 +220,11 @@ ctest --preset windows-msvc
 
 ```bash
 dotnet build gui/Maba.Gui -c Release
+
+dotnet run --project gui/Maba.Gui.Tests -c Release
 ```
+
+The second command runs the GUI tests. See the [GUI documentation](gui/README.md) for details.
 
 ### Set up OCR
 
@@ -262,7 +275,6 @@ The copyright and license of each library follow that project's terms.
 | [Pretendard](https://github.com/orioncactus/pretendard) | 1.3.9 | GUI font (included in the repository and in releases) | SIL Open Font License 1.1 |
 | MaaTouch | supplied by the user | Emulator touch (optional, not included) | Apache-2.0 |
 
-
 ### Third-party Notices
 
 - The copyright of each library belongs to its authors and the rights holders of that project.
@@ -278,6 +290,8 @@ The copyright and license of each library follow that project's terms.
 | [Task Format](docs/PAGE_FORMAT.md) | Page, popup and task JSON format |
 | [Roadmap](docs/ROADMAP.md) | Development roadmap |
 | [Decisions](docs/DECISIONS.md) | Technical design decisions |
+| [Notes](docs/notes) | Game structure and options, input and capture, updates, GUI design |
+| [GUI](gui/README.md) | GUI build, tests and layout |
 | [Tools](tools/README.md) | Template capture, checks and live checks in the game |
 | [OCR](ocr/README.md) | OCR sidecar setup and languages |
 | [Contributing](CONTRIBUTING.md) | Development and contribution guide |
