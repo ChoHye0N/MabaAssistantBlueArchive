@@ -218,6 +218,7 @@ struct TaskSpec {
     bool needs_ocr = false;
     std::vector<std::string> keep_popups;  // popups this task works in itself (not dismissed)
     bool retry = false;   // safe to run again after a failure: a second run cannot spend twice
+    bool spends_ap = false;  // the task spends AP and stores what it used as the number `ap_used`
     std::string summary;  // logged when the task ends; "{name}" is a number the task read or counted
                           // (0 when it never did)
     std::vector<SettingDef> settings;

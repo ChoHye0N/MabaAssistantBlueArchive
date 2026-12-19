@@ -606,6 +606,7 @@ TaskSpec ParseTaskJson(const json& root) {
     t.status = OptString(root, "status", where, "todo");
     t.needs_ocr = OptBool(root, "needs_ocr", where, false);
     t.retry = OptBool(root, "retry", where, false);
+    t.spends_ap = OptBool(root, "spends_ap", where, false);
     if (auto it = root.find("keep_popups"); it != root.end() && !it->is_null()) {
         if (!it->is_array()) throw ParseError(where + ": 'keep_popups' must be a list of popup ids");
         for (const auto& id : *it) {
@@ -638,6 +639,9 @@ TaskSpec ParseTaskJson(const json& root) {
     for (const std::string& name : SummaryNames(t.summary))
         if (!numbers.count(name))
             throw ParseError(where + ": 'summary' names '" + name + "', which no step counts or reads");
+    // A task that says it spends AP has to say how much (a task without steps is not written yet).
+    if (t.spends_ap && !t.steps.empty() && !numbers.count("ap_used"))
+        throw ParseError(where + ": 'spends_ap' needs a step that stores 'ap_used'");
     return t;
 }
 

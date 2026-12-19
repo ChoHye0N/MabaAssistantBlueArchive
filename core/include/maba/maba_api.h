@@ -27,6 +27,9 @@ typedef struct MabaInstance* MabaHandle;
 // Events as JSON: {"type": "log" | "task" | "run" | "failure_frame", ...}. Called from the
 // worker thread; the GUI must marshal to its UI thread (and must not call MabaStart or
 // MabaDestroy from inside the callback). `event_json` is valid during the call.
+// A task event holds the numbers the task stored in `values`. When a task that spends AP
+// (`spends_ap` in MabaGetTasks) has finished, `values.ap_used` is the AP it used, or null when
+// it may have spent and could not tell how much.
 typedef void(MABA_CALL* MabaEventCallback)(const char* event_json, void* user_data);
 
 // Library version string, e.g. "0.1.0". The pointer is static and must not be freed.

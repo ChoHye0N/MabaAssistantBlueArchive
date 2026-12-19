@@ -1006,6 +1006,14 @@ TaskRunner::Flow TaskRunner::RunSteps(const std::vector<Step>& steps, Context& c
     return Flow::kNext;
 }
 
+void SetApUsed(const TaskSpec& task, TaskRunResult& result) {
+    result.reports_ap_used = task.spends_ap;
+    result.ap_used.reset();
+    if (!task.spends_ap) return;
+    if (const auto it = result.values.find("ap_used"); it != result.values.end()) result.ap_used = it->second;
+    else if (!result.committed) result.ap_used = 0;
+}
+
 TaskRunResult TaskRunner::RunTask(const TaskSpec& task) {
     TaskRunResult result;
     result.id = task.id;
@@ -1018,6 +1026,7 @@ TaskRunResult TaskRunner::RunTask(const TaskSpec& task) {
     if (task.steps.empty()) {
         result.status = TaskStatus::kSkipped;
         result.message = "not implemented yet";
+        SetApUsed(task, result);
         return result;
     }
     const auto found = options_.settings.find(task.id);
@@ -1049,6 +1058,11 @@ TaskRunResult TaskRunner::RunTask(const TaskSpec& task) {
     // What the task did, on whichever way it ended (e.g. stages played and sweeps).
     if (!task.summary.empty() && result.status != TaskStatus::kCancelled)
         Log(log_, LogLevel::kInfo, task.id + ": " + FillNumbers(task.summary, result.values));
+    SetApUsed(task, result);
+    // Its own line, because a summary would print an unknown amount as 0.
+    if (result.reports_ap_used && result.status != TaskStatus::kCancelled)
+        Log(log_, LogLevel::kInfo,
+            task.id + ": AP used " + (result.ap_used ? std::to_string(*result.ap_used) : "unknown (a reading failed)"));
     return result;
 }
 
@@ -1191,6 +1205,7 @@ RunReport TaskRunner::Run(const std::vector<TaskSpec>& tasks,
                             (r.status == TaskStatus::kSkipped && !held_back);
         if (passed) blocked.erase(id); else blocked.insert(id);
         if (held_back) held.insert(id); else held.erase(id);
+        SetApUsed(task, r);  // also for a result that never reached RunTask (held back, cancelled, no way home)
         Log(log_, r.status == TaskStatus::kFailed ? LogLevel::kWarn : LogLevel::kInfo,
             "task '" + id + "' " + ToString(r.status) + (r.message.empty() ? "" : ": " + r.message));
         Notify(r);

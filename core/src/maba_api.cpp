@@ -325,6 +325,7 @@ MABA_API const char* MABA_CALL MabaGetTasks(MabaHandle h) {
                             {"implemented", !t.steps.empty()},
                             {"needs_ocr", t.needs_ocr},
                             {"group_sequence", t.group_sequence},
+                            {"spends_ap", t.spends_ap},
                             {"settings", std::move(settings)}});
         }
     }
@@ -423,6 +424,8 @@ MABA_API int MABA_CALL MabaStart(MabaHandle h, const char* json_text) {
         auto on_task = [h](const maba::TaskRunResult& r) {
             json values = json::object();
             for (const auto& [k, v] : r.values) values[k] = v;
+            // AP used by a task that spends AP: a number, or null when it could not tell.
+            if (r.reports_ap_used) values["ap_used"] = r.ap_used ? json(*r.ap_used) : json(nullptr);
             h->Emit({{"type", "task"},
                      {"id", r.id},
                      {"status", maba::ToString(r.status)},

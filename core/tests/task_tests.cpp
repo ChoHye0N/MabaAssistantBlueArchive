@@ -417,6 +417,78 @@ MABA_TEST(ScheduleRoomsStepIsParsed) {
     CHECK(!maba::ParseTask(R"({"id": "s", "steps": [{"action": "schedule_rooms"}]})").ok);
 }
 
+MABA_TEST(ApUsedIsANumberZeroOrUnknown) {
+    NavRig rig;
+    maba_test::FakeOcr ocr;
+    const char* spend = R"({"id": "spend", "spends_ap": true, "steps": [
+        {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 9, "h": 9}, "store": "ap_start", "optional": true},
+        {"action": "click", "x": 3, "y": 3, "no_verify": true, "commits": true},
+        {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 9, "h": 9}, "store": "ap_end", "optional": true, "timeout_ms": 500},
+        {"action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used"}]})";
+    maba::TaskRunner runner(rig.Nav(), &ocr);
+    ocr.queue = {{{"120", {}, 0.9f}}, {{"80", {}, 0.9f}}};
+    auto r = runner.RunTask(Task(spend));
+    CHECK(r.reports_ap_used && r.ap_used == 40);
+    ocr.queue = {{{"120", {}, 0.9f}}};
+    ocr.results = {};                     // the closing reading finds nothing
+    r = runner.RunTask(Task(spend));
+    CHECK(r.status == maba::TaskStatus::kSucceeded && r.reports_ap_used && !r.ap_used.has_value());
+    r = runner.RunTask(Task(R"({"id": "spend", "spends_ap": true, "steps": [
+        {"action": "end", "status": "skipped", "message": "not enough AP"},
+        {"action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used"}]})"));
+    CHECK(r.reports_ap_used && r.ap_used == 0);     // ended before spending
+    CHECK(!runner.RunTask(Task(R"({"id": "t", "steps": [{"action": "back"}]})")).reports_ap_used);
+    CHECK(!maba::ParseTask(R"({"id": "t", "spends_ap": true, "steps": [{"action": "back"}]})").ok);  // nothing stores ap_used
+    CHECK(maba::ParseTask(R"({"id": "t", "spends_ap": true, "steps": []})").ok);  // not written yet
+}
+
+// The log says what a task that spends AP used, and "unknown" is a word, not a zero.
+MABA_TEST(ApUsedIsLoggedAsANumberOrUnknown) {
+    NavRig rig;
+    maba_test::FakeOcr ocr;
+    std::vector<std::string> lines;
+    maba::TaskRunner runner(rig.Nav(), &ocr, {}, [&](maba::LogLevel, const std::string& m) { lines.push_back(m); });
+    const auto has = [&](const char* line) { return std::find(lines.begin(), lines.end(), line) != lines.end(); };
+    const char* spend = R"({"id": "spend", "spends_ap": true, "steps": [
+        {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 9, "h": 9}, "store": "ap_start", "optional": true},
+        {"action": "click", "x": 3, "y": 3, "no_verify": true, "commits": true},
+        {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 9, "h": 9}, "store": "ap_end", "optional": true, "timeout_ms": 500},
+        {"action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used"}]})";
+    ocr.queue = {{{"120", {}, 0.9f}}, {{"80", {}, 0.9f}}};
+    runner.RunTask(Task(spend));
+    CHECK(has("spend: AP used 40"));
+    lines.clear();
+    ocr.queue = {{{"120", {}, 0.9f}}};
+    ocr.results = {};
+    runner.RunTask(Task(spend));
+    CHECK(has("spend: AP used unknown (a reading failed)"));
+    lines.clear();
+    runner.RunTask(Task(R"({"id": "t", "steps": [{"action": "back"}]})"));
+    for (const auto& line : lines) CHECK(line.find("AP used") == std::string::npos);
+}
+
+// A task that never started has spent nothing, and says so.
+MABA_TEST(ATaskHeldBackReportsZeroApUsed) {
+    NavRig rig;
+    const std::vector<maba::TaskSpec> tasks = {
+        Task(R"({"id": "first", "steps": [{"action": "fail", "message": "broken"}]})"),
+        Task(R"({"id": "spend", "after": ["first"], "spends_ap": true, "steps": [
+            {"action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used"}]})")};
+    std::vector<maba::TaskRunResult> seen;
+    maba::RunnerOptions options;
+    options.on_task = [&](const maba::TaskRunResult& r) { seen.push_back(r); };
+    maba::TaskRunner runner(rig.Nav(), nullptr, options);
+    const auto report = runner.Run(tasks, {"first", "spend"});
+    CHECK(!report.ok && report.tasks.size() == 2);
+    if (report.tasks.size() != 2) return;
+    const auto& held = report.tasks[1];
+    CHECK(held.id == "spend" && held.status == maba::TaskStatus::kSkipped);
+    CHECK(held.reports_ap_used && held.ap_used == 0);
+    CHECK(!report.tasks[0].reports_ap_used);
+    // The event the GUI gets carries it too.
+    CHECK(!seen.empty() && seen.back().id == "spend" && seen.back().reports_ap_used && seen.back().ap_used == 0);
+}
+
 // The mission task as the GUI draws it: two blocks in the order they run, a switch each. With both
 // switched off the task ends before it opens anything.
 MABA_TEST(MissionSettingsAndTheSwitchedOffCase) {

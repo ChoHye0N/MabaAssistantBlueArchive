@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -30,7 +31,16 @@ struct TaskRunResult {
     std::map<std::string, long long> values;  // read_number results
     std::map<std::string, std::string> texts;  // read_text results
     bool committed = false;  // a step marked `commits` was reached: something may have been spent
+    // AP the task used, for a task with `spends_ap` (SetApUsed). No value = it may have spent and
+    // could not tell how much: unknown, which is not zero.
+    bool reports_ap_used = false;
+    std::optional<long long> ap_used;
 };
+
+// Fills `reports_ap_used` and `ap_used` of a finished result. For a task with `spends_ap`: the
+// stored number `ap_used` when there is one; else 0 when nothing was committed (it ended before
+// spending, or never started); else no value.
+void SetApUsed(const TaskSpec& task, TaskRunResult& result);
 
 struct RunReport {
     bool ok = false;          // no selected task failed or was held back by a dependency

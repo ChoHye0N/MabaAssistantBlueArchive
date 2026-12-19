@@ -53,6 +53,7 @@ MABA_TEST(ApiCreateLoadsRepoData) {
     for (const auto& task : tasks) {
         CHECK(task.contains("pin") && task["pin"].is_string());
         CHECK(task.contains("group_sequence") && task["group_sequence"].is_boolean());
+        CHECK(task.contains("spends_ap") && task["spends_ap"].is_boolean());
         for (const auto& setting : task["settings"]) {
             ++settings;
             CHECK(setting.contains("group") && setting["group"].is_string());
