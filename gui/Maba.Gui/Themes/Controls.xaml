@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors -->
-<!-- Shapes of the program's own controls (docs/notes/gui-redesign.md, 4.3): rounded rectangles with a
+<!-- Shapes of the program's own controls (docs/notes/gui-design.md, 4.3): rounded rectangles with a
      1 px outline. Colours come from the tokens through DynamicResource, so a theme change repaints
      them; this file holds no colour value (tools/check_theme_tokens.py checks that, and the style keys).
      Corner radii, on the UI library's scale: card 8; block, segmented track, tag, number badge and

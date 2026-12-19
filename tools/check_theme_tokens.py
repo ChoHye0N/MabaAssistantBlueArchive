@@ -43,7 +43,7 @@ MARK_RATIO = 3.0
 MARK_PAIRS = ([(mark, surface) for mark in ("Line2", "Good", "Bad", "RailA", "RailB") for surface in SURFACES]
               + [(mark, surface) for mark in ("Bar", "AmberLine") for surface in ("Bg", "Panel")])
 
-# Style keys of Themes/Controls.xaml that the views rely on (docs/notes/gui-redesign.md, 4.3 and 4.4).
+# Style keys of Themes/Controls.xaml that the views rely on (docs/notes/gui-design.md, 4.3 and 4.4).
 REQUIRED_STYLES = ("Maba.Card", "Maba.Block", "Maba.Button.Start",
                    "Maba.Switch", "Maba.Segmented", "Maba.Segment.Single", "Maba.Segment.Multi", "Maba.Tag",
                    "Maba.Badge.Number", "Maba.HeaderTab", "Maba.Focus")

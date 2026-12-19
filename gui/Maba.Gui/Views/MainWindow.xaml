@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors -->
-<!-- The window frame (docs/notes/gui-redesign.md, 5): the header with the tabs, the profile and
+<!-- The window frame (docs/notes/gui-design.md, 5): the header with the tabs, the profile and
      the run buttons; the screen of the chosen tab; the status bar. The frame and the
      title bar with the caption buttons are the UI library's; the header sits under the title bar. -->
 <ui:FluentWindow x:Class="Maba.Gui.Views.MainWindow"

@@ -50,11 +50,18 @@ On a formation screen the Sortie button pulses and shows before the team has loa
 
 Sources of AP: cafe income, mail, mission rewards (100 from a daily mission), circle attendance (10, through the mail), the daily free package (10, with 10,000 credits).
 
+**Pyroxene purchases.** AP: the + beside AP on the main screen sells 120 AP (30 pyroxene at first, 20 a day); AP stops at 999. Shop "refresh now" (bottom right of the shop) renews the purchase counts, not the items (40 pyroxene at first, 3 a day). Both ask before spending.
+
+Claim-all buttons turn grey when nothing is left; the grey state still scores 0.87 to 0.90 against the active template, so colour or a threshold of 0.95 tells them apart.
+
+## Sweeps and crafting
 Sweep costs seen: commission stage 14, 40 AP; campaign 30-3, 10 AP; one scrimmage sweep, 15 AP. Commissions have no tickets; no daily limit was seen (**verify**).
 
 Sweeping needs a 3-star clear.
 
-Claim-all buttons turn grey when nothing is left; the grey state still scores 0.87 to 0.90 against the active template, so colour or a threshold of 0.95 tells them apart.
+Batch sweep (mission page, bottom left): 7 preset tabs that players rename, so they are told apart by position. A preset lists checked Normal and Hard stages (only 3-star stages can be checked); one count applies to every checked stage. Hard stages allow 3 runs a day each, so MAX stops at the runs left; an empty preset or no runs left shows 0 and a grey button. The sweep asks "sweep details" with the total AP, then shows a "sweep done" result.
+
+Quick craft: the start button is yellow when it can be pressed and grey when materials are missing. A question 'craft N times?' follows (seen 2026-12-17 and 2026-12-20).
 
 ## Daily cycle
 The server resets at 04:00 KST (19:00 UTC). Mission deadlines read 03:59:59.
@@ -89,8 +96,6 @@ An event whose play period ended still opens and says so, in place of the stage 
 
 A story stage with a battle can start the battle with a fixed team, without the formation screen (2026-11-24). Some events draw a divider between the white Story/Quest/Challenge tabs, so the white tab bar is not one area (2026-11-24).
 
-**Pyroxene purchases.** AP: the + beside AP on the main screen sells 120 AP (30 pyroxene at first, 20 a day); AP stops at 999. Shop "refresh now" (bottom right of the shop) renews the purchase counts, not the items (40 pyroxene at first, 3 a day). Both ask before spending.
-
 ## Campaigns
 A campaign raises the rewards of one kind of content for a limited time, usually for about a week. Public sources and past announcements; no official schedule for 2026 was found.
 
@@ -107,5 +112,3 @@ A campaign raises the rewards of one kind of content for a limited time, usually
 Past notices left out relationship points, area EXP, bounty coins and first clear rewards. Fan calendars are predictions and differ from what happens.
 
 In the game a "campaign running" bubble shows on the main screen and a badge on the card in the campaign hub (seen on the missions, bounty and scrimmage cards; the scrimmage badge is drawn slightly smaller). Inside bounty and scrimmage a "campaign running" box states the multiplier, e.g. 3x (+200%) rewards, and the days left. Reading the badge is more reliable than a calendar.
-
-**Batch sweep** (mission page, bottom left): 7 preset tabs that players rename, so they are told apart by position. A preset lists checked Normal and Hard stages (only 3-star stages can be checked); one count applies to every checked stage. Hard stages allow 3 runs a day each, so MAX stops at the runs left; an empty preset or no runs left shows 0 and a grey button. The sweep asks "sweep details" with the total AP, then shows a "sweep done" result.

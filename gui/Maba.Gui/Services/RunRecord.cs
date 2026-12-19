@@ -12,7 +12,7 @@ public sealed record RunTaskResult(
     [property: JsonPropertyName("status")] string Status,
     [property: JsonPropertyName("message")] string Message);
 
-// What the GUI keeps about one run (`docs/notes/gui-redesign.md`, 8.1). One account's numbers: it
+// What the GUI keeps about one run (`docs/notes/gui-design.md`, 8.1). One account's numbers: it
 // lives in the profile folder only.
 public sealed class RunRecord
 {

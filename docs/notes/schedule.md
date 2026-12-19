@@ -25,5 +25,5 @@ After a lesson a relationship rank-up, a reward window (for example a title at r
 
 Popups are dismissed before each arrow press, and a press after which the location did not change is repeated once. The plan is kept by location name, so a missed press cannot shift it.
 
-## Ideas seen elsewhere, not taken
-Another automation tool scores every room with weights for the reward row, the hearts, locked rooms and students the user marked with a portrait image, and uses the same arrow to walk the locations. Here the score is the number of owned students only. Preferring particular students needs portrait templates and is left for later.
+## Not done
+The score of a room is the number of owned students only. Weights for the reward row or the relationship ranks, and preferring particular students (it needs portrait templates), are left for later.

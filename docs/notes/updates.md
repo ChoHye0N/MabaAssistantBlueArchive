@@ -13,7 +13,7 @@ How the program updates itself. Two things are updated apart from each other, be
 
 `min_core` is decided there: data can only need a newer program when Core (`core/src`, `core/include`) changed since the last program release. Then it becomes the version being released; otherwise it stays, at most the last released version. A resource release while Core changed and no newer version is in the source is refused, unless `--min-core` says the data uses nothing new.
 
-## Resources (implemented)
+## Resources
 - **Version**: `config/resource.json` holds `version` (date and a counter, `20261113.1`) and `min_core`, the oldest program that understands the data. Raise `version` for every pack and `min_core` whenever the data starts to use a step, condition or field an older program does not know.
 - **Pack**: `tools/build_resources.py` writes `MABA-resources-<version>.zip` and `resources.json` (version, `min_core`, file name, size, SHA-256). The archive is deterministic.
 - **Release**: the `resources` workflow (started by hand) attaches both to a draft pre-release tagged `resources-<version>`; the maintainer publishes it. A pre-release never becomes the "latest" release, which stays the program's.
@@ -32,7 +32,7 @@ How the program updates itself. Two things are updated apart from each other, be
 
 There is no signature check: the pack is trusted as far as the repository's releases and HTTPS are. A checksum catches a damaged download, not a replaced release; protect the account that can publish (two-factor sign-in). A signature can be added on top later.
 
-## Program (implemented)
+## Program
 A running program cannot replace its own files, so a small separate updater does it.
 
 - **Packages**: `tools/build_update.py` (run by `build_package.ps1`) splits the release folder into `MABA-<version>-app.zip` (the executable, `bin/`, `docs/`, `data/tools/`, licence texts) and `MABA-<version>-ocr.zip` (`ocr/`), and writes `update.json`: the version and, per part, its version, file, size and SHA-256. The OCR part's version is a hash of what it is made of (Python runtime, installed package versions, `server.py`, `requirements.txt`), kept in `ocr/part.json`; it stays the same from release to release until one of those changes. The release workflow attaches the three files beside the full archive. Resources are in neither package.

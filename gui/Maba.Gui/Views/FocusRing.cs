@@ -8,7 +8,7 @@ using System.Windows.Shapes;
 
 namespace Maba.Gui.Views;
 
-// Keyboard focus looks the same on every control (docs/notes/gui-redesign.md, 4.3): a 2 px accent ring
+// Keyboard focus looks the same on every control (docs/notes/gui-design.md, 4.3): a 2 px accent ring
 // with a 2 px gap. The program's own styles name the ring themselves; the UI library's stock controls
 // bring another mark or none, so whatever is about to take the keyboard inside the given root is handed
 // the ring first.

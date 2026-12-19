@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors -->
-<!-- Colour tokens of the dark theme (docs/notes/gui-redesign.md, 4.2). Views use them through
+<!-- Colour tokens of the dark theme (docs/notes/gui-design.md, 4.2). Views use them through
      DynamicResource and hold no colour value of their own. Tokens.Light.xaml has the same keys;
      tools/check_theme_tokens.py checks the keys and the contrast of both files. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

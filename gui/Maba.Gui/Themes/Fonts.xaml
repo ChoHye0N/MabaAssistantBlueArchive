@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors -->
-<!-- Type of the program (docs/notes/gui-redesign.md, 4.3): one bundled family in two weights and
+<!-- Type of the program (docs/notes/gui-design.md, 4.3): one bundled family in two weights and
      three sizes. The files have no hinting, so the lighter weights are left out: thin strokes come
      out grey at these sizes. The files in Resources/Fonts are third-party files with their own terms
      (THIRD_PARTY_NOTICES.md). The family is named with its assembly so it resolves in any host. -->

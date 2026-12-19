@@ -11,7 +11,7 @@ Tabs, top to bottom: Game, Graphics, Volume, Title, Language, Controls, Story.
 | Game | Memorial lobby start animation (메모리얼 로비의 시작 연출) | On, once a day, off | **High.** See below |
 | Language | Language | Korean, Thai, Traditional Chinese, English | **High.** Templates, OCR and `strings/` follow the client language (`Language` setting) |
 | Graphics | Screen mode | Full screen, window | **High.** Window size sets the source of the frames. Web pages inside the game do not scale with it (news board) |
-| Graphics | Render scale | Slider (2.0 here) | **High, verify.** Changes how text is drawn, so template scores may fall |
+| Graphics | Render scale | Slider | **High, verify.** Changes how text is drawn, so template scores may fall |
 | Graphics | Post processing, anti-aliasing | On, off | **Medium, verify.** Same as render scale |
 | Graphics | Rendering acceleration mode | Standard, compatible, off | **Medium, verify.** Capture may be affected |
 | Graphics | Battle letterbox | On, off | **Medium, verify.** Can move the battle HUD. AUTO and speed checks use fixed regions |
