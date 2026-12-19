@@ -57,6 +57,18 @@ class UiStringTests(unittest.TestCase):
         self.assertEqual(cu.check(self.dir), ["Strings.en.xaml: A has parentheses: put the note in A.Note"])
         self.assertEqual(cu.note_key("Setting.craft.quick_crafts"), "SettingHint.craft.quick_crafts")
 
+    def test_a_line_break_needs_kept_space(self):
+        good = '<sys:String x:Key="{}" xml:space="preserve">a.&#10;b.</sys:String>'
+        for text, expected in ((good, []), (good.replace(' xml:space="preserve"', ""),
+                                            ['Strings.en.xaml: A has a line break that is not kept: add xml:space="preserve"'])):
+            body = text.format("A") + '<sys:String x:Key="Next">{0}</sys:String><sys:String x:Key="Braces">{0}</sys:String>'
+            (self.dir / "Strings.en.xaml").write_text(HEAD + body + "</ResourceDictionary>", encoding="utf-8")
+            self.assertEqual(cu.check(self.dir), expected)
+
+    def test_small_print_has_one_sentence_a_line(self):
+        self.assertEqual(cu.crowded("x", {"Settings.AHint": "One. Two.", "Settings.BHint": "One.\nTwo.", "Settings.C": "One. Two."}),
+                         ["x: Settings.AHint has two sentences in a line: break the line"])
+
     def test_sentences_may_have_parentheses(self):
         for key in ("Settings.PathHint", "Log.Failed", "Account.DeleteQuestion"):
             tables = [("A", "a"), ("Next", "{0}"), ("Braces", "{0}"), (key, "b (c) d")]

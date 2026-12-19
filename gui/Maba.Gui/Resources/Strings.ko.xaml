@@ -274,6 +274,7 @@
     <sys:String x:Key="Theme.system">시스템 설정 따름</sys:String>
     <sys:String x:Key="Theme.light">라이트</sys:String>
     <sys:String x:Key="Theme.dark">다크</sys:String>
+    <sys:String x:Key="Settings.General">일반</sys:String>
     <sys:String x:Key="Settings.UiLanguage">화면 언어</sys:String>
     <sys:String x:Key="Settings.UiLanguage.Auto">자동</sys:String>
     <sys:String x:Key="Settings.UiLanguage.Auto.Note">Windows 언어</sys:String>
@@ -284,10 +285,10 @@
     <sys:String x:Key="Settings.Controller.Adb">에뮬레이터</sys:String>
     <sys:String x:Key="Settings.Controller.Adb.Note">ADB</sys:String>
     <sys:String x:Key="Settings.Capture">캡처 방식</sys:String>
-    <sys:String x:Key="Settings.CaptureHint">BitBlt: 빠르지만 게임 창이 가려지면 안 됩니다. PrintWindow: 가려져도 되지만 검은 화면이 나올 수 있습니다.</sys:String>
+    <sys:String x:Key="Settings.CaptureHint" xml:space="preserve">BitBlt: 빠르지만 게임 창이 가려지면 안 됩니다.&#10;PrintWindow: 가려져도 되지만 검은 화면이 나올 수 있습니다.</sys:String>
     <sys:String x:Key="Settings.AdbPath">adb 경로</sys:String>
     <sys:String x:Key="Settings.AdbSerial">기기 주소</sys:String>
-    <sys:String x:Key="Settings.AdbSerialHint">MuMu 12: 127.0.0.1:16384, LDPlayer: emulator-5554, BlueStacks: 127.0.0.1:5555 (확인 필요)</sys:String>
+    <sys:String x:Key="Settings.AdbSerialHint" xml:space="preserve">MuMu 12: 127.0.0.1:16384&#10;LDPlayer: emulator-5554&#10;BlueStacks: 127.0.0.1:5555&#10;버전에 따라 다를 수 있으니 확인하세요.</sys:String>
     <sys:String x:Key="Settings.FindDevices">기기 찾기</sys:String>
     <sys:String x:Key="Settings.Screencap">화면 캡처</sys:String>
     <sys:String x:Key="Settings.Touch">입력 방식</sys:String>
@@ -297,7 +298,7 @@
     <sys:String x:Key="Settings.StartEmulator">에뮬레이터가 꺼져 있으면 켜기</sys:String>
     <sys:String x:Key="Settings.EmulatorPath">에뮬레이터 실행 파일</sys:String>
     <sys:String x:Key="Settings.EmulatorArgs">실행 인자</sys:String>
-    <sys:String x:Key="Settings.EmulatorPathHint">예: MuMu 12 …\nx_main\MuMuNxMain.exe, 인자 -v 0 (인스턴스 실행 파일로 자동 변환) / LDPlayer 9 dnplayer.exe, 인자 index=0 / BlueStacks 5 HD-Player.exe, 인자 --instance Pie64 (확인 필요)</sys:String>
+    <sys:String x:Key="Settings.EmulatorPathHint" xml:space="preserve">MuMu 12: …\nx_main\MuMuNxMain.exe, 인자 -v 0&#10;LDPlayer 9: dnplayer.exe, 인자 index=0&#10;BlueStacks 5: HD-Player.exe, 인자 --instance Pie64&#10;MuMu 경로는 인스턴스 실행 파일로 자동 변환합니다.&#10;버전에 따라 다를 수 있으니 확인하세요.</sys:String>
     <sys:String x:Key="Settings.StartGame">게임이 꺼져 있으면 켜기</sys:String>
     <sys:String x:Key="Settings.CloseGameAfter">끝나면 게임 종료</sys:String>
     <sys:String x:Key="Settings.CloseEmulatorAfter">끝나면 에뮬레이터 종료</sys:String>
@@ -305,18 +306,21 @@
     <sys:String x:Key="Settings.FitWindow">게임 창을 1280x720으로 맞추기</sys:String>
     <sys:String x:Key="Settings.FitWindow.Note">16:9가 아니거나 더 작을 때</sys:String>
     <sys:String x:Key="Settings.SteamStartGame">게임이 꺼져 있으면 Steam으로 켜기</sys:String>
-    <sys:String x:Key="Settings.SteamLaunchHint">Steam이 꺼져 있으면 먼저 켭니다 (게임 시작 대기 시간까지 기다림). 직접 중지한 실행은 게임을 끄지 않습니다.</sys:String>
+    <sys:String x:Key="Settings.SteamStartHint">Steam이 꺼져 있으면 Steam부터 켭니다.</sys:String>
+    <sys:String x:Key="Settings.CloseGameHint">직접 중지한 실행은 게임을 끄지 않습니다.</sys:String>
     <sys:String x:Key="Settings.GameStartWait">게임 시작 대기</sys:String>
     <sys:String x:Key="Settings.GameStartWait.Note">초 단위</sys:String>
     <sys:String x:Key="Settings.EmulatorBootWait">에뮬레이터 대기</sys:String>
     <sys:String x:Key="Settings.EmulatorBootWait.Note">초 단위</sys:String>
-    <sys:String x:Key="Settings.StartWaitHint">켠 게임이나 에뮬레이터가 이 시간 안에 뜨지 않으면 실행을 멈춥니다 (10~1800, 기본 180). 느린 PC나 Steam 로그인이 필요하면 늘리세요.</sys:String>
-    <sys:String x:Key="Settings.LaunchHint">부팅에 몇 분 걸릴 수 있습니다. 직접 중지한 실행은 게임과 에뮬레이터를 끄지 않습니다.</sys:String>
-    <sys:String x:Key="Settings.BackKeycodeHint">111 = ESC, 4 = BACK. 게임에서 어느 쪽이 뒤로 가기인지 확인하세요.</sys:String>
+    <sys:String x:Key="Settings.StartWaitHint" xml:space="preserve">켠 뒤 이 시간 안에 뜨지 않으면 실행을 멈춥니다.&#10;10~1800초로 정하며 기본은 180초입니다.&#10;PC가 느리거나 Steam 로그인이 필요하면 늘리세요.</sys:String>
+    <sys:String x:Key="Settings.StartEmulatorHint">부팅에 몇 분 걸릴 수 있습니다.</sys:String>
+    <sys:String x:Key="Settings.CloseEmulatorHint">직접 중지한 실행은 게임과 에뮬레이터를 끄지 않습니다.</sys:String>
+    <sys:String x:Key="Settings.BackKeycodeHint" xml:space="preserve">111은 ESC, 4는 BACK입니다.&#10;게임에서 어느 쪽이 뒤로 가기인지 확인하세요.</sys:String>
     <sys:String x:Key="Settings.Auto">자동</sys:String>
     <sys:String x:Key="Settings.Auto.Note">빠른 쪽</sys:String>
     <sys:String x:Key="Settings.Ocr">글자 인식 사용</sys:String>
     <sys:String x:Key="Settings.Ocr.Note">OCR</sys:String>
+    <sys:String x:Key="Settings.Data">데이터</sys:String>
     <sys:String x:Key="Settings.DataRoot">데이터 폴더</sys:String>
     <sys:String x:Key="Settings.Schedule">예약 실행</sys:String>
     <sys:String x:Key="Settings.ScheduleEnabled">매일 자동 실행</sys:String>
@@ -340,7 +344,7 @@
     <sys:String x:Key="Schedule.Off">예약 꺼짐</sys:String>
     <sys:String x:Key="Schedule.Next">다음 예약: {0}</sys:String>
     <sys:String x:Key="Schedule.Invalid">예약 설정이 올바르지 않습니다</sys:String>
-    <sys:String x:Key="Schedule.NearReset">서버 초기화 {0}분 전이라 실행 도중 날짜가 바뀔 수 있어요. 초기화 이후 시각을 권장합니다.</sys:String>
+    <sys:String x:Key="Schedule.NearReset" xml:space="preserve">서버 초기화 {0}분 전이라 실행 도중 날짜가 바뀔 수 있습니다.&#10;초기화 이후 시각을 권장합니다.</sys:String>
 
     <sys:String x:Key="Log.Clear">지우기</sys:String>
     <sys:String x:Key="Log.SaveFailed">설정을 저장하지 못했습니다.</sys:String>
@@ -352,15 +356,15 @@
     <sys:String x:Key="Log.NoticeFailed">완료 알림을 표시하지 못했습니다: {0}</sys:String>
     <sys:String x:Key="Log.ScheduledStart">예약된 시각이 되어 숙제를 시작합니다.</sys:String>
 
-    <sys:String x:Key="About.Disclaimer">이 도구는 화면 인식과 일반 입력만 사용합니다. 자동화 도구 사용은 게임 이용약관에 위반될 수 있으며, 그 위험은 사용자에게 있습니다.</sys:String>
+    <sys:String x:Key="About.Disclaimer" xml:space="preserve">이 도구는 화면 인식과 일반 입력만 사용합니다.&#10;자동화 도구 사용은 게임 이용약관에 위반될 수 있으며, 그 위험은 사용자에게 있습니다.</sys:String>
     <sys:String x:Key="Settings.Updates">업데이트</sys:String>
     <sys:String x:Key="Settings.GameLanguage">게임 언어</sys:String>
-    <sys:String x:Key="Settings.GameLanguageHint">게임 클라이언트의 언어와 같게 맞춥니다. 다르면 실행할 때 로그로 알려 줍니다.</sys:String>
+    <sys:String x:Key="Settings.GameLanguageHint" xml:space="preserve">게임 클라이언트의 언어와 같게 맞춥니다.&#10;다르면 실행할 때 로그로 알려 줍니다.</sys:String>
     <sys:String x:Key="Settings.Run">실행</sys:String>
     <sys:String x:Key="Settings.StopHotkey">Ctrl+Alt+S로 실행 중지</sys:String>
     <sys:String x:Key="Settings.RetryFailed">실패한 숙제 한 번 더 시도</sys:String>
     <sys:String x:Key="Settings.AfterRun">실행이 끝나면</sys:String>
-    <sys:String x:Key="Settings.AfterRunHint">직접 중지하면 동작하지 않습니다. PC 종료는 {0}초 안에 취소할 수 있습니다.</sys:String>
+    <sys:String x:Key="Settings.AfterRunHint" xml:space="preserve">직접 중지하면 동작하지 않습니다.&#10;PC 종료는 {0}초 안에 취소할 수 있습니다.</sys:String>
     <sys:String x:Key="AfterRun.none">아무것도 하지 않음</sys:String>
     <sys:String x:Key="AfterRun.exit">프로그램 종료</sys:String>
     <sys:String x:Key="AfterRun.shutdown">PC 종료</sys:String>

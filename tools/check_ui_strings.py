@@ -7,7 +7,9 @@ Compares every gui/Maba.Gui/Resources/Strings.<lang>.xaml with the Korean baseli
 (Strings.ko.xaml): missing keys, keys the baseline does not have, duplicate keys, empty texts
 and format placeholders ({0}, {1}, ...) that differ from the baseline. A label has no parentheses: what
 explains it is a note of its own, "<key>.Note" ("SettingHint.<task>.<key>" for a setting of a task),
-which the GUI draws beside the label, smaller and paler.
+which the GUI draws beside the label, smaller and paler. The small print of the settings screen has one
+sentence a line, and a text with a line break says xml:space="preserve": without it the program reads
+the break as a space.
 
   python tools/check_ui_strings.py          # report; exit 1 on any problem
 
@@ -23,8 +25,11 @@ from typing import Dict, List, Tuple
 
 BASELINE = "ko"
 XAML_NS = "{http://schemas.microsoft.com/winfx/2006/xaml}"
+XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 # Texts that are sentences or data and not labels: they may have parentheses.
 SENTENCE = re.compile(r"Hint$|^Log\.|^Account\.DeleteQuestion$|^Tile\.Partial$|^Calendar\.DayShort$|^Setting\.ListExample$")
+# The small print of the settings screen.
+SMALL_PRINT = re.compile(r"^Settings\..*Hint$|^Schedule\.NearReset$|^About\.Disclaimer$")
 PLACEHOLDER = re.compile(r"(?<!\{)\{(\d+)(?:[,:][^}]*)?\}(?!\})")
 
 
@@ -41,6 +46,18 @@ def load(path: Path) -> Tuple[Dict[str, str], List[str]]:
             duplicates.append(key)
         texts[key] = el.text or ""
     return texts, duplicates
+
+
+def lost_breaks(path: Path) -> List[str]:
+    """Texts whose line break the program would read as a space."""
+    return [f'{path.name}: {el.get(XAML_NS + "Key")} has a line break that is not kept: add xml:space="preserve"'
+            for el in ET.parse(path).getroot() if "\n" in (el.text or "").strip() and el.get(XML_SPACE) != "preserve"]
+
+
+def crowded(name: str, texts: Dict[str, str]) -> List[str]:
+    """Small print with two sentences in one line."""
+    return [f"{name}: {k} has two sentences in a line: break the line"
+            for k, v in texts.items() if SMALL_PRINT.search(k) and any(". " in line for line in v.split("\n"))]
 
 
 def placeholders(text: str) -> List[str]:
@@ -64,14 +81,14 @@ def check(resources: Path) -> List[str]:
     base, dup = load(base_path)
     problems += [f"{base_path.name}: duplicate key {k}" for k in dup]
     problems += [f"{base_path.name}: empty text for {k}" for k, v in base.items() if not v.strip()]
-    problems += noted(base_path.name, base)
+    problems += noted(base_path.name, base) + lost_breaks(base_path) + crowded(base_path.name, base)
     for path in sorted(resources.glob("Strings.*.xaml")):
         if path == base_path:
             continue
         texts, dup = load(path)
         name = path.name
         problems += [f"{name}: duplicate key {k}" for k in dup]
-        problems += noted(name, texts)
+        problems += noted(name, texts) + lost_breaks(path) + crowded(name, texts)
         problems += [f"{name}: missing key {k}" for k in base if k not in texts]
         problems += [f"{name}: key {k} is not in {base_path.name}" for k in texts if k not in base]
         for k, v in texts.items():
