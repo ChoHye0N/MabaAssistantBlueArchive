@@ -275,6 +275,7 @@
     <sys:String x:Key="Settings.UiLanguage">화면 언어</sys:String>
     <sys:String x:Key="Settings.UiLanguage.Auto">자동</sys:String>
     <sys:String x:Key="Settings.UiLanguage.Auto.Note">Windows 언어</sys:String>
+    <sys:String x:Key="Settings.AboutField">{0} 설명</sys:String>
     <sys:String x:Key="Settings.UiLanguageHint">다시 시작하면 적용됩니다.</sys:String>
     <sys:String x:Key="Settings.Connection">연결</sys:String>
     <sys:String x:Key="Settings.Controller">대상</sys:String>

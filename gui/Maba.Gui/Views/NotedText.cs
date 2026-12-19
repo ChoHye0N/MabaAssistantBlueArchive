@@ -25,7 +25,7 @@ public sealed class NotedText : WrapPanel
 
     private readonly TextBlock _label = new()
     {
-        TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 8, 0),
+        TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Bottom,
     };
     private readonly TextBlock _note = new()
     {
@@ -60,5 +60,6 @@ public sealed class NotedText : WrapPanel
     {
         _note.Text = note;
         _note.Visibility = note.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _label.Margin = new Thickness(0, 0, note.Length > 0 ? 8 : 0, 0);
     }
 }

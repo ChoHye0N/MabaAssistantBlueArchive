@@ -74,26 +74,69 @@ public static class ProgramSettingsTests
         T.Check(Look.All<HeaderedContentControl>(view).Where(Look.Drawn).All(f => Math.Abs(Look.Box(f, view).Left - edge) < 0.5));
     });
 
-    // The small print says one thing a line, and only a line too long for the window is broken again.
+    private static string[] LongTexts(MainViewModel model) =>
+        new[] { "CaptureHint", "AdbSerialHint", "EmulatorPathHint", "StartWaitHint", "BackKeycodeHint", "GameLanguageHint" }
+            .Select(k => Strings.Get("Settings." + k)).Append(model.AfterRunHint).ToArray();
+
+    // An explanation of one line is drawn; a longer one waits behind the mark beside the label and says
+    // one thing a line.
     [TestCase]
-    public static void SmallPrintSaysOneThingALine()
+    public static void ALongExplanationWaitsBehindAMark()
     {
-        var seen = new HashSet<string>();
+        var behind = new HashSet<string>();
+        string[] texts = [];
         EachScreen(view =>
         {
-            foreach (var hint in Look.All<TextBlock>(view).Where(t => Look.Drawn(t) && t.FontSize == Size("Maba.Size.Caption") && t.Text.Contains('\n')))
+            texts = LongTexts((MainViewModel)view.DataContext);
+            foreach (var field in Look.All<HeaderedContentControl>(view).Where(Look.Drawn))
+                foreach (var mark in Look.All<InfoMark>(field).Where(Look.Drawn))
+                {
+                    behind.Add(mark.Text);
+                    var lines = mark.Text.Split('\n');
+                    T.Check(lines.Length > 1 && lines.All(l => l.Trim().Length > 0 && !l.Contains(". ")));
+                    var (at, label) = (Look.Box(mark, view), Look.Box(Look.All<NotedText>(field).First(), view));
+                    T.Check(at.Left - label.Right is >= 0 and <= 8 && at.Right <= Look.Box(field, view).Left + 170);
+                    T.Check(Math.Abs((at.Top + at.Bottom - label.Top - label.Bottom) / 2) <= 1);
+                    // The tool tip keeps the lines of the text: it breaks none of them again.
+                    var tip = (ToolTip)mark.ToolTip;
+                    tip.Measure(new Size(900, 900));
+                    tip.Arrange(new Rect(tip.DesiredSize));
+                    var told = (TextBlock)tip.Content;
+                    if (told.ActualHeight != lines.Length * told.LineHeight) Console.WriteLine($"  broken again: {lines[0]}");
+                    T.Check(told.ActualHeight == lines.Length * told.LineHeight && told.TextAlignment == TextAlignment.Left);
+                }
+            foreach (var print in Look.All<TextBlock>(view).Where(t => Look.Drawn(t) && t.FontSize == Size("Maba.Size.Caption")
+                                                                       && t.Text != Strings.Get("About.Disclaimer")))
             {
-                seen.Add(hint.Text);
-                T.Check(hint.Text.Split('\n').All(line => line.Trim().Length > 0 && !line.Contains(". ")));
-                T.Check(hint.LineHeight > hint.FontSize * 1.3);
+                if (print.Text.Contains('\n') || print.ActualHeight > 25) Console.WriteLine($"  more than one line is drawn: {print.Text}");
+                T.Check(!print.Text.Contains('\n') && print.ActualHeight <= 25);
             }
         });
-        foreach (var key in new[] { "Settings.CaptureHint", "Settings.AdbSerialHint", "Settings.EmulatorPathHint", "Settings.StartWaitHint",
-                                    "Settings.BackKeycodeHint", "Settings.GameLanguageHint", "About.Disclaimer" })
+        foreach (var text in texts)
         {
-            if (!seen.Contains(Strings.Get(key))) Console.WriteLine($"  {key} is one line");
-            T.Check(seen.Contains(Strings.Get(key)));
+            if (!behind.Contains(text)) Console.WriteLine($"  no mark for: {text.Split('\n')[0]}");
+            T.Check(behind.Contains(text));
         }
+        T.Check(behind.Count == texts.Length);
+    }
+
+    // The mark answers the pointer, the keyboard and a screen reader, also while the settings are locked.
+    [TestCase]
+    public static void TheMarkTellsItsText()
+    {
+        Host.App();
+        var mark = new InfoMark { About = "x", Text = "one\ntwo" };
+        var locked = new StackPanel { IsEnabled = false, Children = { mark } };
+        Look.Lay(locked, 200);
+        T.Check(Look.Drawn(mark) && mark is { ActualWidth: >= 24, ActualHeight: >= 24 });
+        T.Check(mark.ToolTip is ToolTip { Content: TextBlock { Text: "one\ntwo", TextWrapping: TextWrapping.Wrap } });
+        T.Check(ToolTipService.GetInitialShowDelay(mark) <= 300 && ToolTipService.GetShowDuration(mark) >= 60000);
+        T.Check(mark.IsEnabled && mark.Focusable && mark.IsTabStop && mark.FocusVisualStyle == Application.Current.FindResource("Maba.Focus.Small"));
+        var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(mark);
+        T.Check(peer?.GetName() == Strings.Format("Settings.AboutField", "x") && peer.GetHelpText() == "one\ntwo");
+        mark.Text = "";
+        Look.Lay(locked, 200);
+        T.Check(!Look.Drawn(mark));
     }
 
     // The small print under a check box starts where the text of the box starts, under a field where the field starts.

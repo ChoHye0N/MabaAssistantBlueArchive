@@ -270,14 +270,48 @@
                             <ColumnDefinition Width="170" />
                             <ColumnDefinition />
                         </Grid.ColumnDefinitions>
-                        <views:NotedText Margin="0,0,8,0" VerticalAlignment="Center"
-                                         Label="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}"
-                                         Note="{Binding Path=(views:NotedText.Note), RelativeSource={RelativeSource TemplatedParent}}" />
+                        <!-- The mark is measured first, so a long label wraps beside it. -->
+                        <DockPanel Margin="0,0,8,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <views:InfoMark DockPanel.Dock="Right" Margin="2,-4,0,-4"
+                                            About="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Text="{Binding Path=(views:InfoMark.Text), RelativeSource={RelativeSource TemplatedParent}}" />
+                            <views:NotedText VerticalAlignment="Center"
+                                             Label="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}"
+                                             Note="{Binding Path=(views:NotedText.Note), RelativeSource={RelativeSource TemplatedParent}}" />
+                        </DockPanel>
                         <ContentPresenter Grid.Column="1" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- The mark "i" beside a label (Views/InfoMark.cs): a small outlined square in a larger area that
+         answers the pointer. -->
+    <Style TargetType="views:InfoMark">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Foreground" Value="{DynamicResource Maba.Muted}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Maba.Line2}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Maba.Focus.Small}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="views:InfoMark">
+                    <Grid Background="Transparent">
+                        <Border Width="16" Height="16" CornerRadius="4" BorderThickness="1" SnapsToDevicePixels="True"
+                                BorderBrush="{TemplateBinding BorderBrush}">
+                            <Path Width="2" Height="8" Fill="{TemplateBinding Foreground}" Data="M0,0H2V2H0Z M0,3H2V8H0Z" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Maba.Accent}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Maba.Accent}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <!-- What the program sets on the UI library's stock controls; their look is the library's.

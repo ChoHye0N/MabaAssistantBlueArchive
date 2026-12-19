@@ -275,6 +275,7 @@
     <sys:String x:Key="Settings.UiLanguage">Display language</sys:String>
     <sys:String x:Key="Settings.UiLanguage.Auto">Automatic</sys:String>
     <sys:String x:Key="Settings.UiLanguage.Auto.Note">Windows language</sys:String>
+    <sys:String x:Key="Settings.AboutField">About {0}</sys:String>
     <sys:String x:Key="Settings.UiLanguageHint">Takes effect after a restart.</sys:String>
     <sys:String x:Key="Settings.Connection">Connection</sys:String>
     <sys:String x:Key="Settings.Controller">Target</sys:String>

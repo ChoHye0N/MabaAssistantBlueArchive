@@ -392,7 +392,9 @@ Later, on hold: the list of owned students with their details. **Nothing of this
 
 - One column of 680 px in groups: 일반, 연결, 실행 준비, 실행, 업데이트, 데이터, 예약 실행. Each group has a title, and a `rule` line stands between two groups and over the closing notice (owner, 2026-12-20).
 - Titles, labels, check boxes and lines begin at one edge. Fields that hold a choice or a number share one width (240 px), made for the longest choice in both languages; only paths take the whole row. A clock time is two short drop-downs, hour and minute, and the server reset shows its local time beside them.
-- Small print (13 px, `muted`) stands directly under what it explains: at the start of the field, or of the check box's text. It says one thing a line; the line breaks are in the string tables (`tools/check_ui_strings.py` reports two sentences in one line).
+- An explanation of one line is small print (13 px, `muted`) directly under what it explains: at the start of the field, or of the check box's text.
+- An explanation of two lines or more is not drawn. A mark "i" stands after the label (a rounded square of 16 px in an area of 24 px, `line2` and `muted`, `accent` under the pointer) and shows it as a tool tip over the mark: while the pointer is on it, after a click, and while the keyboard is on it. A screen reader gets it as the mark's help text. The mark works while the settings are locked (owner, 2026-12-20).
+- Either way a line says one thing; the line breaks are in the string tables (`tools/check_ui_strings.py` reports two sentences in one line). The closing notice and a warning stay in view at any length.
 
 ## 11. Calls that are easy to overturn
 
