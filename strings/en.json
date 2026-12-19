@@ -3,13 +3,6 @@
   "strings": {
     "commission.request.exp": "Base Defense",
     "commission.request.credit": "Item Retrieval",
-    "mission.batch_preset.1": "1 (leftmost)",
-    "mission.batch_preset.2": "2",
-    "mission.batch_preset.3": "3",
-    "mission.batch_preset.4": "4",
-    "mission.batch_preset.5": "5",
-    "mission.batch_preset.6": "6",
-    "mission.batch_preset.7": "7",
     "schedule.location.schale_office": "Schale Office",
     "schedule.location.schale_residence": "Schale Residence Hall",
     "schedule.location.gehenna_central": "Gehenna Hub",

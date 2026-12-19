@@ -92,7 +92,7 @@
     <sys:String x:Key="TaskInfo.commission">Sweeps Base Defense and Item Retrieval a set number of times.</sys:String>
     <sys:String x:Key="TaskInfo.scrimmage">Sweeps the scrimmage with tickets.</sys:String>
     <sys:String x:Key="TaskInfo.spend_event">Skips the event story, plays quests and sweeps with the AP left.</sys:String>
-    <sys:String x:Key="TaskInfo.spend_mission">Runs the batch sweep presets first, then sweeps a mission with the AP left.</sys:String>
+    <sys:String x:Key="TaskInfo.spend_mission">Sweeps missions with AP.</sys:String>
     <sys:String x:Key="TaskInfo.tactical_challenge">Claims rewards and uses tickets.</sys:String>
     <sys:String x:Key="TaskInfo.mail_claim_all">Claims all mail.</sys:String>
     <sys:String x:Key="TaskInfo.mission_claim_all">Claims all daily task rewards.</sys:String>
@@ -152,16 +152,29 @@
     <sys:String x:Key="Setting.spend_event.quest_stage">Quest to sweep</sys:String>
     <sys:String x:Key="Setting.bounty.sweep_runs">Sweeps per stage (0 = max)</sys:String>
     <sys:String x:Key="Setting.spend_event.sweep_runs">Sweeps per stage (0 = max)</sys:String>
-    <sys:String x:Key="Setting.spend_mission.batch_presets">Batch sweep presets (from the left)</sys:String>
-    <sys:String x:Key="Setting.spend_mission.batch_runs">Batch sweep runs (0 = max)</sys:String>
-    <sys:String x:Key="Setting.spend_mission.batch_rotate">One preset a day, in turn</sys:String>
-    <sys:String x:Key="Setting.spend_mission.batch_only_campaign">Batch sweep only during a campaign</sys:String>
-    <sys:String x:Key="Setting.spend_mission.only_campaign">Run only during a campaign</sys:String>
+    <sys:String x:Key="SettingGroup.spend_mission.batch">Batch sweep</sys:String>
+    <sys:String x:Key="SettingGroup.spend_mission.sweep">Sweep with the AP left</sys:String>
+    <sys:String x:Key="Setting.spend_mission.batch_presets">Presets</sys:String>
+    <sys:String x:Key="SettingHint.spend_mission.batch_presets">numbered from the left of the game screen</sys:String>
+    <sys:String x:Key="SettingWarn.spend_mission.batch_presets">Choose at least one preset, or this part does nothing</sys:String>
+    <sys:String x:Key="Setting.spend_mission.batch_rotate">With several presets</sys:String>
+    <sys:String x:Key="Setting.spend_mission.batch_rotate.off">Run all</sys:String>
+    <sys:String x:Key="Setting.spend_mission.batch_rotate.on">One a day</sys:String>
+    <sys:String x:Key="Setting.spend_mission.batch_runs">Runs per stage</sys:String>
+    <sys:String x:Key="Setting.spend_mission.batch_only_campaign">When to run</sys:String>
+    <sys:String x:Key="Setting.spend_mission.batch_only_campaign.off">Always</sys:String>
+    <sys:String x:Key="Setting.spend_mission.batch_only_campaign.on">Only during a campaign</sys:String>
+    <sys:String x:Key="Setting.spend_mission.stage">Stage</sys:String>
+    <sys:String x:Key="Setting.spend_mission.sweep_runs">Sweeps</sys:String>
+    <sys:String x:Key="Setting.spend_mission.sweep_only_campaign">When to run</sys:String>
+    <sys:String x:Key="Setting.spend_mission.sweep_only_campaign.off">Always</sys:String>
+    <sys:String x:Key="Setting.spend_mission.sweep_only_campaign.on">Only during a campaign</sys:String>
+    <sys:String x:Key="SettingBrief.spend_mission.batch_presets">Presets {0}</sys:String>
+    <sys:String x:Key="SettingBrief.spend_mission.stage.highest">Highest stage</sys:String>
+    <sys:String x:Key="SettingBrief.spend_mission.stage">Stage {0}</sys:String>
     <sys:String x:Key="Setting.bounty.only_campaign">Run only during a campaign</sys:String>
     <sys:String x:Key="Setting.commission.only_campaign">Run only during a campaign</sys:String>
     <sys:String x:Key="Setting.scrimmage.only_campaign">Run only during a campaign</sys:String>
-    <sys:String x:Key="Setting.spend_mission.sweep_runs">Sweeps per stage (0 = max)</sys:String>
-    <sys:String x:Key="Setting.spend_mission.stage">Stage to sweep</sys:String>
     <sys:String x:Key="Setting.Max">Max</sys:String>
     <sys:String x:Key="Setting.Custom">Custom</sys:String>
     <sys:String x:Key="Setting.TimesFormat">{0}×</sys:String>
