@@ -199,25 +199,53 @@
             </DockPanel>
         </Border>
 
-        <!-- Right: the chosen task, or today's summary -->
+        <!-- Right: the chosen task, and under it the newest run -->
         <Border Grid.Column="2" Style="{StaticResource Maba.Card}" Padding="0">
+            <DockPanel>
+            <!-- The tile "마지막 실행": the run, not the task. It stays in view whatever is chosen. -->
+            <Border DockPanel.Dock="Bottom" Padding="20,10,20,12" BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource Maba.Line}">
+                <StackPanel>
+                    <WrapPanel>
+                        <TextBlock Margin="0,0,10,0" Style="{StaticResource Maba.Text.Heading}" Text="{DynamicResource Tile.LastRun}" />
+                        <TextBlock VerticalAlignment="Bottom" Style="{StaticResource Maba.Text.Muted}" Text="{Binding LastRun.When}"
+                                   Visibility="{Binding HasLastRun, Converter={StaticResource Boolean2VisibilityConverter}}" />
+                    </WrapPanel>
+                    <TextBlock Margin="0,4,0,0" Style="{StaticResource Maba.Text.Muted}" Text="{DynamicResource Summary.NoRun}"
+                               Visibility="{Binding HasLastRun, Converter={StaticResource Boolean2VisibilityReConverter}}" />
+                    <StackPanel Visibility="{Binding HasLastRun, Converter={StaticResource Boolean2VisibilityConverter}}">
+                        <WrapPanel Margin="0,4,0,0">
+                            <TextBlock Margin="0,0,18,0" Text="{Binding LastRun.Credits}" />
+                            <TextBlock Margin="0,0,18,0" Text="{Binding LastRun.Pyroxene}" />
+                            <TextBlock Text="{Binding LastRun.ApUsed}" />
+                        </WrapPanel>
+                        <WrapPanel Margin="0,2,0,0">
+                            <TextBlock Margin="0,0,18,0" Text="{Binding LastRun.Done}" />
+                            <TextBlock Margin="0,0,18,0" Text="{Binding LastRun.Skipped}" />
+                            <!-- Failures: a sign and the word, not a colour alone. -->
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding LastRun.Failed, Converter={StaticResource String2VisibilityConverter}}">
+                                <Path Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" Stretch="Uniform"
+                                      Fill="{DynamicResource Maba.Bad}"
+                                      Data="M12 2L1 21H23L12 2ZM11 9H13V15H11V9ZM11 17H13V19H11V17Z" />
+                                <TextBlock FontWeight="{DynamicResource Maba.Weight.Strong}" Text="{Binding LastRun.Failed}" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
             <Grid>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,16"
                                  Visibility="{Binding DataContext.HasSelectedTask, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Boolean2VisibilityConverter}}"
                                  DataContext="{Binding SelectedTask}">
                     <StackPanel>
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,0,0"
-                                    Content="{DynamicResource Summary.Back}"
-                                    Command="{Binding DataContext.ClearSelectedTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Maba.Text.Title}" Text="{Binding Name}" />
-                                <Border Margin="10,0,0,0" Style="{StaticResource Maba.Tag}"
-                                        Visibility="{Binding NeedsOcr, Converter={StaticResource Boolean2VisibilityConverter}}">
-                                    <TextBlock Text="{DynamicResource Tasks.Ocr}" />
-                                </Border>
-                            </StackPanel>
-                        </DockPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Maba.Text.Title}" Text="{Binding Name}" />
+                            <Border Margin="10,0,0,0" Style="{StaticResource Maba.Tag}"
+                                    Visibility="{Binding NeedsOcr, Converter={StaticResource Boolean2VisibilityConverter}}">
+                                <TextBlock Text="{DynamicResource Tasks.Ocr}" />
+                            </Border>
+                        </StackPanel>
                         <TextBlock Margin="0,4,0,0" Style="{StaticResource Maba.Text.Caption}" Text="{Binding Meta}"
                                    Visibility="{Binding Meta, Converter={StaticResource String2VisibilityConverter}}" />
                         <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Text="{Binding Description}"
@@ -246,17 +274,11 @@
                                    Visibility="{Binding LastResult, Converter={StaticResource String2VisibilityReConverter}}" />
                     </StackPanel>
                 </ScrollViewer>
-                <StackPanel Margin="20,16" Visibility="{Binding HasSelectedTask, Converter={StaticResource Boolean2VisibilityReConverter}}">
-                    <TextBlock Style="{StaticResource Maba.Text.Title}" HorizontalAlignment="Left" Text="{DynamicResource Summary.Title}" />
-                    <TextBlock Margin="0,16,0,4" Style="{StaticResource Maba.Text.Heading}" Text="{DynamicResource Summary.NextRun}" />
-                    <TextBlock TextWrapping="Wrap" Text="{Binding NextRunText}" />
-                    <TextBlock Margin="0,12,0,4" Style="{StaticResource Maba.Text.Heading}" Text="{DynamicResource Summary.Account}" />
-                    <TextBlock TextWrapping="Wrap" Text="{Binding SummaryAccount}" />
-                    <TextBlock Margin="0,12,0,4" Style="{StaticResource Maba.Text.Heading}" Text="{DynamicResource Summary.LastRun}" />
-                    <TextBlock TextWrapping="Wrap" Text="{Binding SummaryLastRun}" />
-                    <TextBlock Margin="0,20,0,0" Style="{StaticResource Maba.Text.Muted}" Text="{DynamicResource Summary.Pick}" />
-                </StackPanel>
+                <!-- No task chosen: only the hint. -->
+                <TextBlock Margin="20,16" TextWrapping="Wrap" Style="{StaticResource Maba.Text.Muted}" Text="{DynamicResource Summary.Pick}"
+                           Visibility="{Binding HasSelectedTask, Converter={StaticResource Boolean2VisibilityReConverter}}" />
             </Grid>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

@@ -42,6 +42,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _settings = settings;
         _store = store;
         _dispatcher = dispatcher;
+        ShowLastRun(_runs.Load().LastOrDefault());
         _controller = settings.Controller;
         _capture = settings.Capture;
         _fitWindow = settings.FitWindow;
@@ -113,8 +114,14 @@ public partial class MainViewModel : ObservableObject, IDisposable
         foreach (var t in AllTasks) t.IsShown = ReferenceEquals(t, value);
         OnPropertyChanged(nameof(HasSelectedTask));
     }
-    [ObservableProperty] private string _summaryAccount = "";
-    [ObservableProperty] private string _summaryLastRun = "";
+    // The newest run record as the tile "마지막 실행" shows it; null until a run was recorded.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLastRun))]
+    private LastRunTile? _lastRun;
+    public bool HasLastRun => LastRun is not null;
+    private readonly RunRecordStore _runs = new(RunRecordStore.DefaultPath);
+    // The record of the run that is going; null between runs.
+    private RunRecorder? _recorder;
     private IReadOnlyList<CoreTask> _coreTasks = Array.Empty<CoreTask>();
     // The profile made because the settings held none, until the task list has loaded for it once.
     private TaskProfile? _startingProfile;
@@ -207,8 +214,6 @@ public partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _notifyOnFinish;
     // Raised when a run ended and the player wants to be told: title, text, whether something failed.
     public event Action<string, string, bool>? RunNotice;
-    // Resources read by the first and the last task of this run (credits, pyroxene, ap, uid).
-    private Dictionary<string, long>? _resourcesBefore, _resourcesAfter;
     [ObservableProperty] private string _afterRun = "none";
     public IReadOnlyList<Choice> AfterRunActions { get; } = new[] { "none", "exit", "shutdown" }
         .Select(m => new Choice(m, Strings.Get("AfterRun." + m))).ToArray();
@@ -309,10 +314,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
     public bool IsSteam => Controller == "steam";
     public bool IsClockSchedule => ScheduleMode == "clock";
     public bool IsResetSchedule => !IsClockSchedule;
-    public string ResetLocalText =>
-        Strings.Format("Settings.ResetLocal",
-                       new DateTimeOffset(2000, 1, 1, ResetHourUtc, ResetMinuteUtc, 0, TimeSpan.Zero)
-                           .ToLocalTime().ToString("HH:mm"));
+    // The local time of the next server reset: where clocks change for the summer, the hour changes too.
+    private string ResetClock() =>
+        GameDay.NextReset(DateTimeOffset.UtcNow, ResetHourUtc, ResetMinuteUtc, TimeZoneInfo.Local).ToString("HH:mm");
+
+    public string ResetLocalText => Strings.Format("Settings.ResetLocal", ResetClock());
 
     public void Initialize()
     {
@@ -878,11 +884,21 @@ public partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
         _runIsScheduled = scheduled;
-        _resourcesBefore = _resourcesAfter = null;
+        BeginRunRecord(scheduled, DateTimeOffset.UtcNow);
         IsRunning = true;
         StatusText = Strings.Get(scheduled ? "Status.RunningScheduled" : "Status.Running");
         // Core events reach this thread through the dispatcher, after this method: none is missed.
         OpenRunLog(selected);
+    }
+
+    // Core accepted the start: from here on the run gets a record, however it ends. Which tasks
+    // read the resources and which spend AP comes from the task list.
+    internal void BeginRunRecord(bool scheduled, DateTimeOffset start)
+    {
+        var day = GameDay.Of(start, Math.Clamp(ResetHourUtc, 0, 23), Math.Clamp(ResetMinuteUtc, 0, 59), TimeZoneInfo.Local);
+        _recorder = new RunRecorder(start, scheduled, day,
+                                    FirstTasks.Select(t => t.Id).ToList(), LastTasks.Select(t => t.Id).ToList(),
+                                    _coreTasks.Where(t => t.SpendsAp).Select(t => t.Id).ToList());
     }
 
     // Each run's log is also written to <data>/logs/run_<time>.log (the newest MaxRunLogs are kept),
@@ -960,26 +976,9 @@ public partial class MainViewModel : ObservableObject, IDisposable
         Accounts.Clear();
         foreach (var card in AccountCard.LoadAll(AccountsFolder)) Accounts.Add(card);
         OnPropertyChanged(nameof(HasAccounts));
-        UpdateSummary();
     }
 
-    // The right side of the tasks tab when no task is chosen.
-    private void UpdateSummary()
-    {
-        var card = Accounts.FirstOrDefault();
-        SummaryAccount = card is null
-            ? Strings.Get("Summary.NoAccount")
-            : Strings.Format("Summary.AccountFormat", card.Ap, card.Pyroxene, card.Updated);
-        var run = _settings.LastRun;
-        SummaryLastRun = run is null
-            ? Strings.Get("Summary.NoRun")
-            : Strings.Format(run.Cancelled ? "Summary.RunCancelledFormat" : "Summary.RunFormat",
-                             run.Time.ToLocalTime().ToString("MM-dd HH:mm"), run.Succeeded, run.Failed, run.Skipped);
-        if (run is not null && ChangesText(run) is { Length: > 0 } changes) SummaryLastRun += "\n" + changes;
-    }
-
-    [RelayCommand]
-    private void ClearSelectedTask() => SelectedTask = null;
+    private void ShowLastRun(RunRecord? run) => LastRun = LastRunTile.From(run, Strings.Find, TimeZoneInfo.Local);
 
     // The history lives in the same file, so this cannot be undone; the next account record starts over.
     [RelayCommand]
@@ -988,9 +987,16 @@ public partial class MainViewModel : ObservableObject, IDisposable
         var question = string.Format(Strings.Get("Account.DeleteQuestion"), card.Nickname, card.Uid);
         if (!Views.ConfirmDialog.Ask(Strings.Get("Account.Delete"), question,
                                      Strings.Get("Account.DeleteConfirm"), Strings.Get("Account.DeleteCancel"))) return;
+        RemoveAccount(card);
+    }
+
+    // The account's record file and the run records of that UID go together.
+    internal void RemoveAccount(AccountCard card)
+    {
         try
         {
             System.IO.File.Delete(System.IO.Path.Combine(AccountsFolder, card.Uid + ".json"));
+            if (long.TryParse(card.Uid, out var uid) && _runs.DeleteAccount(uid) > 0) ShowLastRun(_runs.Load().LastOrDefault());
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
         {
@@ -1013,18 +1019,9 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 var status = e["status"]?.GetValue<string>() ?? "";
                 var message = e["message"]?.GetValue<string>() ?? "";
                 task?.SetStatus(status, message);
+                if (id is not null) _recorder?.OnTask(id, status, message, e["values"] as JsonObject);
                 if (id is not null && status is "succeeded" or "failed" or "skipped" or "cancelled")
                 {
-                    // What a run changed: the reading of a step fixed last against that of a step fixed first.
-                    if (status == "succeeded" && task is { IsFixed: true } && e["values"] is JsonObject read)
-                    {
-                        var values = new Dictionary<string, long>();
-                        foreach (var (key, value) in read)
-                        {
-                            if (value is JsonValue number && number.TryGetValue<long>(out var n)) values[key] = n;
-                        }
-                        if (task.Pin == "first") _resourcesBefore = values; else _resourcesAfter = values;
-                    }
                     var result = new TaskResult(DateTimeOffset.UtcNow, status, message);
                     _settings.LastResults[id] = result;
                     task?.ShowLastResult(result);
@@ -1043,18 +1040,30 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 var error = e["error"]?.GetValue<string>() ?? "";
                 if (!string.IsNullOrEmpty(error)) AddLog("error", error);
                 StatusText = Strings.Get(cancelled ? "Status.Cancelled" : ok ? "Status.Finished" : "Status.FinishedWithErrors");
-                _settings.LastRun = new RunSummary(DateTimeOffset.UtcNow,
-                    AllTasks.Count(t => t.Status == "succeeded"), AllTasks.Count(t => t.Status == "failed"),
-                    AllTasks.Count(t => t.Status == "skipped"), cancelled,
-                    ResourceChange("ap"), ResourceChange("credits"), ResourceChange("pyroxene"));
-                var changes = ChangesText(_settings.LastRun);
-                if (changes.Length > 0) AddLog("info", changes);
+                // The record of this run: also for a stopped run and one that ended with an error.
+                var record = _recorder?.Finish(DateTimeOffset.UtcNow, cancelled, error);
+                _recorder = null;
+                var changes = "";
+                if (record is not null)
+                {
+                    try
+                    {
+                        _runs.Append(record);
+                    }
+                    catch (Exception x) when (x is System.IO.IOException or UnauthorizedAccessException)
+                    {
+                        AddLog("warn", Strings.Format("Log.RunRecordFailed", x.Message));
+                    }
+                    ShowLastRun(record);
+                    changes = ChangesText(record);
+                    if (changes.Length > 0) AddLog("info", changes);
+                }
                 CloseRunLog();
                 Save();
-                UpdateSummary();
                 if (NotifyOnFinish && !cancelled)
                 {
-                    var counts = Strings.Format("Notice.Counts", _settings.LastRun.Succeeded, _settings.LastRun.Failed, _settings.LastRun.Skipped);
+                    int Count(string result) => record?.Tasks.Count(t => t.Status == result) ?? 0;
+                    var counts = Strings.Format("Notice.Counts", Count("succeeded"), Count("failed"), Count("skipped"));
                     // Showing it is up to the tray, which can refuse. The end of the run goes on either way.
                     try
                     {
@@ -1109,22 +1118,15 @@ public partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    // What the run changed: both readings must be of the same account and hold the value.
-    private long? ResourceChange(string key)
+    // What the run changed, for the log and the notification; "" when it read nothing to tell.
+    private static string ChangesText(RunRecord run)
     {
-        if (_resourcesBefore is null || _resourcesAfter is null) return null;
-        if (!_resourcesBefore.TryGetValue("uid", out var uidBefore) || !_resourcesAfter.TryGetValue("uid", out var uidAfter) ||
-            uidBefore != uidAfter) return null;
-        return _resourcesBefore.TryGetValue(key, out var before) && _resourcesAfter.TryGetValue(key, out var after)
-            ? after - before
-            : null;
-    }
-
-    private static string ChangesText(RunSummary run)
-    {
-        if (run.ApChange is null && run.CreditsChange is null && run.PyroxeneChange is null) return "";
-        static string Signed(long? v) => v is null ? "?" : v.Value.ToString("+#,0;-#,0;0");
-        return Strings.Format("Summary.ChangesFormat", Signed(run.ApChange), Signed(run.CreditsChange), Signed(run.PyroxeneChange));
+        var ap = RunFigures.ApUsedOf(run);
+        if (RunFigures.Change(run, "credits") is null && RunFigures.Change(run, "pyroxene") is null && ap.Total is null) return "";
+        var used = LastRunTile.ApNumber(run, Strings.Find);
+        if (ap.Partial && ap.Total is not null) used = Strings.Format("Tile.Partial", used);
+        return Strings.Format("Summary.ChangesFormat", LastRunTile.Change(run, "credits", Strings.Find),
+                              LastRunTile.Change(run, "pyroxene", Strings.Find), used);
     }
 
     // The stop key, pressed in any window while a run is going.
@@ -1213,6 +1215,19 @@ public partial class MainViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _scheduleTimer.Stop();
+        // The program is closed while a run is going: what the run did so far is kept as a stopped run.
+        if (_recorder is { } recorder)
+        {
+            _recorder = null;
+            try
+            {
+                _runs.Append(recorder.Finish(DateTimeOffset.UtcNow, cancelled: true, ""));
+            }
+            catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+            {
+                // The window is going: there is no log left to say so.
+            }
+        }
         _core?.Dispose();
         _core = null;
     }

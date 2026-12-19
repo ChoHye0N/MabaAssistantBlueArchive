@@ -13,6 +13,8 @@ public sealed record CoreTask(string Id, string Name, IReadOnlyList<string> Afte
     public string Pin { get; init; } = "";
     // The setting groups run in the order they are written: the screen numbers them.
     public bool GroupSequence { get; init; }
+    // The task spends AP and reports how much it used (`values.ap_used` of its event).
+    public bool SpendsAp { get; init; }
 }
 
 // A task setting declared in tasks/<id>.json (type: bool, int, choice, list).
@@ -102,6 +104,7 @@ public sealed class CoreClient : IDisposable
             {
                 Pin = o["pin"]?.GetValue<string>() ?? "",
                 GroupSequence = o["group_sequence"]?.GetValue<bool>() ?? false,
+                SpendsAp = o["spends_ap"]?.GetValue<bool>() ?? false,
             });
         }
         return list;

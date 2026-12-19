@@ -61,16 +61,12 @@ public sealed class AppSettings
     public int ScheduleHour { get; set; } = 7;
     public int ScheduleMinute { get; set; }
     public DateTimeOffset? LastScheduledRun { get; set; }
-    // Last outcome per task id and of the last run, shown in the tasks tab (no account data).
+    // Last outcome per task id, shown in the tasks tab (no account data). What a whole run did is
+    // in the run records (RunRecordStore).
     public Dictionary<string, TaskResult> LastResults { get; set; } = new();
-    public RunSummary? LastRun { get; set; }
 }
 
 public sealed record TaskResult(DateTimeOffset Time, string Status, string Message);
-
-// The changes are what the run gained or spent: read after the run minus read before it (both tasks selected).
-public sealed record RunSummary(DateTimeOffset Time, int Succeeded, int Failed, int Skipped, bool Cancelled,
-                                long? ApChange = null, long? CreditsChange = null, long? PyroxeneChange = null);
 
 // A player's set of dailies: which tasks, their settings, and the order they run in.
 public sealed partial class TaskProfile : CommunityToolkit.Mvvm.ComponentModel.ObservableObject

@@ -82,7 +82,7 @@ Release builds ask GitHub at start whether something new exists. A new program v
 | Game Launch | Starts the game (Steam or emulator) when it is off, closes it afterwards (optional). Waits without tapping while a loading screen shows on the way in; enters again when the game goes back to its title screen during a run |
 | Recovery | Tries failed tasks once more at the end of a run (never after a sweep or a battle had already started); starts the game again through Steam when it closed during a run; an event story stage or quest left uncleared by a lost battle is not played again |
 | Run Log | Saves each run's log in `data/logs/` (newest 30) and the screen at a failure in `data/captures/` (newest 100); sweep and event tasks end with one line on what they did (story stages and quests played, sweeps); the log can hold the UID, the screens the nickname and UID |
-| Run Summary | Reads AP, credits and pyroxene before and after a run and shows what the run gained and spent (switch on both "Read resources" at the start and "Account record" at the end) |
+| Run Summary | Records each run: what it gained and spent in credits and pyroxene, the AP it used and the task results, shown as "Last run" on the Tasks tab (credits and pyroxene need both "Read resources" at the start and "Account record" at the end; a value that was not read is shown as "–") |
 | Notification | A Windows notification when a run ends |
 | Stop Key | `Ctrl+Alt+S` stops a run from any window |
 | After a Run | Closes the program or turns the PC off when a run ends (optional; turning the PC off can be cancelled for 60 seconds) |
@@ -158,7 +158,7 @@ Run `MabaAssistantBlueArchive.exe`.
 >
 > The release package includes the .NET runtime, the Python runtime, the OCR models and the screen-recognition templates, so nothing else needs to be installed.
 >
-> Settings (selected tasks, task settings, order, profiles) and account records are stored in `%APPDATA%\MabaAssistantBlueArchive`. From 0.2.0 on a new version can be installed from inside the program; older versions unpack the new one into a new folder. Either way the settings carry over.
+> Settings (selected tasks, task settings, order, profiles), account records and run records are stored in `%APPDATA%\MabaAssistantBlueArchive`. From 0.2.0 on a new version can be installed from inside the program; older versions unpack the new one into a new folder. Either way the settings carry over.
 
 ### Before Running
 
@@ -167,7 +167,7 @@ Run `MabaAssistantBlueArchive.exe`.
 - Turning HDR off in the Windows display settings is recommended. With HDR on, the captured screen can have other colours and recognition may fail; the log says so when MABA connects.
 - Run the game and MABA with the same privilege level. If only the game runs as administrator, Windows blocks the input.
 - Set up teams 1-4 for quests in advance.
-- Check the tasks to run on the Tasks tab. Clicking a task shows its description and settings on the right; drag the grip to change the order. Read resources at the start and Account record at the end keep their place and have a switch each.
+- Check the tasks to run on the Tasks tab. Clicking a task shows its description and settings on the right; drag the grip to change the order. Read resources at the start and Account record at the end keep their place and have a switch each. "Last run" at the bottom right shows what the newest run changed in credits and pyroxene, the AP it used and the task results.
 - Starting with the game on its main screen is recommended.
 - To start the game automatically, use **Launch** in the settings. The Steam version is started through Steam; for an emulator, enter its executable and arguments. Scheduled runs use them too.
 - Enter the names of students to invite exactly as the game shows them. Example: `Aru, Hina (Swimsuit)` in the English client, `아루, 히나(수영복)` in the Korean client

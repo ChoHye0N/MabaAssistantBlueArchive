@@ -180,7 +180,7 @@ public static class RunOrderTests
         T.Check(model.SelectedTask == model.MiddleTasks[1] && !model.FirstTasks[0].IsShown);
         model.SelectedTask = model.LastTasks[0];
         T.Check(model.LastTasks[0].IsShown && !model.MiddleTasks[1].IsShown);
-        model.ClearSelectedTaskCommand.Execute(null);
+        model.SelectedTask = null;
         T.Check(model.SelectedTask == null && model.AllTasks.All(t => !t.IsShown));
         model.MiddleTasks[0].IsShown = true;
         model.MiddleTasks[0].IsShown = false;                         // the row lost its mark: nothing is shown
@@ -190,26 +190,6 @@ public static class RunOrderTests
         model.ShowTasks(Make.FiveTasks());
         T.Check(model.SelectedTask == model.LastTasks[0] && model.LastTasks[0].IsShown);
         T.Check(model.AllTasks.Count(t => t.IsShown) == 1);
-    }
-
-    // What the first and the last fixed step read is what the run changed; no task id is named in the program.
-    [TestCase]
-    public static void TheFixedStepsGiveTheChangeOfARun()
-    {
-        Host.App();
-        var settings = Saved();
-        using var model = Model(settings);
-        model.ShowTasks(Make.FiveTasks());
-        // Events as Core sends them: JSON text.
-        static JsonObject Event(string json) => JsonNode.Parse(json)!.AsObject();
-        static JsonObject Read(string id, long credits) => Event(
-            $$$"""{"type":"task","id":"{{{id}}}","status":"succeeded","values":{"uid":1,"credits":{{{credits}}}}}""");
-        model.OnCoreEvent(Read("before", 100));
-        model.OnCoreEvent(Read("cafe", 999));      // a task in the middle that reports values changes nothing
-        model.OnCoreEvent(Read("info", 150));
-        model.OnCoreEvent(Event("""{"type":"run","status":"finished","ok":true,"cancelled":false}"""));
-        T.Check(settings.LastRun != null && settings.LastRun.CreditsChange == 50);
-        T.Check(model.LastTasks[0].ShortStatus == Strings.Get("Status.succeeded"));
     }
 
     private static IEnumerable<T> All<T>(DependencyObject root) where T : DependencyObject => Look.All<T>(root);
@@ -370,7 +350,7 @@ public static class RunOrderTests
         T.Check(model.SelectedTask?.Id == "craft" && !rows[0].IsSelected);
         rows[4].IsSelected = true;
         T.Check(model.SelectedTask?.Id == "info" && !rows[2].IsSelected && rows[4].IsSelected);
-        model.ClearSelectedTaskCommand.Execute(null);
+        model.SelectedTask = null;
         T.Check(rows.All(r => !r.IsSelected));
     }
 

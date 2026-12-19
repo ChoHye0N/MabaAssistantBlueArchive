@@ -66,19 +66,23 @@
     <sys:String x:Key="Tasks.PinFirst">Always first</sys:String>
     <sys:String x:Key="Tasks.PinLast">Always last</sys:String>
     <sys:String x:Key="Tasks.NoSettings">Nothing to set.</sys:String>
-    <sys:String x:Key="Tasks.LastResult">Last run</sys:String>
+    <sys:String x:Key="Tasks.LastResult">This task's last result</sys:String>
     <sys:String x:Key="Tasks.NoResult">Not run yet.</sys:String>
-    <sys:String x:Key="Summary.Title">Today</sys:String>
-    <sys:String x:Key="Summary.NextRun">Next scheduled run</sys:String>
-    <sys:String x:Key="Summary.Account">Account</sys:String>
-    <sys:String x:Key="Summary.LastRun">Last run</sys:String>
     <sys:String x:Key="Summary.Pick">Pick a task to see its description and settings.</sys:String>
-    <sys:String x:Key="Summary.Back">Summary</sys:String>
-    <sys:String x:Key="Summary.NoAccount">No account record yet.</sys:String>
     <sys:String x:Key="Summary.NoRun">Not run yet.</sys:String>
-    <sys:String x:Key="Summary.AccountFormat">AP {0} · pyroxene {1} (recorded {2})</sys:String>
-    <sys:String x:Key="Summary.RunFormat">{0} · {1} done, {2} failed, {3} skipped</sys:String>
-    <sys:String x:Key="Summary.RunCancelledFormat">{0} · stopped ({1} done, {2} failed, {3} skipped)</sys:String>
+    <sys:String x:Key="Tile.LastRun">Last run</sys:String>
+    <sys:String x:Key="Tile.When">{0:MMM d, HH:mm}</sys:String>
+    <sys:String x:Key="Tile.WhenStopped">{0} · stopped</sys:String>
+    <sys:String x:Key="Tile.WhenError">{0} · run error</sys:String>
+    <sys:String x:Key="Tile.Credits">{0} credits</sys:String>
+    <sys:String x:Key="Tile.Pyroxene">{0} pyroxene</sys:String>
+    <sys:String x:Key="Tile.ApUsed">{0} AP used</sys:String>
+    <sys:String x:Key="Tile.ApPartial">{0} AP used (partly read)</sys:String>
+    <sys:String x:Key="Tile.Partial">{0} (partly read)</sys:String>
+    <sys:String x:Key="Tile.Done">{0} done</sys:String>
+    <sys:String x:Key="Tile.Skipped">{0} skipped</sys:String>
+    <sys:String x:Key="Tile.Failed">{0} failed</sys:String>
+    <sys:String x:Key="Tile.Unread">–</sys:String>
     <sys:String x:Key="TaskInfo.cafe">Collects earnings, invites students and taps students.</sys:String>
     <sys:String x:Key="TaskInfo.schedule">Uses every ticket in the chosen locations. Rooms done today are skipped.</sys:String>
     <sys:String x:Key="TaskInfo.circle">Claims the club attendance reward. (If you are in a club)</sys:String>
@@ -270,6 +274,7 @@
     <sys:String x:Key="Log.FailureFrame">Saved the failure screen: {0}</sys:String>
     <sys:String x:Key="Log.RunLog">Run log file: {0}</sys:String>
     <sys:String x:Key="Log.RunLogFailed">Could not create the run log file: {0}</sys:String>
+    <sys:String x:Key="Log.RunRecordFailed">Could not save the run record (runs.json): {0}</sys:String>
     <sys:String x:Key="Log.NoticeFailed">Could not show the notification: {0}</sys:String>
     <sys:String x:Key="Log.ScheduledStart">Scheduled time reached; starting the dailies.</sys:String>
 
@@ -295,7 +300,7 @@
     <sys:String x:Key="Log.StoppedByHotkey">Stop requested with the stop key.</sys:String>
     <sys:String x:Key="Task.account_before">Read resources</sys:String>
     <sys:String x:Key="TaskInfo.account_before">Reads AP, credits and pyroxene when a run starts. With this step or the account record switched off, the run shows no change of resources.</sys:String>
-    <sys:String x:Key="Summary.ChangesFormat">This run: AP {0}, Credits {1}, Pyroxene {2}</sys:String>
+    <sys:String x:Key="Summary.ChangesFormat">This run: credits {0}, pyroxene {1}, AP used {2}</sys:String>
     <sys:String x:Key="Settings.NotifyOnFinish">Windows notification when a run ends</sys:String>
     <sys:String x:Key="Notice.Counts">{0} done, {1} failed, {2} skipped</sys:String>
     <!-- Choice values shown by name (a value without an entry is shown as it is). -->

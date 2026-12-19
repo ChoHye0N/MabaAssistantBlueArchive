@@ -66,19 +66,23 @@
     <sys:String x:Key="Tasks.PinFirst">항상 맨 처음</sys:String>
     <sys:String x:Key="Tasks.PinLast">항상 맨 끝</sys:String>
     <sys:String x:Key="Tasks.NoSettings">설정할 항목이 없습니다.</sys:String>
-    <sys:String x:Key="Tasks.LastResult">마지막 실행</sys:String>
+    <sys:String x:Key="Tasks.LastResult">이 숙제의 마지막 결과</sys:String>
     <sys:String x:Key="Tasks.NoResult">아직 실행 기록이 없습니다.</sys:String>
-    <sys:String x:Key="Summary.Title">오늘 요약</sys:String>
-    <sys:String x:Key="Summary.NextRun">다음 예약</sys:String>
-    <sys:String x:Key="Summary.Account">계정</sys:String>
-    <sys:String x:Key="Summary.LastRun">마지막 실행</sys:String>
     <sys:String x:Key="Summary.Pick">숙제를 고르면 설명과 설정이 나옵니다.</sys:String>
-    <sys:String x:Key="Summary.Back">요약 보기</sys:String>
-    <sys:String x:Key="Summary.NoAccount">계정 기록이 없습니다.</sys:String>
     <sys:String x:Key="Summary.NoRun">아직 실행 기록이 없습니다.</sys:String>
-    <sys:String x:Key="Summary.AccountFormat">AP {0} · 청휘석 {1} ({2} 기록)</sys:String>
-    <sys:String x:Key="Summary.RunFormat">{0} · 완료 {1}, 실패 {2}, 건너뜀 {3}</sys:String>
-    <sys:String x:Key="Summary.RunCancelledFormat">{0} · 중지됨 (완료 {1}, 실패 {2}, 건너뜀 {3})</sys:String>
+    <sys:String x:Key="Tile.LastRun">마지막 실행</sys:String>
+    <sys:String x:Key="Tile.When">{0:M월 d일 HH:mm}</sys:String>
+    <sys:String x:Key="Tile.WhenStopped">{0} · 중지됨</sys:String>
+    <sys:String x:Key="Tile.WhenError">{0} · 실행 오류</sys:String>
+    <sys:String x:Key="Tile.Credits">{0} 크레딧</sys:String>
+    <sys:String x:Key="Tile.Pyroxene">{0} 청휘석</sys:String>
+    <sys:String x:Key="Tile.ApUsed">{0} AP 사용</sys:String>
+    <sys:String x:Key="Tile.ApPartial">{0} AP 사용 (일부만 읽음)</sys:String>
+    <sys:String x:Key="Tile.Partial">{0} (일부만 읽음)</sys:String>
+    <sys:String x:Key="Tile.Done">{0} 완료</sys:String>
+    <sys:String x:Key="Tile.Skipped">{0} 건너뜀</sys:String>
+    <sys:String x:Key="Tile.Failed">{0} 실패</sys:String>
+    <sys:String x:Key="Tile.Unread">–</sys:String>
     <sys:String x:Key="TaskInfo.cafe">수익을 받고, 학생을 초대하고, 학생을 터치합니다.</sys:String>
     <sys:String x:Key="TaskInfo.schedule">고른 지역에서 티켓을 모두 씁니다. 오늘 진행한 방은 건너뜁니다.</sys:String>
     <sys:String x:Key="TaskInfo.circle">서클 출석 보상을 받습니다. (서클 가입 시)</sys:String>
@@ -270,6 +274,7 @@
     <sys:String x:Key="Log.FailureFrame">실패 화면 저장: {0}</sys:String>
     <sys:String x:Key="Log.RunLog">실행 기록 파일: {0}</sys:String>
     <sys:String x:Key="Log.RunLogFailed">실행 기록 파일을 만들지 못했습니다: {0}</sys:String>
+    <sys:String x:Key="Log.RunRecordFailed">실행 기록(runs.json)을 저장하지 못했습니다: {0}</sys:String>
     <sys:String x:Key="Log.NoticeFailed">완료 알림을 표시하지 못했습니다: {0}</sys:String>
     <sys:String x:Key="Log.ScheduledStart">예약된 시각이 되어 숙제를 시작합니다.</sys:String>
 
@@ -295,7 +300,7 @@
     <sys:String x:Key="Log.StoppedByHotkey">단축키로 중지를 요청했습니다.</sys:String>
     <sys:String x:Key="Task.account_before">재화 읽기</sys:String>
     <sys:String x:Key="TaskInfo.account_before">실행을 시작할 때 AP, 크레딧, 청휘석을 읽습니다. 이 단계나 계정 기록을 끄면 그 실행의 재화 변화가 표시되지 않습니다.</sys:String>
-    <sys:String x:Key="Summary.ChangesFormat">이번 실행: AP {0}, 크레딧 {1}, 청휘석 {2}</sys:String>
+    <sys:String x:Key="Summary.ChangesFormat">이번 실행: 크레딧 {0}, 청휘석 {1}, AP 사용 {2}</sys:String>
     <sys:String x:Key="Settings.NotifyOnFinish">실행이 끝나면 Windows 알림</sys:String>
     <sys:String x:Key="Notice.Counts">완료 {0}, 실패 {1}, 건너뜀 {2}</sys:String>
     <!-- Choice values shown by name (a value without an entry is shown as it is). -->
