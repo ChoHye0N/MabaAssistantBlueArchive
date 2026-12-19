@@ -15,7 +15,8 @@ public partial class TasksView : UserControl
         InitializeComponent();
     }
 
-    // Task order: a task is dragged by its grip and dropped on another task, taking its place.
+    // Task order: a task of the middle list is dragged by its grip and dropped on another task of
+    // that list, taking its place. A fixed step has no grip and takes no drop.
     private Point _dragStart;
     private TaskItemViewModel? _dragItem;
 
@@ -39,7 +40,8 @@ public partial class TasksView : UserControl
     // The row under the dragged task shows an outline in the accent colour.
     private void OnTaskDragOver(object sender, DragEventArgs e)
     {
-        var ok = e.Data.GetDataPresent(typeof(TaskItemViewModel));
+        var ok = e.Data.GetDataPresent(typeof(TaskItemViewModel)) &&
+                 (sender as FrameworkElement)?.DataContext is TaskItemViewModel { IsFixed: false };
         e.Effects = ok ? DragDropEffects.Move : DragDropEffects.None;
         if (ok && sender is Border border) border.SetResourceReference(Border.BorderBrushProperty, "Maba.Accent");
         e.Handled = true;
@@ -55,7 +57,7 @@ public partial class TasksView : UserControl
         OnTaskDragLeave(sender, e);
         if (e.Data.GetData(typeof(TaskItemViewModel)) is not TaskItemViewModel dragged) return;
         if ((sender as FrameworkElement)?.DataContext is not TaskItemViewModel target) return;
-        if (DataContext is MainViewModel vm) vm.MoveTaskTo(dragged, vm.Tasks.IndexOf(target));
+        if (DataContext is MainViewModel vm) vm.MoveTaskTo(dragged, vm.MiddleTasks.IndexOf(target));
         e.Handled = true;
     }
 

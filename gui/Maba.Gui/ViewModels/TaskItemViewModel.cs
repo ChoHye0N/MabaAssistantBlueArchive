@@ -16,6 +16,13 @@ public partial class TaskItemViewModel : ObservableObject
             Settings.Add(new SettingItemViewModel(task.Id, s, saved is not null && saved.TryGetValue(s.Key, out var v) ? v : null,
                                                   settingsChanged));
         Id = task.Id;
+        Pin = task.Pin;
+        FixedCaption = Pin switch
+        {
+            "first" => Strings.Get("Tasks.PinFirst"),
+            "last" => Strings.Get("Tasks.PinLast"),
+            _ => "",
+        };
         var localized = Strings.Get("Task." + task.Id);
         Name = localized == "Task." + task.Id ? task.Name : localized;
         Implemented = task.Implemented;
@@ -36,6 +43,11 @@ public partial class TaskItemViewModel : ObservableObject
     private static string Optional(string key) => Strings.Get(key) is var s && s != key ? s : "";
 
     public string Id { get; }
+    // "first" or "last" for a step fixed to that end of every run, "" for a task of the middle list.
+    public string Pin { get; }
+    public bool IsFixed => Pin is "first" or "last";
+    // Over the name of a fixed step: where it stands.
+    public string FixedCaption { get; }
     public string Name { get; }
     public bool Implemented { get; }
     public bool NeedsOcr { get; }
@@ -45,8 +57,29 @@ public partial class TaskItemViewModel : ObservableObject
     public string Description { get; }
     public string Warning { get; }
 
+    // Beside the name: what the last run did with the task, or that the task is off.
+    public string ShortStatus => IsSelected ? _statusLabel : Strings.Get("Status.off");
+    private string _statusLabel = "";
+
+    // The task shown on the right. The three parts of the list are three lists on the screen, so
+    // each row carries the mark itself.
     [ObservableProperty]
-    private string _shortStatus = "";
+    private bool _isShown;
+
+    // The rail of the run-order list, by the row's place in the whole list. The fade runs from 1 on
+    // the first row to 0 on the last and only decorates; the node is "start" on a first fixed step
+    // at the top, "end" on a last fixed step at the bottom and "step" on every other row.
+    [ObservableProperty]
+    private double _railFade = 1.0;
+
+    [ObservableProperty]
+    private string _railNode = "step";
+
+    [ObservableProperty]
+    private bool _railAbove;
+
+    [ObservableProperty]
+    private bool _railBelow;
 
     [ObservableProperty]
     private string _lastResult = "";
@@ -65,6 +98,7 @@ public partial class TaskItemViewModel : ObservableObject
     }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShortStatus))]
     private bool _isSelected;
 
     [ObservableProperty]
@@ -76,14 +110,14 @@ public partial class TaskItemViewModel : ObservableObject
     public void SetStatus(string status, string message)
     {
         Status = status;
-        if (string.IsNullOrEmpty(status))
+        var label = string.IsNullOrEmpty(status) ? "" : Strings.Get("Status." + status);
+        _statusLabel = label;
+        OnPropertyChanged(nameof(ShortStatus));
+        if (label.Length == 0)
         {
             StatusText = Implemented ? "" : Strings.Get("Task.NotImplemented");
-            ShortStatus = "";
             return;
         }
-        var label = Strings.Get("Status." + status);
-        ShortStatus = label;
         StatusText = string.IsNullOrEmpty(message) ? label : $"{label}: {message}";
     }
 }

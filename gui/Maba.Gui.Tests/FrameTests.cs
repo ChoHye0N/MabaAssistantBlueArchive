@@ -173,8 +173,8 @@ public static class FrameTests
         T.Check(!Host.Started);
     }
 
-    internal static MainViewModel Model(AppSettings? settings = null) =>
-        new(settings ?? new AppSettings(), new SettingsStore(), Dispatcher.CurrentDispatcher, null);
+    private static MainViewModel Model() =>
+        new(new AppSettings(), new SettingsStore(), Dispatcher.CurrentDispatcher, null);
 
     [TestCase]
     public static void TheWindowOpensOnTheTasksTabAndNamesItsThemes()

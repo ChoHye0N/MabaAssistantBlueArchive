@@ -3,7 +3,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using Maba.Gui.Native;
 using Maba.Gui.ViewModels;
 using Maba.Gui.Views;
 
@@ -66,14 +65,13 @@ public static class ScrollTests
     public static void NoScreenHasItsBarOverItsContent()
     {
         Host.App();
-        using var model = FrameTests.Model();
+        using var model = RunOrderTests.Model(RunOrderTests.Saved());
         // A task with more settings than the pane holds.
-        var switches = Enumerable.Range(1, 12).Select(i =>
-            new CoreSetting("switch" + i, "bool", null, null, null, Array.Empty<string>(), "", "", new Dictionary<string, string>())).ToArray();
-        for (var i = 0; i < 30; ++i)
-            model.Tasks.Add(new TaskItemViewModel(new CoreTask("task" + i, "task" + i, Array.Empty<string>(), "ready", true, false,
-                                                               i == 0 ? switches : Array.Empty<CoreSetting>()), true, null, () => { }));
-        model.SelectedTask = model.Tasks[0];
+        var full = Make.Task("full", "", Enumerable.Range(1, 12).Select(i =>
+            new Maba.Gui.Native.CoreSetting("switch" + i, "bool", null, null, null, Array.Empty<string>(), "", "", new Dictionary<string, string>())).ToArray());
+        model.ShowTasks(new[] { Make.Task("before", "first"), full }
+            .Concat(Enumerable.Range(1, 30).Select(i => Make.Task("task" + i))).Append(Make.Task("info", "last")).ToList());
+        model.SelectedTask = model.MiddleTasks.First(t => t.Id == "full");
         for (var i = 0; i < 100; ++i) model.Log.Add(new LogEntry(new DateTime(2026, 12, 18, 9, 5, 7), "info", "line " + i));
 
         var tasks = new TasksView { DataContext = model };

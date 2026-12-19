@@ -82,7 +82,7 @@ Release builds ask GitHub at start whether something new exists. A new program v
 | Game Launch | Starts the game (Steam or emulator) when it is off, closes it afterwards (optional). Waits without tapping while a loading screen shows on the way in; enters again when the game goes back to its title screen during a run |
 | Recovery | Tries failed tasks once more at the end of a run (never after a sweep or a battle had already started); starts the game again through Steam when it closed during a run; an event story stage or quest left uncleared by a lost battle is not played again |
 | Run Log | Saves each run's log in `data/logs/` (newest 30) and the screen at a failure in `data/captures/` (newest 100); sweep and event tasks end with one line on what they did (story stages and quests played, sweeps); the log can hold the UID, the screens the nickname and UID |
-| Run Summary | Reads AP, credits and pyroxene before and after a run and shows what the run gained and spent (select "Resources before the run" together with the account record) |
+| Run Summary | Reads AP, credits and pyroxene before and after a run and shows what the run gained and spent (switch on both "Read resources" at the start and "Account record" at the end) |
 | Notification | A Windows notification when a run ends |
 | Stop Key | `Ctrl+Alt+S` stops a run from any window |
 | After a Run | Closes the program or turns the PC off when a run ends (optional; turning the PC off can be cancelled for 60 seconds) |
@@ -91,7 +91,7 @@ Release builds ask GitHub at start whether something new exists. A new program v
 | Story Skip | Stories are only skipped, never read |
 | Task Configuration | Enable each task and set its details |
 | Account Tracking | Nickname, level, credits, pyroxene and AP per account, shown on the My info tab (stored on this PC only) |
-| Task Profiles | Save and switch sets of selected tasks, their settings and run order; a task that gives AP (cafe, free package, AP purchase and others) moved behind the AP spending is reported in the log when the run starts |
+| Task Profiles | Save and switch sets of selected tasks, their settings and run order; Read resources and Account record stay at the start and the end of a run whatever the order (a switch turns each on and off); a task that gives AP (cafe, free package, AP purchase and others) moved behind the AP spending is reported in the log when the run starts |
 | AP Purchase | Buy AP with pyroxene within a price limit and a count (off by default, runs only when selected) |
 | Display Language | Program UI in Korean and English (**Display language** in the settings; defaults to the Windows language) |
 | Theme | Light and dark themes (**Theme** in the settings or the button at the top of the window; follows the Windows app mode by default) |
@@ -167,7 +167,7 @@ Run `MabaAssistantBlueArchive.exe`.
 - Turning HDR off in the Windows display settings is recommended. With HDR on, the captured screen can have other colours and recognition may fail; the log says so when MABA connects.
 - Run the game and MABA with the same privilege level. If only the game runs as administrator, Windows blocks the input.
 - Set up teams 1-4 for quests in advance.
-- Check the tasks to run on the Tasks tab. Clicking a task shows its description and settings on the right; drag the grip to change the order.
+- Check the tasks to run on the Tasks tab. Clicking a task shows its description and settings on the right; drag the grip to change the order. Read resources at the start and Account record at the end keep their place and have a switch each.
 - Starting with the game on its main screen is recommended.
 - To start the game automatically, use **Launch** in the settings. The Steam version is started through Steam; for an emulator, enter its executable and arguments. Scheduled runs use them too.
 - Enter the names of students to invite exactly as the game shows them. Example: `Aru, Hina (Swimsuit)` in the English client, `아루, 히나(수영복)` in the Korean client

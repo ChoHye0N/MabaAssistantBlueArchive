@@ -63,6 +63,8 @@
     <sys:String x:Key="Profile.DeleteQuestion">Delete the profile {0}? Its selected tasks, settings and order go with it.</sys:String>
     <sys:String x:Key="Tasks.Drag">Drag to reorder</sys:String>
     <sys:String x:Key="Tasks.Order">Run order</sys:String>
+    <sys:String x:Key="Tasks.PinFirst">Always first</sys:String>
+    <sys:String x:Key="Tasks.PinLast">Always last</sys:String>
     <sys:String x:Key="Tasks.NoSettings">Nothing to set.</sys:String>
     <sys:String x:Key="Tasks.LastResult">Last run</sys:String>
     <sys:String x:Key="Tasks.NoResult">Not run yet.</sys:String>
@@ -94,7 +96,7 @@
     <sys:String x:Key="TaskInfo.tactical_challenge">Claims rewards and uses tickets.</sys:String>
     <sys:String x:Key="TaskInfo.mail_claim_all">Claims all mail.</sys:String>
     <sys:String x:Key="TaskInfo.mission_claim_all">Claims all daily task rewards.</sys:String>
-    <sys:String x:Key="TaskInfo.account_info">Records nickname, level, AP, credits and pyroxene on this PC.</sys:String>
+    <sys:String x:Key="TaskInfo.account_info">Records nickname, level, AP, credits and pyroxene on this PC when a run ends. With this step or Read resources switched off, the run shows no change of resources.</sys:String>
     <sys:String x:Key="TaskWarn.buy_ap">Spends pyroxene.</sys:String>
     <sys:String x:Key="Tasks.Settings">Settings</sys:String>
     <sys:String x:Key="Task.NotImplemented">Not implemented yet</sys:String>
@@ -169,6 +171,7 @@
     <sys:String x:Key="Status.failed">Failed</sys:String>
     <sys:String x:Key="Status.skipped">Skipped</sys:String>
     <sys:String x:Key="Status.cancelled">Cancelled</sys:String>
+    <sys:String x:Key="Status.off">Off</sys:String>
     <sys:String x:Key="Status.Ready">Ready</sys:String>
     <sys:String x:Key="Status.Connecting">Connecting...</sys:String>
     <sys:String x:Key="Status.ConnectFailed">Connection failed (see the log)</sys:String>
@@ -272,8 +275,8 @@
     <sys:String x:Key="AfterRun.ShutdownFailed">The command that turns the PC off could not be run.</sys:String>
     <sys:String x:Key="Log.StopHotkeyUnavailable">The stop key (Ctrl+Alt+S) is taken by another program and cannot be used.</sys:String>
     <sys:String x:Key="Log.StoppedByHotkey">Stop requested with the stop key.</sys:String>
-    <sys:String x:Key="Task.account_before">Resources before the run</sys:String>
-    <sys:String x:Key="TaskInfo.account_before">Reads AP, credits and pyroxene first. Selected with the account record, it shows what the run changed.</sys:String>
+    <sys:String x:Key="Task.account_before">Read resources</sys:String>
+    <sys:String x:Key="TaskInfo.account_before">Reads AP, credits and pyroxene when a run starts. With this step or the account record switched off, the run shows no change of resources.</sys:String>
     <sys:String x:Key="Summary.ChangesFormat">This run: AP {0}, Credits {1}, Pyroxene {2}</sys:String>
     <sys:String x:Key="Settings.NotifyOnFinish">Windows notification when a run ends</sys:String>
     <sys:String x:Key="Notice.Counts">{0} done, {1} failed, {2} skipped</sys:String>

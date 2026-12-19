@@ -63,6 +63,8 @@
     <sys:String x:Key="Profile.DeleteQuestion">{0} 프로필을 삭제할까요? 이 프로필의 숙제 선택, 설정, 순서가 함께 지워집니다.</sys:String>
     <sys:String x:Key="Tasks.Drag">끌어서 순서 변경</sys:String>
     <sys:String x:Key="Tasks.Order">실행 순서</sys:String>
+    <sys:String x:Key="Tasks.PinFirst">항상 맨 처음</sys:String>
+    <sys:String x:Key="Tasks.PinLast">항상 맨 끝</sys:String>
     <sys:String x:Key="Tasks.NoSettings">설정할 항목이 없습니다.</sys:String>
     <sys:String x:Key="Tasks.LastResult">마지막 실행</sys:String>
     <sys:String x:Key="Tasks.NoResult">아직 실행 기록이 없습니다.</sys:String>
@@ -94,7 +96,7 @@
     <sys:String x:Key="TaskInfo.tactical_challenge">보상을 받고 티켓을 씁니다.</sys:String>
     <sys:String x:Key="TaskInfo.mail_claim_all">우편함 보상을 모두 받습니다.</sys:String>
     <sys:String x:Key="TaskInfo.mission_claim_all">일일 미션 보상을 모두 받습니다.</sys:String>
-    <sys:String x:Key="TaskInfo.account_info">닉네임, 레벨, AP, 크레딧, 청휘석을 이 PC에 기록합니다.</sys:String>
+    <sys:String x:Key="TaskInfo.account_info">실행을 마칠 때 닉네임, 레벨, AP, 크레딧, 청휘석을 이 PC에 기록합니다. 이 단계나 재화 읽기를 끄면 그 실행의 재화 변화가 표시되지 않습니다.</sys:String>
     <sys:String x:Key="TaskWarn.buy_ap">청휘석을 사용합니다.</sys:String>
     <sys:String x:Key="Tasks.Settings">설정</sys:String>
     <sys:String x:Key="Task.NotImplemented">아직 구현되지 않음</sys:String>
@@ -169,6 +171,7 @@
     <sys:String x:Key="Status.failed">실패</sys:String>
     <sys:String x:Key="Status.skipped">건너뜀</sys:String>
     <sys:String x:Key="Status.cancelled">취소됨</sys:String>
+    <sys:String x:Key="Status.off">끔</sys:String>
     <sys:String x:Key="Status.Ready">준비됨</sys:String>
     <sys:String x:Key="Status.Connecting">연결 중...</sys:String>
     <sys:String x:Key="Status.ConnectFailed">연결 실패 (로그 확인)</sys:String>
@@ -272,8 +275,8 @@
     <sys:String x:Key="AfterRun.ShutdownFailed">PC 종료 명령을 실행하지 못했습니다.</sys:String>
     <sys:String x:Key="Log.StopHotkeyUnavailable">중지 단축키(Ctrl+Alt+S)를 다른 프로그램이 쓰고 있어 사용할 수 없습니다.</sys:String>
     <sys:String x:Key="Log.StoppedByHotkey">단축키로 중지를 요청했습니다.</sys:String>
-    <sys:String x:Key="Task.account_before">실행 전 재화 읽기</sys:String>
-    <sys:String x:Key="TaskInfo.account_before">맨 먼저 AP, 크레딧, 청휘석을 읽습니다. 계정 기록과 함께 선택하면 이번 실행의 증감을 보여 줍니다.</sys:String>
+    <sys:String x:Key="Task.account_before">재화 읽기</sys:String>
+    <sys:String x:Key="TaskInfo.account_before">실행을 시작할 때 AP, 크레딧, 청휘석을 읽습니다. 이 단계나 계정 기록을 끄면 그 실행의 재화 변화가 표시되지 않습니다.</sys:String>
     <sys:String x:Key="Summary.ChangesFormat">이번 실행: AP {0}, 크레딧 {1}, 청휘석 {2}</sys:String>
     <sys:String x:Key="Settings.NotifyOnFinish">실행이 끝나면 Windows 알림</sys:String>
     <sys:String x:Key="Notice.Counts">완료 {0}, 실패 {1}, 건너뜀 {2}</sys:String>

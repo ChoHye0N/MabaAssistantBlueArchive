@@ -7,7 +7,11 @@ using System.Text.Json.Nodes;
 namespace Maba.Gui.Native;
 
 public sealed record CoreTask(string Id, string Name, IReadOnlyList<string> After, string Status,
-                              bool Implemented, bool NeedsOcr, IReadOnlyList<CoreSetting> Settings);
+                              bool Implemented, bool NeedsOcr, IReadOnlyList<CoreSetting> Settings)
+{
+    // "first" or "last" when the task stands at that end of every run (`pin` in its file), "" otherwise.
+    public string Pin { get; init; } = "";
+}
 
 // A task setting declared in tasks/<id>.json (type: bool, int, choice, list).
 public sealed record CoreSetting(string Key, string Type, JsonNode? Default, int? Min, int? Max,
@@ -80,7 +84,10 @@ public sealed class CoreClient : IDisposable
                     s["description"]?.GetValue<string>() ?? "",
                     s["ui"]?.GetValue<string>() ?? "",
                     (s["labels"] as JsonObject)?.ToDictionary(kv => kv.Key, kv => kv.Value?.GetValue<string>() ?? kv.Key)
-                        ?? new Dictionary<string, string>())).ToList()));
+                        ?? new Dictionary<string, string>())).ToList())
+            {
+                Pin = o["pin"]?.GetValue<string>() ?? "",
+            });
         }
         return list;
     }

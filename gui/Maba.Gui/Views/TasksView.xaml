@@ -10,6 +10,148 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:MainViewModel}">
+    <UserControl.Resources>
+        <!-- One cell of the rail: the line above and below a row's mark. A row draws it twice, in the
+             rail's end colour and over that in its start colour at the row's fade, which mixes the two
+             by the row's place. The mark is a rounded square, a rounded diamond on a first fixed step at
+             the top and a heart on a last fixed step at the bottom; filled when the task is on, hollow
+             (the card's ground inside the outline) when it is off. -->
+        <ControlTemplate x:Key="RailCell" TargetType="Control">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Rectangle x:Name="Above" Width="2" Fill="{TemplateBinding Foreground}" />
+                <Rectangle x:Name="Below" Grid.Row="1" Width="2" Fill="{TemplateBinding Foreground}" />
+                <Path x:Name="Node" Grid.RowSpan="2" Width="14" Height="14" HorizontalAlignment="Center"
+                      VerticalAlignment="Center" Stroke="{TemplateBinding Foreground}" StrokeThickness="2"
+                      StrokeLineJoin="Round" Fill="{TemplateBinding Background}"
+                      Data="M5,2 H9 A3,3 0 0 1 12,5 V9 A3,3 0 0 1 9,12 H5 A3,3 0 0 1 2,9 V5 A3,3 0 0 1 5,2 Z" />
+            </Grid>
+            <ControlTemplate.Triggers>
+                <DataTrigger Binding="{Binding RailAbove}" Value="False">
+                    <Setter TargetName="Above" Property="Visibility" Value="Hidden" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding RailBelow}" Value="False">
+                    <Setter TargetName="Below" Property="Visibility" Value="Hidden" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding RailNode}" Value="start">
+                    <Setter TargetName="Node" Property="Data"
+                            Value="M5.66,2.94 Q7,1.6 8.34,2.94 L11.06,5.66 Q12.4,7 11.06,8.34 L8.34,11.06 Q7,12.4 5.66,11.06 L2.94,8.34 Q1.6,7 2.94,5.66 Z" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding RailNode}" Value="end">
+                    <Setter TargetName="Node" Property="Data"
+                            Value="M7,12.2 L2.35,6.67 A2.75,2.75 0 1 1 7,3.87 A2.75,2.75 0 1 1 11.65,6.67 Z" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter TargetName="Node" Property="Fill"
+                            Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                </DataTrigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!-- A row of the run order. A fixed step has its caption over the name and a switch; a task of
+             the middle list has a grip and a check box. -->
+        <DataTemplate x:Key="RunOrderRowTemplate" DataType="{x:Type vm:TaskItemViewModel}">
+            <Grid>
+                <!-- In the row's left margin, and 1 px over the row above and below, so the line joins. -->
+                <Grid Width="24" Margin="-28,-1,0,-1" HorizontalAlignment="Left" IsHitTestVisible="False">
+                    <Control Template="{StaticResource RailCell}" Focusable="False"
+                             Foreground="{DynamicResource Maba.RailB}" Background="{DynamicResource Maba.Panel}" />
+                    <Control Template="{StaticResource RailCell}" Focusable="False" Opacity="{Binding RailFade}"
+                             Foreground="{DynamicResource Maba.RailA}" Background="{DynamicResource Maba.Panel}" />
+                </Grid>
+                <Border x:Name="Row" Padding="8,5" Background="Transparent" BorderBrush="Transparent"
+                        BorderThickness="1" CornerRadius="4" AllowDrop="True" DragOver="OnTaskDragOver"
+                        DragLeave="OnTaskDragLeave" Drop="OnTaskDrop">
+                    <DockPanel>
+                        <Border x:Name="Grip" DockPanel.Dock="Left" Margin="-4,0,6,0" Padding="2,1"
+                                Background="Transparent" Cursor="SizeAll" ToolTip="{DynamicResource Tasks.Drag}"
+                                AutomationProperties.Name="{DynamicResource Tasks.Drag}"
+                                PreviewMouseLeftButtonDown="OnGripDown" PreviewMouseMove="OnGripMove"
+                                IsEnabled="{Binding DataContext.IsRunning, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource Boolean2BooleanReConverter}}">
+                            <Path Width="12" Height="18" Stretch="Uniform" Fill="{DynamicResource Maba.Line2}" Data="M9 5A1.5 1.5 0 1 1 9 8A1.5 1.5 0 1 1 9 5ZM15 5A1.5 1.5 0 1 1 15 8A1.5 1.5 0 1 1 15 5ZM9 10.5A1.5 1.5 0 1 1 9 13.5A1.5 1.5 0 1 1 9 10.5ZM15 10.5A1.5 1.5 0 1 1 15 13.5A1.5 1.5 0 1 1 15 10.5ZM9 16A1.5 1.5 0 1 1 9 19A1.5 1.5 0 1 1 9 16ZM15 16A1.5 1.5 0 1 1 15 19A1.5 1.5 0 1 1 15 16Z" />
+                        </Border>
+                        <ToggleButton x:Name="Switch" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center"
+                                      Style="{StaticResource Maba.Switch}" Visibility="Collapsed"
+                                      IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}"
+                                      IsEnabled="{Binding DataContext.IsRunning, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource Boolean2BooleanReConverter}}" />
+                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="6,0,0,0"
+                                   Style="{StaticResource Maba.Text.Caption}" TextWrapping="NoWrap"
+                                   Text="{Binding ShortStatus}" />
+                        <!-- The box alone: the name beside it is the row's own text. -->
+                        <CheckBox x:Name="Check" DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center"
+                                  MinWidth="0" MinHeight="0" Padding="0"
+                                  IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}"
+                                  IsEnabled="{Binding DataContext.IsRunning, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource Boolean2BooleanReConverter}}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="Caption" Margin="0,0,0,2" Style="{StaticResource Maba.Text.Caption}"
+                                       TextWrapping="NoWrap" Visibility="Collapsed" Text="{Binding FixedCaption}" />
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsFixed}" Value="True">
+                    <Setter TargetName="Grip" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Check" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Switch" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Caption" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Row" Property="AllowDrop" Value="False" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- The row's left margin is the rail's column: the row's ground, its outline while a task is
+             dragged over it and its focus ring stay beside the rail. The row is marked when its task
+             is the one shown on the right, whichever of the three lists holds it. -->
+        <Style x:Key="RunOrderRow" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Margin" Value="28,1,0,1" />
+            <Setter Property="FontSize" Value="{DynamicResource Maba.Size.Body}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Maba.Focus.Inside}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="IsSelected" Value="{Binding IsShown, Mode=TwoWay}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Maba.Raised}" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Maba.Sel}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Maba.Ink}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Every row is kept alive (no virtualizing): a row out of view would lose its mark. -->
+        <Style x:Key="RunOrderList" TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+            <Setter Property="Margin" Value="8,0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontSize" Value="{DynamicResource Maba.Size.Body}" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <!-- By the pixel, not by the row: at its end the list stops with its last row at the bottom. -->
+            <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
+            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="False" />
+            <Setter Property="ItemContainerStyle" Value="{StaticResource RunOrderRow}" />
+            <Setter Property="ItemTemplate" Value="{StaticResource RunOrderRowTemplate}" />
+        </Style>
+    </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="360" />
@@ -17,7 +159,8 @@
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
 
-        <!-- Left: the run order -->
+        <!-- Left: the run order. Three lists in one column: the steps fixed first, the list the player
+             orders, the steps fixed last. The fixed rows stay in view while the list scrolls. -->
         <Border Style="{StaticResource Maba.Card}" Padding="0">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="16,12,12,8">
@@ -29,69 +172,29 @@
                 </DockPanel>
                 <TextBlock DockPanel.Dock="Bottom" Margin="16,8,16,12" Style="{StaticResource Maba.Text.Caption}"
                            Text="{DynamicResource Tasks.Hint}" />
-                <ListBox x:Name="TaskList" Margin="8,0" ItemsSource="{Binding Tasks}" SelectedItem="{Binding SelectedTask}"
-                         FontSize="{DynamicResource Maba.Size.Body}"
-                         PreviewDragOver="OnTaskListDragOver" BorderThickness="0" Background="Transparent"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         AutomationProperties.Name="{DynamicResource Tasks.Order}">
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="Background" Value="Transparent" />
-                            <Setter Property="Padding" Value="0" />
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-                                        </Border>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                            <Setter Property="Margin" Value="0,1" />
-                            <Setter Property="FontSize" Value="{DynamicResource Maba.Size.Body}" />
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="FocusVisualStyle" Value="{StaticResource Maba.Focus.Inside}" />
-                            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
-                            <Style.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource Maba.Raised}" />
-                                </Trigger>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource Maba.Sel}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource Maba.Ink}" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate DataType="{x:Type vm:TaskItemViewModel}">
-                            <Border Padding="8,7" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
-                                    CornerRadius="4" AllowDrop="True" DragOver="OnTaskDragOver" DragLeave="OnTaskDragLeave"
-                                    Drop="OnTaskDrop">
-                                <DockPanel>
-                                    <Border DockPanel.Dock="Left" Margin="-4,0,6,0" Padding="2,4" Background="Transparent"
-                                            Cursor="SizeAll" ToolTip="{DynamicResource Tasks.Drag}"
-                                            AutomationProperties.Name="{DynamicResource Tasks.Drag}"
-                                            PreviewMouseLeftButtonDown="OnGripDown" PreviewMouseMove="OnGripMove"
-                                            IsEnabled="{Binding DataContext.IsRunning, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource Boolean2BooleanReConverter}}">
-                                        <Path Width="12" Height="18" Stretch="Uniform" Fill="{DynamicResource Maba.Line2}" Data="M9 5A1.5 1.5 0 1 1 9 8A1.5 1.5 0 1 1 9 5ZM15 5A1.5 1.5 0 1 1 15 8A1.5 1.5 0 1 1 15 5ZM9 10.5A1.5 1.5 0 1 1 9 13.5A1.5 1.5 0 1 1 9 10.5ZM15 10.5A1.5 1.5 0 1 1 15 13.5A1.5 1.5 0 1 1 15 10.5ZM9 16A1.5 1.5 0 1 1 9 19A1.5 1.5 0 1 1 9 16ZM15 16A1.5 1.5 0 1 1 15 19A1.5 1.5 0 1 1 15 16Z" />
-                                    </Border>
-                                    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="6,0,0,0"
-                                               Style="{StaticResource Maba.Text.Caption}" TextWrapping="NoWrap"
-                                               Text="{Binding ShortStatus}" />
-                                    <!-- The box alone: the name beside it is the row's own text. -->
-                                    <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center"
-                                              MinWidth="0" MinHeight="0" Padding="0"
-                                              AutomationProperties.Name="{Binding Name}"
-                                              IsEnabled="{Binding DataContext.IsRunning, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource Boolean2BooleanReConverter}}" />
-                                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Name}"
-                                               TextTrimming="CharacterEllipsis" />
-                                </DockPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                <!-- The three lists take the height of their rows and at most the room there is: a short
+                     list ends with the last fixed rows right under it, a long one scrolls between the
+                     fixed rows. Either way no row stands apart and the rail has no gap. The last part
+                     is declared before the list so it keeps its room; the keyboard goes top to bottom. -->
+                <DockPanel VerticalAlignment="Top" LastChildFill="False" KeyboardNavigation.TabNavigation="Local">
+                    <ListBox x:Name="FirstList" TabIndex="0" DockPanel.Dock="Top" Style="{StaticResource RunOrderList}"
+                             ItemsSource="{Binding FirstTasks}" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                             AutomationProperties.Name="{DynamicResource Tasks.PinFirst}" />
+                    <!-- A line under the fixed first rows and over the fixed last ones, beside the rail. It
+                         takes no room, so the rail runs on without a gap. -->
+                    <Border DockPanel.Dock="Top" Height="1" Margin="36,0,12,-1" Panel.ZIndex="1"
+                            Background="{DynamicResource Maba.Line}"
+                            Visibility="{Binding HasItems, ElementName=FirstList, Converter={StaticResource Boolean2VisibilityConverter}}" />
+                    <ListBox x:Name="LastList" TabIndex="2" DockPanel.Dock="Bottom" Style="{StaticResource RunOrderList}"
+                             ItemsSource="{Binding LastTasks}" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                             AutomationProperties.Name="{DynamicResource Tasks.PinLast}" />
+                    <Border DockPanel.Dock="Bottom" Height="1" Margin="36,-1,12,0" Panel.ZIndex="1"
+                            Background="{DynamicResource Maba.Line}"
+                            Visibility="{Binding HasItems, ElementName=LastList, Converter={StaticResource Boolean2VisibilityConverter}}" />
+                    <ListBox x:Name="TaskList" TabIndex="1" DockPanel.Dock="Top" Style="{StaticResource RunOrderList}" ItemsSource="{Binding MiddleTasks}"
+                             PreviewDragOver="OnTaskListDragOver"
+                             AutomationProperties.Name="{DynamicResource Tasks.Order}" />
+                </DockPanel>
             </DockPanel>
         </Border>
 

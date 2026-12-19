@@ -83,7 +83,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
         if (theme != null) theme.SystemChanged += OnSystemThemeChanged;
         _gameLanguage = string.IsNullOrEmpty(settings.Language) ? "ko" : settings.Language;
         GameLanguageChoices = ReadGameLanguages(_dataRoot, _gameLanguage);
-        if (settings.Profiles.Count == 0) settings.Profiles.Add(new TaskProfile { Name = Strings.Get("Profile.Default") });
+        if (settings.Profiles.Count == 0)
+        {
+            _startingProfile = new TaskProfile { Name = Strings.Get("Profile.Default") };
+            settings.Profiles.Add(_startingProfile);
+        }
         foreach (var p in settings.Profiles) AddProfileItem(p);
         _selectedProfile = settings.Profiles[Math.Clamp(settings.ActiveProfile, 0, settings.Profiles.Count - 1)];
 
@@ -92,7 +96,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
         PropertyChanged += OnSettingChanged;
     }
 
-    public ObservableCollection<TaskItemViewModel> Tasks { get; } = new();
+    // The run-order list: the steps fixed first, the list the player orders, the steps fixed last.
+    public ObservableCollection<TaskItemViewModel> FirstTasks { get; } = new();
+    public ObservableCollection<TaskItemViewModel> MiddleTasks { get; } = new();
+    public ObservableCollection<TaskItemViewModel> LastTasks { get; } = new();
+    public IEnumerable<TaskItemViewModel> AllTasks => FirstTasks.Concat(MiddleTasks).Concat(LastTasks);
     public ObservableCollection<TaskProfile> Profiles { get; } = new();
     [ObservableProperty] private TaskProfile _selectedProfile;
     [ObservableProperty] private TaskItemViewModel? _selectedTask;
@@ -100,10 +108,16 @@ public partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _selectedTab = "tasks";
     public bool HasSelectedTask => SelectedTask is not null;
 
-    partial void OnSelectedTaskChanged(TaskItemViewModel? value) => OnPropertyChanged(nameof(HasSelectedTask));
+    partial void OnSelectedTaskChanged(TaskItemViewModel? value)
+    {
+        foreach (var t in AllTasks) t.IsShown = ReferenceEquals(t, value);
+        OnPropertyChanged(nameof(HasSelectedTask));
+    }
     [ObservableProperty] private string _summaryAccount = "";
     [ObservableProperty] private string _summaryLastRun = "";
     private IReadOnlyList<CoreTask> _coreTasks = Array.Empty<CoreTask>();
+    // The profile made because the settings held none, until the task list has loaded for it once.
+    private TaskProfile? _startingProfile;
     private bool _loadingTasks;
     public ObservableCollection<LogEntry> Log { get; } = new();
     public ObservableCollection<string> AdbDevices { get; } = new();
@@ -502,7 +516,6 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _core?.Dispose();
         _core = null;
         _connected = false;
-        Tasks.Clear();
         try
         {
             _core = new CoreClient(DataRoot, _settings.Language, OcrEnabled);
@@ -513,6 +526,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
             CoreAvailable = false;
             StatusText = Strings.Get("Status.CoreMissing");
             AddLog("error", e.Message);
+            ShowTasks(Array.Empty<CoreTask>());
             return;
         }
         CoreAvailable = true;
@@ -524,39 +538,64 @@ public partial class MainViewModel : ObservableObject, IDisposable
             StatusText = Strings.Get("Status.DataError");
             AddLog("error", error);
         }
-        _coreTasks = _core.GetTasks();
-        LoadTasks();
+        ShowTasks(_core.GetTasks());
         if (string.IsNullOrEmpty(error)) StatusText = Strings.Get("Status.Ready");
     }
 
-    // The task list of the active profile, in its order.
+    // The tasks Core reported, in the data's order.
+    internal void ShowTasks(IReadOnlyList<CoreTask> tasks)
+    {
+        _coreTasks = tasks;
+        LoadTasks();
+    }
+
+    // The task list of the active profile: the fixed steps and, between them, the profile's order.
     private void LoadTasks()
     {
         _loadingTasks = true;
-        Tasks.Clear();
+        var shown = SelectedTask?.Id;
+        FirstTasks.Clear();
+        MiddleTasks.Clear();
+        LastTasks.Clear();
         var profile = SelectedProfile;
-        var byId = _coreTasks.ToDictionary(t => t.Id);
-        var ordered = profile.Order.Where(byId.ContainsKey).Select(id => byId[id]).ToList();
-        // A task the profile does not list (added by an update) takes its place from the data's
-        // order: before the first listed task that comes after it there. At the end, a task that
-        // has to run first would run last.
-        var place = _coreTasks.Select((t, i) => (t.Id, i)).ToDictionary(x => x.Id, x => x.i);
-        foreach (var t in _coreTasks.Where(t => !profile.Order.Contains(t.Id)))
+        // A profile that never had a task list starts with the fixed steps on. Once: after that the
+        // switches are the player's, and a profile read from the settings keeps what it holds.
+        if (ReferenceEquals(profile, _startingProfile) && _coreTasks.Count > 0)
         {
-            var at = ordered.FindIndex(o => place[o.Id] > place[t.Id]);
-            if (at < 0) ordered.Add(t); else ordered.Insert(at, t);
+            _startingProfile = null;
+            profile.SelectedTasks = RunOrder.PinnedIds(_coreTasks).ToList();
         }
-        foreach (var t in ordered)
-            Tasks.Add(new TaskItemViewModel(t, profile.SelectedTasks.Contains(t.Id),
-                                            profile.TaskSettings.GetValueOrDefault(t.Id), OnTaskSettingsChanged));
-        foreach (var t in Tasks)
+        var parts = RunOrder.Build(_coreTasks, profile.Order);
+        foreach (var (rows, tasks) in new[] { (FirstTasks, parts.First), (MiddleTasks, parts.Middle), (LastTasks, parts.Last) })
         {
-            t.PropertyChanged += OnTaskSelectionChanged;
-            t.ShowLastResult(_settings.LastResults.GetValueOrDefault(t.Id));
+            foreach (var t in tasks)
+            {
+                var row = new TaskItemViewModel(t, profile.SelectedTasks.Contains(t.Id),
+                                                profile.TaskSettings.GetValueOrDefault(t.Id), OnTaskSettingsChanged);
+                row.PropertyChanged += OnTaskRowChanged;
+                row.ShowLastResult(_settings.LastResults.GetValueOrDefault(t.Id));
+                rows.Add(row);
+            }
         }
-        SelectedTask = Tasks.FirstOrDefault(t => t.Id == SelectedTask?.Id);
+        UpdateRail();
+        SelectedTask = AllTasks.FirstOrDefault(t => t.Id == shown);
         _loadingTasks = false;
         StartCommand.NotifyCanExecuteChanged();
+    }
+
+    // The rail follows the place in the list, not the task: it is set again after every change of order.
+    private void UpdateRail()
+    {
+        var rows = AllTasks.ToList();
+        for (var i = 0; i < rows.Count; ++i)
+        {
+            var row = rows[i];
+            var last = i == rows.Count - 1;
+            row.RailFade = rows.Count > 1 ? 1.0 - (double)i / (rows.Count - 1) : 1.0;
+            row.RailAbove = i > 0;
+            row.RailBelow = !last;
+            row.RailNode = i == 0 && row.Pin == "first" ? "start" : last && row.Pin == "last" ? "end" : "step";
+        }
     }
 
     private void AddProfileItem(TaskProfile profile)
@@ -612,30 +651,41 @@ public partial class MainViewModel : ObservableObject, IDisposable
         LoadTasks();
     }
 
-    // Drag and drop in the task list: the task takes the place of the one it was dropped on.
+    // Drag and drop in the middle list: the task takes the place of the one it was dropped on.
+    // `to` is a place in that list; a fixed step is in no place of it and does not move.
     public void MoveTaskTo(TaskItemViewModel task, int to)
     {
-        var from = Tasks.IndexOf(task);
-        if (IsRunning || from < 0 || to < 0 || to >= Tasks.Count || from == to) return;
-        Tasks.Move(from, to);
-        SelectedProfile.Order = Tasks.Select(t => t.Id).ToList();
+        var from = MiddleTasks.IndexOf(task);
+        if (IsRunning || from < 0 || to < 0 || to >= MiddleTasks.Count || from == to) return;
+        MiddleTasks.Move(from, to);
+        SelectedProfile.Order = MiddleTasks.Select(t => t.Id).ToList();
+        UpdateRail();
         Save();
     }
 
     private void OnTaskSettingsChanged()
     {
         if (_initializing || _loadingTasks) return;
-        SelectedProfile.TaskSettings = Tasks.Where(t => t.HasSettings).ToDictionary(
+        SelectedProfile.TaskSettings = AllTasks.Where(t => t.HasSettings).ToDictionary(
             t => t.Id, t => t.SettingsJson().ToDictionary(kv => kv.Key, kv => kv.Value?.DeepClone()));
         Save();
     }
 
-    private void OnTaskSelectionChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnTaskRowChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(TaskItemViewModel.IsSelected) || _loadingTasks) return;
-        SelectedProfile.SelectedTasks = Tasks.Where(t => t.IsSelected).Select(t => t.Id).ToList();
-        Save();
-        StartCommand.NotifyCanExecuteChanged();
+        if (_loadingTasks || sender is not TaskItemViewModel row) return;
+        switch (e.PropertyName)
+        {
+            case nameof(TaskItemViewModel.IsSelected):
+                SelectedProfile.SelectedTasks = AllTasks.Where(t => t.IsSelected).Select(t => t.Id).ToList();
+                Save();
+                StartCommand.NotifyCanExecuteChanged();
+                break;
+            case nameof(TaskItemViewModel.IsShown):
+                if (row.IsShown) SelectedTask = row;
+                else if (ReferenceEquals(SelectedTask, row)) SelectedTask = null;
+                break;
+        }
     }
 
     private void OnSettingChanged(object? sender, PropertyChangedEventArgs e)
@@ -805,7 +855,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         return true;
     }
 
-    private bool CanStart() => CoreAvailable && !IsRunning && Tasks.Any(t => t.IsSelected);
+    private bool CanStart() => CoreAvailable && !IsRunning && AllTasks.Any(t => t.IsSelected);
 
     [RelayCommand(CanExecute = nameof(CanStart))]
     private void Start() => StartRun(scheduled: false);
@@ -813,14 +863,14 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private void StartRun(bool scheduled)
     {
         if (_core is null || IsRunning) return;
-        var selected = Tasks.Where(t => t.IsSelected).Select(t => t.Id).ToList();
+        var selected = AllTasks.Where(t => t.IsSelected).Select(t => t.Id).ToList();
         if (selected.Count == 0) return;
         var prepare = PrepareArgs();
         if (prepare is null && !EnsureConnected()) return;
         if (prepare is not null) _connected = false;  // Core replaces its controller on the worker
-        foreach (var t in Tasks) t.SetStatus(t.IsSelected ? "pending" : "", "");
+        foreach (var t in AllTasks) t.SetStatus(t.IsSelected ? "pending" : "", "");
         var settings = new JsonObject();
-        foreach (var t in Tasks.Where(t => t.IsSelected && t.HasSettings)) settings[t.Id] = t.SettingsJson();
+        foreach (var t in AllTasks.Where(t => t.IsSelected && t.HasSettings)) settings[t.Id] = t.SettingsJson();
         if (!_core.Start(selected, settings, prepare, RetryFailed))
         {
             StatusText = Strings.Get("Status.StartFailed");
@@ -959,20 +1009,21 @@ public partial class MainViewModel : ObservableObject, IDisposable
             case "task":
             {
                 var id = e["id"]?.GetValue<string>();
-                var task = Tasks.FirstOrDefault(t => t.Id == id);
+                var task = AllTasks.FirstOrDefault(t => t.Id == id);
                 var status = e["status"]?.GetValue<string>() ?? "";
                 var message = e["message"]?.GetValue<string>() ?? "";
                 task?.SetStatus(status, message);
                 if (id is not null && status is "succeeded" or "failed" or "skipped" or "cancelled")
                 {
-                    if (status == "succeeded" && id is "account_before" or "account_info" && e["values"] is JsonObject read)
+                    // What a run changed: the reading of a step fixed last against that of a step fixed first.
+                    if (status == "succeeded" && task is { IsFixed: true } && e["values"] is JsonObject read)
                     {
                         var values = new Dictionary<string, long>();
                         foreach (var (key, value) in read)
                         {
                             if (value is JsonValue number && number.TryGetValue<long>(out var n)) values[key] = n;
                         }
-                        if (id == "account_before") _resourcesBefore = values; else _resourcesAfter = values;
+                        if (task.Pin == "first") _resourcesBefore = values; else _resourcesAfter = values;
                     }
                     var result = new TaskResult(DateTimeOffset.UtcNow, status, message);
                     _settings.LastResults[id] = result;
@@ -993,8 +1044,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 if (!string.IsNullOrEmpty(error)) AddLog("error", error);
                 StatusText = Strings.Get(cancelled ? "Status.Cancelled" : ok ? "Status.Finished" : "Status.FinishedWithErrors");
                 _settings.LastRun = new RunSummary(DateTimeOffset.UtcNow,
-                    Tasks.Count(t => t.Status == "succeeded"), Tasks.Count(t => t.Status == "failed"),
-                    Tasks.Count(t => t.Status == "skipped"), cancelled,
+                    AllTasks.Count(t => t.Status == "succeeded"), AllTasks.Count(t => t.Status == "failed"),
+                    AllTasks.Count(t => t.Status == "skipped"), cancelled,
                     ResourceChange("ap"), ResourceChange("credits"), ResourceChange("pyroxene"));
                 var changes = ChangesText(_settings.LastRun);
                 if (changes.Length > 0) AddLog("info", changes);

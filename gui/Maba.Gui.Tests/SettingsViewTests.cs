@@ -3,7 +3,6 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using Maba.Gui.Services;
 using Maba.Gui.ViewModels;
 using Maba.Gui.Views;
 using NumberBox = Wpf.Ui.Controls.NumberBox;
@@ -22,7 +21,7 @@ public static class SettingsViewTests
     {
         Host.App();
         var settings = new SettingsView();
-        using var model = FrameTests.Model();
+        using var model = RunOrderTests.Model(RunOrderTests.Saved());
         settings.DataContext = model;
         Look.Lay(settings, Wide);
         var fields = Look.Held<NumberBox>(settings).ToList();
@@ -40,7 +39,7 @@ public static class SettingsViewTests
     {
         Host.App();
         var settings = new SettingsView();
-        using var model = FrameTests.Model();
+        using var model = RunOrderTests.Model(RunOrderTests.Saved());
         settings.DataContext = model;
         Look.Lay(settings, Wide);
         var field = Application.Current.FindResource("Maba.Field") as Style;
@@ -88,7 +87,7 @@ public static class SettingsViewTests
     [TestCase]
     public static void TheNumberFieldsOfTheProgramSettingsShowTheirNumbers()
     {
-        using var model = FrameTests.Model();
+        using var model = RunOrderTests.Model(RunOrderTests.Saved());
         foreach (var controller in new[] { "steam", "adb" })
         {
             model.Controller = controller;
@@ -114,7 +113,7 @@ public static class SettingsViewTests
     [TestCase]
     public static void TheDropDownsOfTheProgramSettingsHaveOneFittingWidth()
     {
-        using var model = FrameTests.Model();
+        using var model = RunOrderTests.Model(RunOrderTests.Saved());
         foreach (var controller in new[] { "steam", "adb" })
         {
             model.Controller = controller;
@@ -140,7 +139,7 @@ public static class SettingsViewTests
     [TestCase]
     public static void AClockTimeIsChosenFromTwoShortDropDowns()
     {
-        using var model = FrameTests.Model();
+        using var model = RunOrderTests.Model(RunOrderTests.Saved());
         model.ScheduleEnabled = true;
         model.ScheduleMode = "clock";
         model.ResetHourUtc = 19;
@@ -167,9 +166,9 @@ public static class SettingsViewTests
     [TestCase]
     public static void ASavedTimeOutsideTheClockIsBroughtBack()
     {
-        var saved = new AppSettings();
+        var saved = RunOrderTests.Saved();
         (saved.ResetHourUtc, saved.ResetMinuteUtc, saved.ScheduleHour, saved.ScheduleMinute) = (30, -4, -1, 75);
-        using var model = FrameTests.Model(saved);
+        using var model = RunOrderTests.Model(saved);
         T.Check(model is { ResetHourUtc: 23, ResetMinuteUtc: 0, ScheduleHour: 0, ScheduleMinute: 59 });
     }
 }

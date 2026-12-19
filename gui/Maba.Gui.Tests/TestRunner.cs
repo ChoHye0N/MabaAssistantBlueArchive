@@ -83,7 +83,7 @@ public static class Host
 
 public static class Program
 {
-    // Runs every test whose name contains args[0] (all without it). Exit 1 when one failed or the
+    // Runs every test whose name, written Class.Method, contains args[0] (all without it). Exit 1 when one failed or the
     // filter matched nothing.
     [STAThread]
     public static int Main(string[] args)
@@ -92,7 +92,7 @@ public static class Program
         var filter = args.Length > 0 ? args[0] : "";
         var tests = typeof(Program).Assembly.GetTypes()
             .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static))
-            .Where(m => m.GetCustomAttribute<TestCaseAttribute>() != null && m.Name.Contains(filter, StringComparison.Ordinal))
+            .Where(m => m.GetCustomAttribute<TestCaseAttribute>() != null && (m.DeclaringType!.Name + "." + m.Name).Contains(filter, StringComparison.Ordinal))
             .OrderBy(m => m.DeclaringType!.Name, StringComparer.Ordinal).ThenBy(m => m.Name, StringComparer.Ordinal)
             .ToList();
         var failed = 0;
