@@ -438,6 +438,13 @@ MABA_TEST(RepoTaskFilesLoad) {
     for (const auto& id : order.order)
         if (std::find(expected.begin(), expected.end(), id) != expected.end()) known.push_back(id);
     CHECK(known == expected);
+    // The two readings are fixed to the ends of a run; nothing else is.
+    for (const auto& task : set.tasks) {
+        const maba::Pin pin = task.id == "account_before" ? maba::Pin::kFirst
+                              : task.id == "account_info" ? maba::Pin::kLast : maba::Pin::kNone;
+        if (task.pin != pin) std::printf("%s: pin '%s'\n", task.id.c_str(), maba::ToString(task.pin));
+        CHECK(task.pin == pin);
+    }
     const auto pages = maba::LoadPageDir(std::string(MABA_SOURCE_DIR) + "/pages");
     CHECK(pages.ok);
     const auto problems = maba::ValidateTasks(set.tasks, pages.pages);

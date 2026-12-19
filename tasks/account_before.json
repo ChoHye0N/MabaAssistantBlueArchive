@@ -3,12 +3,13 @@
   "name": "Resources before the run",
   "order": 1,
   "after": [],
+  "pin": "first",
   "status": "wip",
   "needs_ocr": true,
   "retry": true,
   "notes": [
-    "Runs first and only reads: the UID on the account info page and credits, pyroxene and AP from its top bar, the same regions as the account record. Nothing is saved.",
-    "With the account record (last task) also selected, the program shows what the run changed: the values read there minus the values read here, for the same UID."
+    "Fixed at the start of every run (`pin`): the order a player sets cannot move it, and a failed try is repeated at once, before any other task runs. It only reads: the UID on the account info page and credits, pyroxene and AP from its top bar, the same regions as the account record. Nothing is saved.",
+    "With the account record (fixed at the end) also selected, the program shows what the run changed: the values read there minus the values read here, for the same UID."
   ],
   "steps": [
     { "action": "goto", "page": "account" },
