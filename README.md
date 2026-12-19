@@ -255,6 +255,7 @@ MABA는 안정적인 화면 인식, OCR 처리, JSON 데이터 관리 및 사용
 | [libjpeg-turbo](https://libjpeg-turbo.org/) | vcpkg 빌드 | OpenCV 의존성 | IJG AND BSD-3-Clause AND Zlib |
 | [.NET Runtime](https://github.com/dotnet/runtime) | 10.0 | GUI 실행 (릴리스에 포함) | MIT |
 | [Python](https://www.python.org/) | 3.12.10 | OCR 실행 (릴리스에 포함) | PSF-2.0 |
+| [Pretendard](https://github.com/orioncactus/pretendard) | 1.3.9 | GUI 글꼴 (저장소와 릴리스에 포함) | SIL Open Font License 1.1 |
 | MaaTouch | 사용자가 준비 | 에뮬레이터 터치 (선택, 포함하지 않음) | Apache-2.0 |
 
 

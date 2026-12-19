@@ -255,6 +255,7 @@ The copyright and license of each library follow that project's terms.
 | [libjpeg-turbo](https://libjpeg-turbo.org/) | as built by vcpkg | OpenCV dependency | IJG AND BSD-3-Clause AND Zlib |
 | [.NET Runtime](https://github.com/dotnet/runtime) | 10.0 | Runs the GUI (included in releases) | MIT |
 | [Python](https://www.python.org/) | 3.12.10 | Runs OCR (included in releases) | PSF-2.0 |
+| [Pretendard](https://github.com/orioncactus/pretendard) | 1.3.9 | GUI font (included in the repository and in releases) | SIL Open Font License 1.1 |
 | MaaTouch | supplied by the user | Emulator touch (optional, not included) | Apache-2.0 |
 
 

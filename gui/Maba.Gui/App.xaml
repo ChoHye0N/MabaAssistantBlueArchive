@@ -10,6 +10,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <hc:ThemeResources />
                 <hc:Theme />
+                <ResourceDictionary Source="Themes/Fonts.xaml" />
                 <!-- UI text (Korean baseline). App.OnStartup merges Strings.<lang>.xaml on top for another
                      display language (UiLanguages in App.xaml.cs). -->
                 <ResourceDictionary Source="Resources/Strings.ko.xaml" />

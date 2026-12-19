@@ -26,6 +26,12 @@
 
   <ItemGroup>
     <Resource Include="Resources\app.ico" />
+    <!-- Bundled font (third-party, own terms: THIRD_PARTY_NOTICES.md). -->
+    <Resource Include="Resources\Fonts\*.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Maba.Gui.Tests" />
   </ItemGroup>
 
   <ItemGroup>

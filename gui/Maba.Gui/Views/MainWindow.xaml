@@ -11,6 +11,7 @@
            d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
            Title="{Binding WindowTitle}"
            Icon="/Resources/app.ico"
+           FontFamily="{DynamicResource Maba.Font}" FontWeight="{DynamicResource Maba.Weight.Body}"
            Width="880" Height="640" MinWidth="720" MinHeight="480"
            WindowStartupLocation="CenterScreen"
            ShowTitle="True">

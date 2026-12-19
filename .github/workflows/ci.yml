@@ -58,6 +58,7 @@ jobs:
       - run: cmake --build --preset windows-msvc
       - run: ctest --preset windows-msvc --output-on-failure
       - run: dotnet build gui/Maba.Gui -c Release
+      - run: dotnet run --project gui/Maba.Gui.Tests -c Release
 
   python:
     runs-on: ubuntu-24.04

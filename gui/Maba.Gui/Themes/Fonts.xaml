@@ -1,0 +1,20 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors -->
+<!-- Type of the program (docs/notes/gui-redesign.md, 4.3): one bundled family in two weights and
+     three sizes. The files have no hinting, so the lighter weights are left out: thin strokes come
+     out grey at these sizes. The files in Resources/Fonts are third-party files with their own terms
+     (THIRD_PARTY_NOTICES.md). The family is named with its assembly so it resolves in any host. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- The Windows fonts after the comma draw what the bundled family lacks. -->
+    <FontFamily x:Key="Maba.Font">/MabaAssistantBlueArchive;component/Resources/Fonts/#Pretendard, Malgun Gothic, Segoe UI</FontFamily>
+
+    <FontWeight x:Key="Maba.Weight.Body">Medium</FontWeight>
+    <FontWeight x:Key="Maba.Weight.Strong">Bold</FontWeight>
+    <FontWeight x:Key="Maba.Weight.Title">Bold</FontWeight>
+
+    <sys:Double x:Key="Maba.Size.Title">20</sys:Double>
+    <sys:Double x:Key="Maba.Size.Body">15</sys:Double>
+    <sys:Double x:Key="Maba.Size.Caption">13</sys:Double>
+</ResourceDictionary>

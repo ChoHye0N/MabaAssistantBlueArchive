@@ -6,7 +6,7 @@
   check_all.py [--preset windows-msvc|linux-dev|linux-opencv] [--build] [--gui]
 
   --build   build Core first (ctest passes on old binaries too)
-  --gui     also build the GUI (Windows, needs the .NET SDK)
+  --gui     also build the GUI and run its tests (Windows, needs the .NET SDK)
 
 Checks: Core tests (ctest), screenshot fixtures when the local fixtures and their test exist, the
 template matrix as CI sees it, GUI string tables, GUI theme tokens, the tool and OCR unit tests, and the
@@ -59,6 +59,7 @@ def checks(preset, build=False, gui=False, root=ROOT):
     out.append(("ocr tests", [ocr_python(root), "-m", "unittest", "discover", "ocr/tests"]))
     if gui:
         out.append(("build gui", ["dotnet", "build", "gui/Maba.Gui", "-c", "Release", "-nologo", "-v", "q"]))
+        out.append(("gui tests", ["dotnet", "run", "--project", "gui/Maba.Gui.Tests", "-c", "Release"]))
     out.append(("privacy", [py, "tools/privacy_check.py"]))
     return out
 

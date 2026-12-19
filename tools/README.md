@@ -1,7 +1,7 @@
 # Tools
 
 ## All checks (`check_all.py`)
-`python tools/check_all.py` runs what a change should pass before a commit and prints one line per check: Core tests (`ctest`), the local screenshot fixtures when present, the template matrix as CI sees it, GUI string tables, GUI theme tokens, the tool and OCR unit tests and the privacy scan. `--build` builds Core first, `--gui` also builds the GUI, `--preset` picks the CMake preset. Standard library only.
+`python tools/check_all.py` runs what a change should pass before a commit and prints one line per check: Core tests (`ctest`), the local screenshot fixtures when present, the template matrix as CI sees it, GUI string tables, GUI theme tokens, the tool and OCR unit tests and the privacy scan. `--build` builds Core first, `--gui` also builds the GUI and runs its tests, `--preset` picks the CMake preset. Standard library only.
 
 ## Live checks in the game (`live_tour.py`, `record_frames.py`, `contact_sheet.py`, `replay_frames.py`)
 For looking at the real game without spending anything; the rules are in the `ba-live-check` skill. They need numpy, Pillow and OpenCV, which the OCR environment has: run them with `ocr/.venv/Scripts/python`.

@@ -90,6 +90,8 @@ class CheckAll(unittest.TestCase):
             full = [n for n, _ in check_all.checks("linux-dev", build=True, gui=True, root=Path(root))]
             self.assertEqual(full[0], "build core")
             self.assertIn("build gui", full)
+            self.assertEqual(full.index("gui tests"), full.index("build gui") + 1)
+            self.assertNotIn("gui tests", names)
 
 
 @unittest.skipIf(np is None, "numpy not installed")
