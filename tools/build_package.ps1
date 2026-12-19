@@ -38,7 +38,8 @@ $data = "$pkg\data"
 New-Item -ItemType Directory -Force $data, "$data\assets", "$data\assets-local\ko", "$data\assets-local\common", "$data\tools", "$pkg\ocr" | Out-Null
 foreach ($d in 'config', 'pages', 'popups', 'tasks', 'strings') { Copy-Item -Recurse $d "$data\$d" }
 Copy-Item assets\README.md, assets\PROVENANCE.md "$data\assets"
-Copy-Item assets\common, assets\ko "$data\assets" -Recurse
+# common and every language that has templates
+Get-ChildItem assets -Directory | Where-Object { Test-Path "$($_.FullName)\*.png" } | Copy-Item -Destination "$data\assets" -Recurse
 Set-Content -Path "$data\assets-local\README.txt" -Encoding utf8 -Value 'Templates you capture yourself go here (ko\ for Korean text, common\ for icons). They take precedence over assets\. See tools\README.md.'
 Copy-Item tools\template_capture.py, tools\check_templates.py, tools\requirements.txt, tools\README.md "$data\tools"
 Copy-Item LICENSE, THIRD_PARTY_NOTICES.md, README.md, README.en.md $pkg
