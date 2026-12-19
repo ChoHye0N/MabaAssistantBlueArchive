@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors -->
+<!-- Colour tokens of the light theme (docs/notes/gui-redesign.md, 4.2). Same keys as
+     Tokens.Dark.xaml; tools/check_theme_tokens.py checks the keys and the contrast of both files. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Maba.Bg" Color="#F3F3F3" />
+    <SolidColorBrush x:Key="Maba.Panel" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Maba.Raised" Color="#EEEEEE" />
+    <SolidColorBrush x:Key="Maba.Line" Color="#E0E0E0" />
+    <!-- The outline of a box that has to be told from its neighbours: a day, a block. -->
+    <SolidColorBrush x:Key="Maba.Rule" Color="#CBCBCB" />
+    <SolidColorBrush x:Key="Maba.Line2" Color="#917A89" />
+    <SolidColorBrush x:Key="Maba.Ink" Color="#36243A" />
+    <SolidColorBrush x:Key="Maba.Muted" Color="#6B566B" />
+    <SolidColorBrush x:Key="Maba.Accent" Color="#A03570" />
+    <SolidColorBrush x:Key="Maba.AccentInk" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Maba.Sel" Color="#FBE3EE" />
+    <SolidColorBrush x:Key="Maba.Amber" Color="#F5BD3B" />
+    <SolidColorBrush x:Key="Maba.AmberInk" Color="#2B1D00" />
+    <SolidColorBrush x:Key="Maba.AmberLine" Color="#8F6400" />
+    <!-- The start button under the pointer and pressed. -->
+    <SolidColorBrush x:Key="Maba.AmberOver" Color="#F8CB62" />
+    <SolidColorBrush x:Key="Maba.AmberDown" Color="#E0A92A" />
+    <SolidColorBrush x:Key="Maba.Good" Color="#008A17" />
+    <SolidColorBrush x:Key="Maba.Bad" Color="#C9302F" />
+    <SolidColorBrush x:Key="Maba.Bar" Color="#A66E93" />
+    <SolidColorBrush x:Key="Maba.RailA" Color="#5B4E9A" />
+    <SolidColorBrush x:Key="Maba.RailB" Color="#C2377D" />
+    <!-- The rail's gradient needs colours, not brushes. -->
+    <Color x:Key="Maba.RailA.Color">#5B4E9A</Color>
+    <Color x:Key="Maba.RailB.Color">#C2377D</Color>
+</ResourceDictionary>

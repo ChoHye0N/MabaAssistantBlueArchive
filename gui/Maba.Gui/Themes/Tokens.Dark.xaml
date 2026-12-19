@@ -1,0 +1,34 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors -->
+<!-- Colour tokens of the dark theme (docs/notes/gui-redesign.md, 4.2). Views use them through
+     DynamicResource and hold no colour value of their own. Tokens.Light.xaml has the same keys;
+     tools/check_theme_tokens.py checks the keys and the contrast of both files. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Maba.Bg" Color="#202020" />
+    <SolidColorBrush x:Key="Maba.Panel" Color="#2B2B2B" />
+    <SolidColorBrush x:Key="Maba.Raised" Color="#333333" />
+    <SolidColorBrush x:Key="Maba.Line" Color="#404040" />
+    <!-- The outline of a box that has to be told from its neighbours: a day, a block. -->
+    <SolidColorBrush x:Key="Maba.Rule" Color="#585858" />
+    <SolidColorBrush x:Key="Maba.Line2" Color="#8A7598" />
+    <SolidColorBrush x:Key="Maba.Ink" Color="#F7EEF0" />
+    <SolidColorBrush x:Key="Maba.Muted" Color="#C4B1C4" />
+    <SolidColorBrush x:Key="Maba.Accent" Color="#F58FBB" />
+    <SolidColorBrush x:Key="Maba.AccentInk" Color="#2A0F1E" />
+    <SolidColorBrush x:Key="Maba.Sel" Color="#3D2A43" />
+    <SolidColorBrush x:Key="Maba.Amber" Color="#F6C453" />
+    <SolidColorBrush x:Key="Maba.AmberInk" Color="#2B1D00" />
+    <SolidColorBrush x:Key="Maba.AmberLine" Color="#F6C453" />
+    <!-- The start button under the pointer and pressed. -->
+    <SolidColorBrush x:Key="Maba.AmberOver" Color="#F8D277" />
+    <SolidColorBrush x:Key="Maba.AmberDown" Color="#E3B140" />
+    <SolidColorBrush x:Key="Maba.Good" Color="#2BBF45" />
+    <SolidColorBrush x:Key="Maba.Bad" Color="#F07A7B" />
+    <SolidColorBrush x:Key="Maba.Bar" Color="#A07C9B" />
+    <SolidColorBrush x:Key="Maba.RailA" Color="#8E7BD0" />
+    <SolidColorBrush x:Key="Maba.RailB" Color="#F06AA6" />
+    <!-- The rail's gradient needs colours, not brushes. -->
+    <Color x:Key="Maba.RailA.Color">#8E7BD0</Color>
+    <Color x:Key="Maba.RailB.Color">#F06AA6</Color>
+</ResourceDictionary>

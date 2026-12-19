@@ -1,7 +1,7 @@
 # Tools
 
 ## All checks (`check_all.py`)
-`python tools/check_all.py` runs what a change should pass before a commit and prints one line per check: Core tests (`ctest`), the local screenshot fixtures when present, the template matrix as CI sees it, GUI string tables, the tool and OCR unit tests and the privacy scan. `--build` builds Core first, `--gui` also builds the GUI, `--preset` picks the CMake preset. Standard library only.
+`python tools/check_all.py` runs what a change should pass before a commit and prints one line per check: Core tests (`ctest`), the local screenshot fixtures when present, the template matrix as CI sees it, GUI string tables, GUI theme tokens, the tool and OCR unit tests and the privacy scan. `--build` builds Core first, `--gui` also builds the GUI, `--preset` picks the CMake preset. Standard library only.
 
 ## Live checks in the game (`live_tour.py`, `record_frames.py`, `contact_sheet.py`, `replay_frames.py`)
 For looking at the real game without spending anything; the rules are in the `ba-live-check` skill. They need numpy, Pillow and OpenCV, which the OCR environment has: run them with `ocr/.venv/Scripts/python`.
@@ -35,6 +35,9 @@ Lists, per task and language, the templates the task needs (its steps including 
 
 ## GUI string tables (`check_ui_strings.py`)
 `python tools/check_ui_strings.py` compares every `gui/Maba.Gui/Resources/Strings.<lang>.xaml` with the Korean baseline: missing or extra keys, duplicates, empty texts and `{0}` placeholders that differ. Exit 1 on any problem (CI runs it). Standard library only.
+
+## GUI theme tokens (`check_theme_tokens.py`)
+`python tools/check_theme_tokens.py` reads the two colour token files in `gui/Maba.Gui/Themes/`: both have the same keys with `#RRGGBB` values, text on a surface reaches 4.5:1 and outlines and marks 3:1 (WCAG 2), a `Color` entry equals its brush, and `Themes/Controls.xaml` holds no colour value of its own. Exit 1 on any problem (CI runs it). Standard library only.
 
 ## OCR accuracy (`measure_ocr.py`)
 `ocr/.venv/Scripts/python tools/measure_ocr.py LABELS` runs the sidecar's engine over a label file and prints, per kind of sample, the exact reads, character errors, mean confidence and time per crop, then every miss. The label format is in the file's header. Labels point at screenshots, so keep them in `assets-local/`. Results: `docs/notes/ocr-accuracy.md`.

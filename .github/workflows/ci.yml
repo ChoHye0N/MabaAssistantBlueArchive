@@ -72,6 +72,7 @@ jobs:
       - run: python -m unittest discover ocr/tests
       - run: python tools/privacy_check.py
       - run: python tools/check_ui_strings.py
+      - run: python tools/check_theme_tokens.py
 
   templates:
     runs-on: ubuntu-24.04

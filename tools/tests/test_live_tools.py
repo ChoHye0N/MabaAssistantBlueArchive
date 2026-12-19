@@ -86,6 +86,7 @@ class CheckAll(unittest.TestCase):
             self.assertEqual(names[0], "core tests")
             self.assertEqual(names[-1], "privacy")
             self.assertNotIn("screenshot fixtures", names)
+            self.assertEqual(names.index("theme tokens"), names.index("gui strings") + 1)
             full = [n for n, _ in check_all.checks("linux-dev", build=True, gui=True, root=Path(root))]
             self.assertEqual(full[0], "build core")
             self.assertIn("build gui", full)

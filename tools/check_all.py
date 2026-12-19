@@ -9,7 +9,8 @@
   --gui     also build the GUI (Windows, needs the .NET SDK)
 
 Checks: Core tests (ctest), screenshot fixtures when the local fixtures and their test exist, the
-template matrix as CI sees it, GUI string tables, the tool and OCR unit tests, and the privacy scan.
+template matrix as CI sees it, GUI string tables, GUI theme tokens, the tool and OCR unit tests, and the
+privacy scan.
 Standard library only. Exit 1 when a check fails.
 """
 import argparse
@@ -53,6 +54,7 @@ def checks(preset, build=False, gui=False, root=ROOT):
         out.append(("screenshot fixtures", [str(fixtures)]))
     out.append(("templates (as CI)", [py, "tools/check_templates.py", "--committed", "--strict"]))
     out.append(("gui strings", [py, "tools/check_ui_strings.py"]))
+    out.append(("theme tokens", [py, "tools/check_theme_tokens.py"]))
     out.append(("tool tests", [py, "-m", "unittest", "discover", "tools/tests"]))
     out.append(("ocr tests", [ocr_python(root), "-m", "unittest", "discover", "ocr/tests"]))
     if gui:
