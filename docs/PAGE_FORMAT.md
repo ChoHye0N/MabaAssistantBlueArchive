@@ -81,9 +81,9 @@ Rules:
     | Field | On | Drawn as |
     |---|---|---|
     | `ui: "checklist"` | `list` | a wrapping row of toggle buttons with the labels from `label_key` |
-    | `ui: "segmented"` | `bool`, `choice`, `list` with `choices` | segments in one bar: two for a bool, one per choice; for a list any number of them is on |
+    | `ui: "segmented"` | `bool`, `int` with at most 10 values, `choice`, `list` with `choices` | segments in one bar: two for a bool, one per value or choice; for a list any number of them is on. An int with `min` 0 is shown as a count ("none", "1x", ...), one with a larger `min` as the numbers themselves or as the names the GUI strings give them |
     | `ui: "group_switch"` | `bool` with `group` | the switch in the header of its group; while it is off the rest of the group is hidden. One per group |
-    | `zero_is: "max"` | `int` whose `min` is 0 | 0 is shown as "as many as possible" |
+    | `zero_is: "max"` | `int` whose `min` is 0, without `ui` | 0 is shown as "as many as possible" |
     | `min_items` | `list` | a warning in the GUI while fewer items are chosen (not above the number of `choices`). A hint, not an error: an empty list still means "nothing to do" to a run |
     | `group` | any | settings with the same group are drawn in one block, in the order of the file; settings without one come first |
   - `group_sequence` (optional, on the task, default false): the groups run in the order they are written, so the GUI numbers the blocks and puts them side by side where there is room. Only for a task whose steps really work the groups in that order.

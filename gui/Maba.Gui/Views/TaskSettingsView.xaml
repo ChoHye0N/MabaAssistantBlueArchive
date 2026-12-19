@@ -96,6 +96,9 @@
         <DataTemplate x:Key="SettingControl.BoolSegments" DataType="{x:Type vm:SettingItemViewModel}">
             <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource Bar.One}" />
         </DataTemplate>
+        <DataTemplate x:Key="SettingControl.IntSegments" DataType="{x:Type vm:SettingItemViewModel}">
+            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource Bar.One}" />
+        </DataTemplate>
         <DataTemplate x:Key="SettingControl.MaxSegments" DataType="{x:Type vm:SettingItemViewModel}">
             <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource Bar.One}" />
         </DataTemplate>

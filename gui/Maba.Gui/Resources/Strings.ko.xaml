@@ -162,8 +162,8 @@
     <sys:String x:Key="Setting.shop.contest_shop">전술대회 상점</sys:String>
     <sys:String x:Key="Setting.schedule.prefer_owned">보유 학생이 많은 방 먼저</sys:String>
     <sys:String x:Key="Task.craft">제조</sys:String>
-    <sys:String x:Key="Setting.craft.quick_crafts">빠른 제조 횟수 (0 = 안 함)</sys:String>
-    <sys:String x:Key="Setting.craft.quick_preset">빠른 제조 프리셋 (왼쪽부터 1~3)</sys:String>
+    <sys:String x:Key="Setting.craft.quick_crafts">빠른 제조 횟수</sys:String>
+    <sys:String x:Key="Setting.craft.quick_preset">빠른 제조 프리셋</sys:String>
     <sys:String x:Key="Task.buy_ap">AP 구매 (청휘석)</sys:String>
     <sys:String x:Key="Setting.buy_ap.purchases">구매 횟수 (1회 120 AP)</sys:String>
     <sys:String x:Key="Setting.buy_ap.max_price">1회 최대 가격 (청휘석)</sys:String>
@@ -181,26 +181,31 @@
     <sys:String x:Key="Setting.spend_event.clear_quests">미클리어 퀘스트 진행</sys:String>
     <sys:String x:Key="Setting.battle_pass.claim_missions">미션 포인트 받기</sys:String>
     <sys:String x:Key="Setting.battle_pass.claim_levels">레벨 보상 받기</sys:String>
-    <sys:String x:Key="Setting.spend_event.quest_team">퀘스트 부대 (1~4)</sys:String>
+    <sys:String x:Key="Setting.spend_event.quest_team">퀘스트 부대</sys:String>
     <sys:String x:Key="Setting.schedule.locations">사용할 지역</sys:String>
-    <sys:String x:Key="Setting.bounty.location">장소 (위에서부터 1~3)</sys:String>
+    <sys:String x:Key="Setting.bounty.location">장소</sys:String>
+    <sys:String x:Key="Setting.bounty.location.1">고가도로</sys:String>
+    <sys:String x:Key="Setting.bounty.location.2">사막 기찻길</sys:String>
+    <sys:String x:Key="Setting.bounty.location.3">교실</sys:String>
     <sys:String x:Key="Setting.scrimmage.academies">학원</sys:String>
     <sys:String x:Key="Setting.scrimmage.stage">소탕 단계</sys:String>
-    <sys:String x:Key="Setting.scrimmage.sweep_runs">학원별 소탕 횟수 (0 = 최대)</sys:String>
+    <sys:String x:Key="Setting.scrimmage.sweep_runs">학원별 소탕 횟수</sys:String>
     <sys:String x:Key="Setting.commission.requests">소탕할 의뢰</sys:String>
     <sys:String x:Key="Setting.commission.runs">의뢰별 소탕 횟수</sys:String>
     <sys:String x:Key="Setting.commission.stage">소탕 단계</sys:String>
-    <sys:String x:Key="Setting.spend_event.event_banner">이벤트 배너 (1 = 가장 최근)</sys:String>
+    <sys:String x:Key="Setting.spend_event.event_banner">이벤트 배너</sys:String>
     <sys:String x:Key="Setting.spend_event.event_story">스토리 진행 (장면은 스킵)</sys:String>
     <sys:String x:Key="Setting.bounty.stage">소탕 단계</sys:String>
     <sys:String x:Key="Setting.spend_event.quest_stage">소탕할 퀘스트</sys:String>
-    <sys:String x:Key="Setting.bounty.sweep_runs">소탕 횟수 (0 = 최대)</sys:String>
-    <sys:String x:Key="Setting.spend_event.sweep_runs">소탕 횟수 (0 = 최대)</sys:String>
+    <sys:String x:Key="Setting.bounty.sweep_runs">소탕 횟수</sys:String>
+    <sys:String x:Key="Setting.spend_event.sweep_runs">소탕 횟수</sys:String>
     <sys:String x:Key="SettingGroup.spend_mission.batch">일괄 소탕</sys:String>
     <sys:String x:Key="SettingGroup.spend_mission.sweep">남은 AP 소탕</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_presets">프리셋</sys:String>
     <sys:String x:Key="SettingHint.spend_mission.batch_presets">게임 화면 왼쪽부터 센 번호</sys:String>
+    <sys:String x:Key="SettingHint.craft.quick_preset">왼쪽부터 센 번호</sys:String>
     <sys:String x:Key="SettingHint.scrimmage.sweep_runs">최대: 티켓을 고른 학원에 나눠 씀</sys:String>
+    <sys:String x:Key="SettingHint.spend_event.event_banner">1 = 가장 최근</sys:String>
     <sys:String x:Key="SettingWarn.spend_mission.batch_presets">프리셋을 하나 이상 골라야 실행합니다</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_rotate">여러 개일 때</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_rotate.off">모두 실행</sys:String>
@@ -220,13 +225,15 @@
     <sys:String x:Key="Setting.bounty.only_campaign">캠페인 중에만 실행</sys:String>
     <sys:String x:Key="Setting.commission.only_campaign">캠페인 중에만 실행</sys:String>
     <sys:String x:Key="Setting.scrimmage.only_campaign">캠페인 중에만 실행</sys:String>
+    <sys:String x:Key="Setting.None">안 함</sys:String>
     <sys:String x:Key="Setting.Max">최대</sys:String>
     <sys:String x:Key="Setting.Custom">직접 입력</sys:String>
     <sys:String x:Key="Setting.TimesFormat">{0}회</sys:String>
     <sys:String x:Key="Setting.ListExample">예: 아루, 히나(수영복)</sys:String>
     <sys:String x:Key="Setting.tactical_challenge.claim_rewards">보상 받기</sys:String>
     <sys:String x:Key="Setting.tactical_challenge.matches">대전 횟수</sys:String>
-    <sys:String x:Key="Setting.tactical_challenge.opponent">상대 (위에서부터 1~3)</sys:String>
+    <sys:String x:Key="Setting.tactical_challenge.opponent">상대</sys:String>
+    <sys:String x:Key="SettingHint.tactical_challenge.opponent">위에서부터 센 번호</sys:String>
 
     <sys:String x:Key="Status.pending">대기</sys:String>
     <sys:String x:Key="Status.running">실행 중</sys:String>

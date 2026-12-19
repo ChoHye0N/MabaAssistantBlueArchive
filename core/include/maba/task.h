@@ -75,8 +75,9 @@ struct SettingDef {
     std::string description;
     std::string label_key;             // choice labels: strings[<label_key> + choice]
     // How the GUI draws the setting; nothing here changes what a run does.
-    std::string ui;                    // "" | "checklist" (list) | "segmented" (bool, choice, list with
-                                       // choices) | "group_switch" (bool: switches its group on and off)
+    std::string ui;                    // "" | "checklist" (list) | "segmented" (bool, short int range,
+                                       // choice, list with choices) | "group_switch" (bool: switches its
+                                       // group on and off)
     std::string group;                 // settings with the same group are drawn in one block
     std::string zero_is;               // "" | "max" (int from 0: 0 is shown as "as many as possible")
     int min_items = 0;                 // list: the GUI warns below this many items; 0 = no warning

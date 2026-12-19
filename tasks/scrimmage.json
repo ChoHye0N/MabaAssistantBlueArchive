@@ -30,6 +30,7 @@
       "default": 0,
       "min": 0,
       "max": 50,
+      "zero_is": "max",
       "description": "Sweeps per academy: 0 = as many as possible (MAX; with several academies the tickets are shared), otherwise that number."
     },
     {

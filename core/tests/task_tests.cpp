@@ -600,6 +600,30 @@ bool WaysHomeReportAp(const std::vector<maba::Step>& steps, bool& spent) {
     return ok;
 }
 
+// What has few values is clicked in the GUI, and "as many as possible" is a choice there, not a 0 to type.
+MABA_TEST(SettingsWithFewValuesAreDrawnAsButtons) {
+    const auto set = maba::LoadTaskDir(std::string(MABA_SOURCE_DIR) + "/tasks");
+    CHECK(set.ok);
+    const auto drawn = [&](const std::string& task, const std::string& key) -> std::string {
+        for (const auto& t : set.tasks)
+            for (const auto& s : t.settings)
+                if (t.id == task && s.key == key) return s.ui + "/" + s.zero_is;
+        return "missing";
+    };
+    for (const auto& [task, key] : std::vector<std::pair<std::string, std::string>>{
+             {"bounty", "location"}, {"craft", "quick_crafts"}, {"craft", "quick_preset"}, {"tactical_challenge", "matches"},
+             {"tactical_challenge", "opponent"}, {"spend_event", "event_banner"}, {"spend_event", "quest_team"}})
+        if (drawn(task, key) != "segmented/") {
+            std::printf("%s.%s: %s\n", task.c_str(), key.c_str(), drawn(task, key).c_str());
+            CHECK(false);
+        }
+    for (const std::string task : {"bounty", "scrimmage", "spend_event", "spend_mission"})
+        if (drawn(task, "sweep_runs") != "/max") {
+            std::printf("%s.sweep_runs: %s\n", task.c_str(), drawn(task, "sweep_runs").c_str());
+            CHECK(false);
+        }
+}
+
 MABA_TEST(RepoTaskFilesLoad) {
     const auto set = maba::LoadTaskDir(std::string(MABA_SOURCE_DIR) + "/tasks");
     if (!set.ok) std::printf("%s\n", set.error.c_str());
@@ -810,10 +834,11 @@ MABA_TEST(SettingHintsAreParsedAndChecked) {
         {"key": "kind", "type": "choice", "default": "a", "choices": ["a", "b"], "ui": "segmented"},
         {"key": "stages", "type": "list", "default": ["1"], "choices": ["1", "2", "3"], "ui": "segmented", "min_items": 1},
         {"key": "rooms", "type": "list", "default": [], "choices": ["x", "y"], "ui": "checklist", "min_items": 2},
-        {"key": "names", "type": "list", "default": [], "min_items": 9}]})");
+        {"key": "names", "type": "list", "default": [], "min_items": 9},
+        {"key": "team", "type": "int", "default": 1, "min": 1, "max": 10, "ui": "segmented"}]})");
     CHECK(t.group_sequence);
-    CHECK(t.settings.size() == 7);
-    if (t.settings.size() == 7) {
+    CHECK(t.settings.size() == 8);
+    if (t.settings.size() == 8) {
         const auto& s = t.settings;
         CHECK(s[0].ui == "segmented" && s[0].group.empty() && s[0].zero_is.empty() && s[0].min_items == 0);
         CHECK(s[1].ui == "group_switch" && s[1].group == "g");
@@ -822,6 +847,7 @@ MABA_TEST(SettingHintsAreParsedAndChecked) {
         CHECK(s[4].ui == "segmented" && s[4].min_items == 1);
         CHECK(s[5].ui == "checklist" && s[5].min_items == 2);  // as many as there are choices
         CHECK(s[6].min_items == 9);                            // a free list has no upper end
+        CHECK(s[7].ui == "segmented" && s[7].max == 10);       // an int has at most 10 segments
     }
     CHECK(!Task(R"({"id": "t"})").group_sequence);
     // One group may have one switch; two groups have one each.
@@ -839,10 +865,14 @@ MABA_TEST(SettingHintsAreParsedAndChecked) {
     const std::string place = "task 't'.settings[0]: ";
     CHECK(refused(R"({"key": "k", "type": "bool", "default": true, "ui": "round"})", place + "unknown ui 'round'"));
     CHECK(refused(R"({"key": "k", "type": "bool", "default": true, "ui": "checklist"})", place + "ui 'checklist' is for a list"));
-    CHECK(refused(R"({"key": "k", "type": "int", "default": 1, "min": 0, "max": 3, "ui": "segmented"})",
-                  place + "ui 'segmented' is for a bool, a choice or a list with 'choices'"));
+    CHECK(refused(R"({"key": "k", "type": "int", "default": 1, "min": 0, "max": 10, "ui": "segmented"})",
+                  place + "ui 'segmented' is for an int with at most 10 values"));
+    CHECK(refused(R"({"key": "k", "type": "int", "default": 1, "min": -2000000000, "max": 2000000000, "ui": "segmented"})",
+                  place + "ui 'segmented' is for an int with at most 10 values"));
+    CHECK(refused(R"({"key": "k", "type": "int", "default": 0, "min": 0, "max": 3, "ui": "segmented", "zero_is": "max"})",
+                  place + "'zero_is' draws its own control and takes no 'ui'"));
     CHECK(refused(R"({"key": "k", "type": "list", "default": [], "ui": "segmented"})",
-                  place + "ui 'segmented' is for a bool, a choice or a list with 'choices'"));
+                  place + "ui 'segmented' is for a bool, an int, a choice or a list with 'choices'"));
     CHECK(refused(R"({"key": "k", "type": "choice", "default": "a", "choices": ["a"], "ui": "group_switch", "group": "g"})",
                   place + "ui 'group_switch' is for a bool"));
     CHECK(refused(R"({"key": "k", "type": "bool", "default": true, "ui": "group_switch"})",

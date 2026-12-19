@@ -162,8 +162,8 @@
     <sys:String x:Key="Setting.shop.contest_shop">Tactical Challenge shop</sys:String>
     <sys:String x:Key="Setting.schedule.prefer_owned">Rooms with more owned students first</sys:String>
     <sys:String x:Key="Task.craft">Crafting</sys:String>
-    <sys:String x:Key="Setting.craft.quick_crafts">Quick crafts (0 = none)</sys:String>
-    <sys:String x:Key="Setting.craft.quick_preset">Quick craft preset (1-3 from the left)</sys:String>
+    <sys:String x:Key="Setting.craft.quick_crafts">Quick crafts</sys:String>
+    <sys:String x:Key="Setting.craft.quick_preset">Quick craft preset</sys:String>
     <sys:String x:Key="Task.buy_ap">Buy AP (pyroxene)</sys:String>
     <sys:String x:Key="Setting.buy_ap.purchases">Purchases (120 AP each)</sys:String>
     <sys:String x:Key="Setting.buy_ap.max_price">Highest price per purchase (pyroxene)</sys:String>
@@ -181,26 +181,31 @@
     <sys:String x:Key="Setting.spend_event.clear_quests">Play quests not cleared yet</sys:String>
     <sys:String x:Key="Setting.battle_pass.claim_missions">Claim mission points</sys:String>
     <sys:String x:Key="Setting.battle_pass.claim_levels">Claim level rewards</sys:String>
-    <sys:String x:Key="Setting.spend_event.quest_team">Team for quests (1-4)</sys:String>
+    <sys:String x:Key="Setting.spend_event.quest_team">Team for quests</sys:String>
     <sys:String x:Key="Setting.schedule.locations">Locations to use</sys:String>
     <sys:String x:Key="Setting.commission.requests">Requests to sweep</sys:String>
     <sys:String x:Key="Setting.commission.runs">Sweeps per request</sys:String>
     <sys:String x:Key="Setting.commission.stage">Stage to sweep</sys:String>
-    <sys:String x:Key="Setting.bounty.location">Location (1-3 from the top)</sys:String>
+    <sys:String x:Key="Setting.bounty.location">Location</sys:String>
+    <sys:String x:Key="Setting.bounty.location.1">Overpass</sys:String>
+    <sys:String x:Key="Setting.bounty.location.2">Desert Railroad</sys:String>
+    <sys:String x:Key="Setting.bounty.location.3">Classroom</sys:String>
     <sys:String x:Key="Setting.scrimmage.academies">Academies</sys:String>
     <sys:String x:Key="Setting.scrimmage.stage">Stage to sweep</sys:String>
-    <sys:String x:Key="Setting.scrimmage.sweep_runs">Sweeps per academy (0 = max)</sys:String>
-    <sys:String x:Key="Setting.spend_event.event_banner">Event banner (1 = newest)</sys:String>
+    <sys:String x:Key="Setting.scrimmage.sweep_runs">Sweeps per academy</sys:String>
+    <sys:String x:Key="Setting.spend_event.event_banner">Event banner</sys:String>
     <sys:String x:Key="Setting.spend_event.event_story">Play the story (scenes are skipped)</sys:String>
     <sys:String x:Key="Setting.bounty.stage">Stage to sweep</sys:String>
     <sys:String x:Key="Setting.spend_event.quest_stage">Quest to sweep</sys:String>
-    <sys:String x:Key="Setting.bounty.sweep_runs">Sweeps per stage (0 = max)</sys:String>
-    <sys:String x:Key="Setting.spend_event.sweep_runs">Sweeps per stage (0 = max)</sys:String>
+    <sys:String x:Key="Setting.bounty.sweep_runs">Sweeps per stage</sys:String>
+    <sys:String x:Key="Setting.spend_event.sweep_runs">Sweeps per stage</sys:String>
     <sys:String x:Key="SettingGroup.spend_mission.batch">Batch sweep</sys:String>
     <sys:String x:Key="SettingGroup.spend_mission.sweep">Sweep with the AP left</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_presets">Presets</sys:String>
     <sys:String x:Key="SettingHint.spend_mission.batch_presets">numbered from the left of the game screen</sys:String>
+    <sys:String x:Key="SettingHint.craft.quick_preset">from the left</sys:String>
     <sys:String x:Key="SettingHint.scrimmage.sweep_runs">max: the tickets are shared between the chosen academies</sys:String>
+    <sys:String x:Key="SettingHint.spend_event.event_banner">1 = newest</sys:String>
     <sys:String x:Key="SettingWarn.spend_mission.batch_presets">Choose at least one preset, or this part does nothing</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_rotate">With several presets</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_rotate.off">Run all</sys:String>
@@ -220,13 +225,15 @@
     <sys:String x:Key="Setting.bounty.only_campaign">Run only during a campaign</sys:String>
     <sys:String x:Key="Setting.commission.only_campaign">Run only during a campaign</sys:String>
     <sys:String x:Key="Setting.scrimmage.only_campaign">Run only during a campaign</sys:String>
+    <sys:String x:Key="Setting.None">None</sys:String>
     <sys:String x:Key="Setting.Max">Max</sys:String>
     <sys:String x:Key="Setting.Custom">Custom</sys:String>
     <sys:String x:Key="Setting.TimesFormat">{0}×</sys:String>
     <sys:String x:Key="Setting.ListExample">Names as shown in the game, e.g. Aru, Hina (Swimsuit)</sys:String>
     <sys:String x:Key="Setting.tactical_challenge.claim_rewards">Claim rewards</sys:String>
     <sys:String x:Key="Setting.tactical_challenge.matches">Matches</sys:String>
-    <sys:String x:Key="Setting.tactical_challenge.opponent">Opponent (1-3 from the top)</sys:String>
+    <sys:String x:Key="Setting.tactical_challenge.opponent">Opponent</sys:String>
+    <sys:String x:Key="SettingHint.tactical_challenge.opponent">from the top</sys:String>
 
     <sys:String x:Key="Status.pending">Pending</sys:String>
     <sys:String x:Key="Status.running">Running</sys:String>

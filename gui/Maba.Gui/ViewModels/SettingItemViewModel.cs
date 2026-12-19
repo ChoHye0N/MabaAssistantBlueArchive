@@ -16,6 +16,7 @@ public enum SettingControl
     BoolSegments,    // bool, `ui: segmented`: two segments with their own texts
     GroupSwitch,     // bool, `ui: group_switch`: the switch in the header of its block
     Number,          // int
+    IntSegments,     // int, `ui: segmented`: one segment per value
     MaxSegments,     // int from 0 with `zero_is: max` and few values: "max", then one segment per value
     MaxOrNumber,     // the same with many values: "max" or a typed number
     DropDown,        // choice
@@ -77,6 +78,7 @@ public partial class SettingItemViewModel : ObservableObject
         Segments = Control switch
         {
             SettingControl.BoolSegments => new[] { Segment("false", Get(label + ".off")), Segment("true", Get(label + ".on")) },
+            SettingControl.IntSegments => Enumerable.Range(Min, Max - Min + 1).Select(n => Segment(Whole(n), text($"{label}.{n}") ?? ValueLabel(n))).ToArray(),
             SettingControl.MaxSegments => Enumerable.Range(0, Max + 1).Select(n => Segment(Whole(n), n == 0 ? Get("Setting.Max") : Times(n))).ToArray(),
             SettingControl.MaxOrNumber => new[] { Segment(MaxSegment, Get("Setting.Max")), Segment(CustomSegment, Get("Setting.Custom")) },
             SettingControl.ChoiceSegments => setting.Choices.Select(c => Segment(c, ChoiceLabel(c))).ToArray(),
@@ -99,7 +101,7 @@ public partial class SettingItemViewModel : ObservableObject
             _ => SettingControl.Switch,
         },
         "int" when s.ZeroIs == "max" => (s.Max ?? 0) <= MostValueSegments ? SettingControl.MaxSegments : SettingControl.MaxOrNumber,
-        "int" => SettingControl.Number,
+        "int" => s.Ui == "segmented" ? SettingControl.IntSegments : SettingControl.Number,
         "choice" => s.Ui == "segmented" ? SettingControl.ChoiceSegments : SettingControl.DropDown,
         _ => s.Ui switch
         {
@@ -135,6 +137,9 @@ public partial class SettingItemViewModel : ObservableObject
     private string Get(string key) => _text(key) ?? key;
 
     private string ChoiceLabel(string value) => _text("Choice." + value) ?? value;
+
+    // An int that starts at 0 counts something ("안 함", "1회", ...); one that starts later numbers things.
+    private string ValueLabel(int n) => Min > 0 ? Whole(n) : n == 0 ? Get("Setting.None") : Times(n);
 
     private string Times(long n) => string.Format(Get("Setting.TimesFormat"), n);
 
@@ -200,7 +205,7 @@ public partial class SettingItemViewModel : ObservableObject
             switch (Control)
             {
                 case SettingControl.BoolSegments: BoolValue = segment.Value == "true"; break;
-                case SettingControl.MaxSegments: IntValue = long.Parse(segment.Value, CultureInfo.InvariantCulture); break;
+                case SettingControl.IntSegments or SettingControl.MaxSegments: IntValue = long.Parse(segment.Value, CultureInfo.InvariantCulture); break;
                 case SettingControl.MaxOrNumber: IsCustom = segment.Value == CustomSegment; break;
                 case SettingControl.ChoiceSegments: ChoiceValue = segment.Value; break;
             }
@@ -215,7 +220,7 @@ public partial class SettingItemViewModel : ObservableObject
         var chosen = Control switch
         {
             SettingControl.BoolSegments => BoolValue ? "true" : "false",
-            SettingControl.MaxSegments => Whole(IntValue),
+            SettingControl.IntSegments or SettingControl.MaxSegments => Whole(IntValue),
             SettingControl.MaxOrNumber => IsCustom ? CustomSegment : MaxSegment,
             _ => ChoiceValue,
         };
@@ -277,7 +282,7 @@ public partial class SettingItemViewModel : ObservableObject
     public string DisplayValue => Control switch
     {
         SettingControl.Switch or SettingControl.GroupSwitch => "",
-        SettingControl.BoolSegments or SettingControl.MaxSegments or SettingControl.ChoiceSegments =>
+        SettingControl.BoolSegments or SettingControl.IntSegments or SettingControl.MaxSegments or SettingControl.ChoiceSegments =>
             Segments.FirstOrDefault(s => s.IsOn)?.Label ?? "",
         SettingControl.Number => Whole(IntValue),
         SettingControl.MaxOrNumber => IsCustom ? Times((long)Math.Round(IntValue)) : Get("Setting.Max"),

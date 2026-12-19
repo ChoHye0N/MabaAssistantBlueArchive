@@ -32,6 +32,7 @@ public static class SettingsViewTests
         Make.Setting("on", "bool", true),
         Make.Setting("mode", "bool", ui: "segmented"),
         Make.Setting("count", "int", 2, 1, 9),
+        Make.Setting("team", "int", 1, 1, 4, ui: "segmented"),
         Make.Setting("few", "int", 0, 0, 3, zeroIs: "max"),
         Make.Setting("many", "int", 0, 0, 50, zeroIs: "max"),
         Make.Setting("stage", "choice", choices: new[] { "highest", "05" }),
@@ -97,7 +98,8 @@ public static class SettingsViewTests
         T.Check(string.Join("|", Segments<RadioButton>(view, Label("few")).Select(r => r.Content)) == "최대|1회|2회|3회");
         T.Check(string.Join("|", Segments<RadioButton>(view, Label("many")).Select(r => r.Content)) == "최대|직접 입력");
         T.Check(string.Join("|", Segments<RadioButton>(view, Label("pick")).Select(r => r.Content)) == "최고 단계|05");
-        T.Check(Look.All<RadioButton>(view).Count() == 10 && Look.All<RadioButton>(view).All(Look.Drawn));
+        T.Check(string.Join("|", Segments<RadioButton>(view, Label("team")).Select(r => r.Content)) == "1|2|3|4");
+        T.Check(Look.All<RadioButton>(view).Count() == 14 && Look.All<RadioButton>(view).All(Look.Drawn));
         T.Check(string.Join("", Segments<ToggleButton>(view, Label("presets")).Select(b => b.Content)) == "1234567");
         T.Check(string.Join("", Segments<ToggleButton>(view, Label("rooms")).Select(b => b.Content)) == "가나다");
         T.Check(Segments<ToggleButton>(view, Label("presets")).Concat(Segments<ToggleButton>(view, Label("rooms"))).All(Look.Drawn));
@@ -133,6 +135,10 @@ public static class SettingsViewTests
         T.Check(Json(task, "few") == "2" && few.Count(r => r.IsChecked == true) == 1 && few[2].IsChecked == true);
         Setting(task, "few").IntValue = 3;                           // set from elsewhere: the bar follows
         T.Check(few.Count(r => r.IsChecked == true) == 1 && few[3].IsChecked == true);
+        var team = Segments<RadioButton>(view, Label("team"));
+        if (team.Count != 4) { T.Check(false); return; }
+        team[2].IsChecked = true;
+        T.Check(Json(task, "team") == "3" && team.Count(r => r.IsChecked == true) == 1);
         var mode = Segments<RadioButton>(view, "여러 개일 때");
         mode[1].IsChecked = true;
         T.Check(Json(task, "mode") == "true" && mode[0].IsChecked == false);
@@ -538,7 +544,7 @@ public static class SettingsViewTests
     {
         var view = View(Vm(Kinds()));
         var bars = Look.All<ItemsControl>(view).Where(i => i.ItemsSource is IEnumerable<SegmentItem>).ToList();
-        T.Check(bars.Count == 6);                                    // mode, few, many, pick, presets, rooms
+        T.Check(bars.Count == 7);                                    // mode, team, few, many, pick, presets, rooms
         foreach (var bar in bars)
         {
             T.Check(KeyboardNavigation.GetTabNavigation(bar) == KeyboardNavigationMode.Once);

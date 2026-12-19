@@ -16,6 +16,7 @@
       "default": 0,
       "min": 0,
       "max": 3,
+      "ui": "segmented",
       "description": "Crafts to start with quick craft (uses materials and credits); 0 = none."
     },
     {
@@ -24,6 +25,7 @@
       "default": 1,
       "min": 1,
       "max": 3,
+      "ui": "segmented",
       "description": "Quick craft preset, counted from the left."
     }
   ],

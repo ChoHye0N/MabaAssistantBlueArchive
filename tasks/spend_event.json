@@ -29,9 +29,10 @@
       "default": 0,
       "min": 0,
       "max": 50,
+      "zero_is": "max",
       "description": "Sweeps per stage: 0 = as many as possible (MAX), otherwise that number."
     },
-    { "key": "event_banner", "type": "int", "default": 1, "min": 1, "max": 3, "description": "Which event banner to farm (1 = most recent)." },
+    { "key": "event_banner", "type": "int", "default": 1, "min": 1, "max": 3, "ui": "segmented", "description": "Which event banner to farm (1 = most recent)." },
     {
       "key": "event_story",
       "type": "bool",
@@ -45,6 +46,7 @@
       "default": 1,
       "min": 1,
       "max": 4,
+      "ui": "segmented",
       "description": "Team (1-4) for playing event quests; set it up in the game beforehand (event students raise the bonus)."
     },
     {

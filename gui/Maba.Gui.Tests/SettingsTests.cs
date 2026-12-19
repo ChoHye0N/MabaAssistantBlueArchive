@@ -12,7 +12,7 @@ public static class SettingsTests
     private static readonly Func<string, string?> Text = Make.Text(new Dictionary<string, string>(Make.MissionStrings())
     {
         ["Setting.t.mode"] = "여러 개일 때", ["Setting.t.mode.off"] = "모두 실행", ["Setting.t.mode.on"] = "하루에 하나씩",
-        ["SettingHint.t.mode"] = "도움말", ["SettingGroup.t.y"] = "첫 묶음", ["SettingWarn.t.picks"] = "하나 이상 골라야 합니다",
+        ["Setting.None"] = "안 함", ["Setting.t.place.2"] = "교실", ["SettingHint.t.mode"] = "도움말", ["SettingGroup.t.y"] = "첫 묶음", ["SettingWarn.t.picks"] = "하나 이상 골라야 합니다",
     });
 
     private static int _changes;
@@ -45,6 +45,10 @@ public static class SettingsTests
         T.Check(Item(Make.Setting("k", "int", 0, 0, 5, zeroIs: "max")).Control == SettingControl.MaxOrNumber);
         var many = Item(Make.Setting("k", "int", 0, 0, 50, zeroIs: "max"));
         T.Check(many.Control == SettingControl.MaxOrNumber && Labels(many) == "최대|직접 입력");
+        var team = Item(Make.Setting("k", "int", 1, 1, 4, ui: "segmented"));
+        T.Check(team.Control == SettingControl.IntSegments && Labels(team) == "1|2|3|4" && On(team) == "1");
+        T.Check(Labels(Item(Make.Setting("quick", "int", 0, 0, 2, ui: "segmented"))) == "안 함|1회|2회");   // from 0: a count
+        T.Check(Labels(Item(Make.Setting("place", "int", 1, 1, 3, ui: "segmented"))) == "1|교실|3");         // a text of its own where there is one
         var choices = new[] { "highest", "05" };
         T.Check(Item(Make.Setting("k", "choice", choices: choices)).Control == SettingControl.DropDown);
         var bar = Item(Make.Setting("k", "choice", choices: choices, ui: "segmented"));
@@ -68,6 +72,12 @@ public static class SettingsTests
         runs.Segments[0].IsOn = false;                               // a press on the chosen segment leaves it chosen
         T.Check(On(runs) == "0" && Json(runs) == "0" && _changes == 1);
 
+        var team = Item(Make.Setting("k", "int", 1, 1, 4, ui: "segmented"), "3");
+        T.Check(On(team) == "3" && Json(team) == "3" && team.DisplayValue == "3" && team.ValueKey == "3" && _changes == 1);
+        if (team.Segments.Count == 4) team.Segments[1].IsOn = true;
+        T.Check(On(team) == "2" && Json(team) == "2" && _changes == 2);
+        T.Check(On(Item(Make.Setting("k", "int", 1, 1, 4, ui: "segmented"), "5")) == "1");               // saved, but no such segment
+
         var mode = Item(Make.Setting("mode", "bool", ui: "segmented"));
         T.Check(On(mode) == "false" && mode.DisplayValue == "모두 실행" && mode.ValueKey == "false");
         mode.Segments[1].IsOn = true;
@@ -81,6 +91,24 @@ public static class SettingsTests
         T.Check(On(stage) == "highest" && Json(stage) == "\"highest\"" && stage.DisplayValue == "최고 단계" && stage.ValueKey == "highest");
         var drop = Item(Make.Setting("k", "choice", choices: new[] { "highest", "05" }));
         T.Check(drop.DisplayValue == "최고 단계" && drop.ChoiceItems.Count == 2);
+    }
+
+    // Places of the game carry the game's names and a count says what it counts, in the program's own strings.
+    [TestCase]
+    public static void SegmentsOfTheProgramsTasksAreNamed()
+    {
+        Host.App();
+        string[] Segments(string task, string key, int min, int max) =>
+            new SettingItemViewModel(task, Make.Setting(key, "int", min, min, max, ui: "segmented"), null, () => { }, Strings.Find)
+                .Segments.Select(s => s.Label).ToArray();
+        var places = Segments("bounty", "location", 1, 3);
+        T.Check(places.Distinct().Count() == 3 && places.All(p => p.Length > 1 && !char.IsDigit(p[0])));
+        foreach (var (task, key, max) in new[] { ("craft", "quick_crafts", 3), ("tactical_challenge", "matches", 5) })
+        {
+            var counts = Segments(task, key, 0, max);
+            T.Check(counts[0] == Strings.Get("Setting.None"));
+            T.Check(counts.Skip(1).SequenceEqual(Enumerable.Range(1, max).Select(n => Strings.Format("Setting.TimesFormat", n))));
+        }
     }
 
     [TestCase]

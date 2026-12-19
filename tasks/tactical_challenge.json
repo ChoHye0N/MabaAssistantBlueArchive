@@ -13,12 +13,13 @@
   ],
   "settings": [
     { "key": "claim_rewards", "type": "bool", "default": true, "description": "Claim the tactical challenge rewards." },
-    { "key": "matches", "type": "int", "default": 5, "min": 0, "max": 5, "description": "Matches to play (stops earlier when tickets run out)." },
+    { "key": "matches", "type": "int", "default": 5, "min": 0, "max": 5, "ui": "segmented", "description": "Matches to play (stops earlier when tickets run out)." },
     {
       "key": "opponent",
       "type": "choice",
       "default": "1",
       "choices": ["1", "2", "3"],
+      "ui": "segmented",
       "description": "Which of the three listed opponents to attack (top to bottom)."
     }
   ],

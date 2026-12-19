@@ -544,6 +544,8 @@ SettingValue ParseSettingValue(const SettingDef& def, const json& v, const std::
     return out;
 }
 
+constexpr int kMaxIntSegments = 10;  // the values of an int drawn as segments
+
 SettingDef ParseSettingDef(const json& obj, const std::string& where) {
     if (!obj.is_object()) throw ParseError(where + ": must be an object");
     SettingDef d;
@@ -569,9 +571,12 @@ SettingDef ParseSettingDef(const json& obj, const std::string& where) {
     if (d.ui == "checklist") {
         if (d.type != SettingType::kList) throw ParseError(where + ": ui 'checklist' is for a list");
     } else if (d.ui == "segmented") {
-        const bool fits = d.type == SettingType::kBool || d.type == SettingType::kChoice ||
-                          (d.type == SettingType::kList && !d.choices.empty());
-        if (!fits) throw ParseError(where + ": ui 'segmented' is for a bool, a choice or a list with 'choices'");
+        if (d.type == SettingType::kList && d.choices.empty())
+            throw ParseError(where + ": ui 'segmented' is for a bool, an int, a choice or a list with 'choices'");
+        // One segment per value, so only a short range can be drawn.
+        if (d.type == SettingType::kInt && static_cast<long long>(d.max) - d.min >= kMaxIntSegments)
+            throw ParseError(where + ": ui 'segmented' is for an int with at most " + std::to_string(kMaxIntSegments) +
+                             " values");
     } else if (d.ui == "group_switch") {
         if (d.type != SettingType::kBool) throw ParseError(where + ": ui 'group_switch' is for a bool");
         if (d.group.empty()) throw ParseError(where + ": ui 'group_switch' needs 'group'");
@@ -583,6 +588,7 @@ SettingDef ParseSettingDef(const json& obj, const std::string& where) {
         if (d.zero_is != "max") throw ParseError(where + ": unknown zero_is '" + d.zero_is + "'");
         if (d.type != SettingType::kInt) throw ParseError(where + ": 'zero_is' is for an int");
         if (d.min != 0) throw ParseError(where + ": 'zero_is' needs 'min' 0");
+        if (!d.ui.empty()) throw ParseError(where + ": 'zero_is' draws its own control and takes no 'ui'");
     }
     d.min_items = OptInt(obj, "min_items", where, 0, 0, 1000);
     if (d.min_items > 0) {
