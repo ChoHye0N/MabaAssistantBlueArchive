@@ -37,6 +37,7 @@ public partial class TaskItemViewModel : ObservableObject
         };
         var localized = Strings.Get("Task." + task.Id);
         Name = localized == "Task." + task.Id ? task.Name : localized;
+        Note = Strings.Note("Task." + task.Id);
         Implemented = task.Implemented;
         NeedsOcr = task.NeedsOcr;
         // Under the title, in the display language: the tasks this one waits for.
@@ -46,6 +47,7 @@ public partial class TaskItemViewModel : ObservableObject
         _isSelected = selected;
         _statusText = Implemented ? "" : Strings.Get("Task.NotImplemented");
         Description = Optional("TaskInfo." + task.Id);
+        DescriptionNote = Strings.Note("TaskInfo." + task.Id);
         Warning = Optional("TaskWarn." + task.Id);
         BuildSummary();
     }
@@ -62,6 +64,7 @@ public partial class TaskItemViewModel : ObservableObject
     // Over the name of a fixed step: where it stands.
     public string FixedCaption { get; }
     public string Name { get; }
+    public string Note { get; }                 // beside the name, smaller and paler
     public bool Implemented { get; }
     public bool NeedsOcr { get; }
     public string Meta { get; }
@@ -95,6 +98,7 @@ public partial class TaskItemViewModel : ObservableObject
         _settingsChanged();
     }
     public string Description { get; }
+    public string DescriptionNote { get; }
     public string Warning { get; }
 
     // Beside the name: what the last run did with the task, or that the task is off.

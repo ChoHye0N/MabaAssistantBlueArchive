@@ -52,6 +52,18 @@ class UiStringTests(unittest.TestCase):
         self.assertIn("missing key Braces", problems)
         self.assertIn("empty text for A", problems)
 
+    def test_a_note_in_parentheses_is_reported(self):
+        self.write([("A", "a (note)"), ("Next", "Next: {0}"), ("Braces", "{{text}} {0}")])
+        self.assertEqual(cu.check(self.dir), ["Strings.en.xaml: A has parentheses: put the note in A.Note"])
+        self.assertEqual(cu.note_key("Setting.craft.quick_crafts"), "SettingHint.craft.quick_crafts")
+
+    def test_sentences_may_have_parentheses(self):
+        for key in ("Settings.PathHint", "Log.Failed", "Account.DeleteQuestion"):
+            tables = [("A", "a"), ("Next", "{0}"), ("Braces", "{0}"), (key, "b (c) d")]
+            (self.dir / "Strings.ko.xaml").write_text(table(tables), encoding="utf-8")
+            self.write(tables)
+            self.assertEqual(cu.check(self.dir), [])
+
     def test_repository_tables_match(self):
         self.assertEqual(cu.check(REPO / "gui" / "Maba.Gui" / "Resources"), [])
 

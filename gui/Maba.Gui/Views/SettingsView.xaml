@@ -6,6 +6,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:Maba.Gui.ViewModels"
+             xmlns:local="clr-namespace:Maba.Gui.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
@@ -21,6 +22,23 @@
             <Setter Property="Width" Value="240" />
             <Setter Property="HorizontalAlignment" Value="Left" />
         </Style>
+        <!-- A note beside a label, in place of parentheses: on a check box (NotedText.Note) and on an
+             entry of a drop-down. A screen reader gets it as the help text. -->
+        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="AutomationProperties.HelpText"
+                    Value="{Binding Path=(local:NotedText.Note), RelativeSource={RelativeSource Self}}" />
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <local:NotedText Label="{Binding}"
+                                         Note="{Binding Path=(local:NotedText.Note), RelativeSource={RelativeSource AncestorType=CheckBox}}" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate DataType="{x:Type vm:Choice}">
+            <local:NotedText Label="{Binding Label}" Note="{Binding Note}" />
+        </DataTemplate>
     </UserControl.Resources>
     <Border Style="{StaticResource Maba.Card}" Padding="0">
         <ScrollViewer Padding="20,16" VerticalScrollBarVisibility="Auto">
@@ -28,20 +46,17 @@
                         IsEnabled="{Binding IsRunning, Converter={StaticResource Boolean2BooleanReConverter}}">
                 <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.UiLanguage}">
                     <ComboBox AutomationProperties.Name="{DynamicResource Settings.UiLanguage}"
-                              ItemsSource="{Binding UiLanguageChoices}" DisplayMemberPath="Label"
-                              SelectedValuePath="Value" SelectedValue="{Binding UiLanguage}" />
+                              ItemsSource="{Binding UiLanguageChoices}" SelectedValuePath="Value" SelectedValue="{Binding UiLanguage}" />
                 </HeaderedContentControl>
                 <TextBlock Margin="170,4,0,16" Style="{StaticResource Maba.Text.Caption}"
                            Text="{DynamicResource Settings.UiLanguageHint}" />
                 <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.Theme}" Margin="0,0,0,16">
                     <ComboBox AutomationProperties.Name="{DynamicResource Settings.Theme}"
-                              ItemsSource="{Binding ThemeChoices}" DisplayMemberPath="Label"
-                              SelectedValuePath="Value" SelectedValue="{Binding Theme}" />
+                              ItemsSource="{Binding ThemeChoices}" SelectedValuePath="Value" SelectedValue="{Binding Theme}" />
                 </HeaderedContentControl>
                 <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.GameLanguage}">
                     <ComboBox AutomationProperties.Name="{DynamicResource Settings.GameLanguage}"
-                              ItemsSource="{Binding GameLanguageChoices}" DisplayMemberPath="Label"
-                              SelectedValuePath="Value" SelectedValue="{Binding GameLanguage}" />
+                              ItemsSource="{Binding GameLanguageChoices}" SelectedValuePath="Value" SelectedValue="{Binding GameLanguage}" />
                 </HeaderedContentControl>
                 <TextBlock Margin="170,4,0,16" Style="{StaticResource Maba.Text.Caption}"
                            Text="{DynamicResource Settings.GameLanguageHint}" />
@@ -50,26 +65,24 @@
                            Text="{DynamicResource Settings.Connection}" Margin="0,0,0,8" />
                 <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.Controller}" Margin="0,0,0,8">
                     <ComboBox AutomationProperties.Name="{DynamicResource Settings.Controller}"
-                              ItemsSource="{Binding Controllers}" DisplayMemberPath="Label"
-                              SelectedValuePath="Value" SelectedValue="{Binding Controller}" />
+                              ItemsSource="{Binding Controllers}" SelectedValuePath="Value" SelectedValue="{Binding Controller}" />
                 </HeaderedContentControl>
 
                 <StackPanel Visibility="{Binding IsSteam, Converter={StaticResource Boolean2VisibilityConverter}}">
                     <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.Capture}">
                         <ComboBox AutomationProperties.Name="{DynamicResource Settings.Capture}"
-                                  ItemsSource="{Binding CaptureMethods}" DisplayMemberPath="Label"
-                                  SelectedValuePath="Value" SelectedValue="{Binding Capture}" />
+                                  ItemsSource="{Binding CaptureMethods}" SelectedValuePath="Value" SelectedValue="{Binding Capture}" />
                     </HeaderedContentControl>
                     <TextBlock Margin="170,4,0,8" Style="{StaticResource Maba.Text.Caption}"
                                Text="{DynamicResource Settings.CaptureHint}" />
-                    <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.FitWindow}" IsChecked="{Binding FitWindow}" Margin="0,0,0,8" />
+                    <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.FitWindow}" local:NotedText.Note="{DynamicResource Settings.FitWindow.Note}" IsChecked="{Binding FitWindow}" Margin="0,0,0,8" />
 
                     <TextBlock Style="{StaticResource Maba.Text.Title}" HorizontalAlignment="Left"
                                Text="{DynamicResource Settings.Launch}" Margin="0,8,0,8" />
                     <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.SteamStartGame}" IsChecked="{Binding SteamStartGame}"
                               Margin="0,0,0,8" />
-                    <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.GameStartWait}">
-                        <ui:NumberBox AutomationProperties.Name="{DynamicResource Settings.GameStartWait}"
+                    <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.GameStartWait}" local:NotedText.Note="{DynamicResource Settings.GameStartWait.Note}">
+                        <ui:NumberBox AutomationProperties.Name="{DynamicResource Settings.GameStartWait}" AutomationProperties.HelpText="{DynamicResource Settings.GameStartWait.Note}"
                                       Minimum="10" Maximum="1800" Value="{Binding GameStartWaitSeconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       IsEnabled="{Binding SteamStartGame}" />
                     </HeaderedContentControl>
@@ -99,13 +112,11 @@
                                Text="{DynamicResource Settings.AdbSerialHint}" />
                     <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.Screencap}" Margin="0,0,0,8">
                         <ComboBox AutomationProperties.Name="{DynamicResource Settings.Screencap}"
-                                  ItemsSource="{Binding ScreencapMethods}" DisplayMemberPath="Label"
-                                  SelectedValuePath="Value" SelectedValue="{Binding AdbScreencap}" />
+                                  ItemsSource="{Binding ScreencapMethods}" SelectedValuePath="Value" SelectedValue="{Binding AdbScreencap}" />
                     </HeaderedContentControl>
                     <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.Touch}" Margin="0,0,0,8">
                         <ComboBox AutomationProperties.Name="{DynamicResource Settings.Touch}"
-                                  ItemsSource="{Binding TouchMethods}" DisplayMemberPath="Label"
-                                  SelectedValuePath="Value" SelectedValue="{Binding AdbTouch}" />
+                                  ItemsSource="{Binding TouchMethods}" SelectedValuePath="Value" SelectedValue="{Binding AdbTouch}" />
                     </HeaderedContentControl>
                     <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.MaaTouchPath}" Margin="0,0,0,8">
                         <ui:TextBox AutomationProperties.Name="{DynamicResource Settings.MaaTouchPath}"
@@ -133,15 +144,15 @@
                         </HeaderedContentControl>
                         <TextBlock Margin="170,4,0,8" Style="{StaticResource Maba.Text.Caption}"
                                    Text="{DynamicResource Settings.EmulatorPathHint}" />
-                        <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.EmulatorBootWait}" Margin="0,0,0,8">
-                            <ui:NumberBox AutomationProperties.Name="{DynamicResource Settings.EmulatorBootWait}"
+                        <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.EmulatorBootWait}" local:NotedText.Note="{DynamicResource Settings.EmulatorBootWait.Note}" Margin="0,0,0,8">
+                            <ui:NumberBox AutomationProperties.Name="{DynamicResource Settings.EmulatorBootWait}" AutomationProperties.HelpText="{DynamicResource Settings.EmulatorBootWait.Note}"
                                           Minimum="10" Maximum="1800" Value="{Binding EmulatorBootWaitSeconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         </HeaderedContentControl>
                     </StackPanel>
                     <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.StartGame}" IsChecked="{Binding StartGame}"
                               Margin="0,0,0,8" />
-                    <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.GameStartWait}">
-                        <ui:NumberBox AutomationProperties.Name="{DynamicResource Settings.GameStartWait}"
+                    <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.GameStartWait}" local:NotedText.Note="{DynamicResource Settings.GameStartWait.Note}">
+                        <ui:NumberBox AutomationProperties.Name="{DynamicResource Settings.GameStartWait}" AutomationProperties.HelpText="{DynamicResource Settings.GameStartWait.Note}"
                                       Minimum="10" Maximum="1800" Value="{Binding GameStartWaitSeconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       IsEnabled="{Binding StartGame}" />
                     </HeaderedContentControl>
@@ -149,7 +160,7 @@
                                Text="{DynamicResource Settings.StartWaitHint}" />
                     <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.CloseGameAfter}" IsChecked="{Binding CloseGameAfter}"
                               Margin="0,0,0,8" />
-                    <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.CloseEmulatorAfter}" IsChecked="{Binding CloseEmulatorAfter}"
+                    <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.CloseEmulatorAfter}" local:NotedText.Note="{DynamicResource Settings.CloseEmulatorAfter.Note}" IsChecked="{Binding CloseEmulatorAfter}"
                               Margin="0,0,0,4" />
                     <TextBlock Margin="0,0,0,8" Style="{StaticResource Maba.Text.Caption}"
                                Text="{DynamicResource Settings.LaunchHint}" />
@@ -162,8 +173,7 @@
                 <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.NotifyOnFinish}" IsChecked="{Binding NotifyOnFinish}" Margin="0,0,0,8" />
                 <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.AfterRun}" Margin="0,0,0,4">
                     <ComboBox AutomationProperties.Name="{DynamicResource Settings.AfterRun}"
-                              ItemsSource="{Binding AfterRunActions}" DisplayMemberPath="Label"
-                              SelectedValuePath="Value" SelectedValue="{Binding AfterRun}" />
+                              ItemsSource="{Binding AfterRunActions}" SelectedValuePath="Value" SelectedValue="{Binding AfterRun}" />
                 </HeaderedContentControl>
                 <TextBlock Margin="170,0,0,12" Style="{StaticResource Maba.Text.Caption}"
                            Text="{Binding AfterRunHint}" />
@@ -173,11 +183,10 @@
                 <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.CheckUpdates}" IsChecked="{Binding CheckUpdates}" Margin="0,0,0,8" />
                 <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.ProgramUpdate}" Margin="0,0,0,8" Visibility="{Binding ProgramUpdatesSupported, Converter={StaticResource Boolean2VisibilityConverter}}">
                     <ComboBox AutomationProperties.Name="{DynamicResource Settings.ProgramUpdate}"
-                              ItemsSource="{Binding ProgramUpdateModes}" DisplayMemberPath="Label"
-                              SelectedValuePath="Value" SelectedValue="{Binding ProgramUpdateMode}" />
+                              ItemsSource="{Binding ProgramUpdateModes}" SelectedValuePath="Value" SelectedValue="{Binding ProgramUpdateMode}" />
                 </HeaderedContentControl>
                 <StackPanel Visibility="{Binding ResourceUpdatesSupported, Converter={StaticResource Boolean2VisibilityConverter}}">
-                    <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.AutoUpdateResources}" IsChecked="{Binding AutoUpdateResources}" Margin="0,0,0,4" />
+                    <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.AutoUpdateResources}" local:NotedText.Note="{DynamicResource Settings.AutoUpdateResources.Note}" IsChecked="{Binding AutoUpdateResources}" Margin="0,0,0,4" />
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <Button Content="{DynamicResource Settings.CheckResources}"
                                     Command="{Binding UpdateResourcesCommand}" />
@@ -185,7 +194,7 @@
                                    Text="{Binding ResourceVersion}" />
                     </StackPanel>
                 </StackPanel>
-                <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.Ocr}" IsChecked="{Binding OcrEnabled}" Margin="0,4,0,8" />
+                <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.Ocr}" local:NotedText.Note="{DynamicResource Settings.Ocr.Note}" IsChecked="{Binding OcrEnabled}" Margin="0,4,0,8" />
                 <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.DataRoot}" Margin="0,0,0,8">
                     <ui:TextBox AutomationProperties.Name="{DynamicResource Settings.DataRoot}"
                                 Text="{Binding DataRoot, UpdateSourceTrigger=LostFocus}" />
@@ -195,21 +204,20 @@
 
                 <TextBlock Style="{StaticResource Maba.Text.Title}" HorizontalAlignment="Left"
                            Text="{DynamicResource Settings.Schedule}" Margin="0,0,0,8" />
-                <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.ScheduleEnabled}" IsChecked="{Binding ScheduleEnabled}"
+                <CheckBox HorizontalAlignment="Left" Content="{DynamicResource Settings.ScheduleEnabled}" local:NotedText.Note="{DynamicResource Settings.ScheduleEnabled.Note}" IsChecked="{Binding ScheduleEnabled}"
                           Margin="0,0,0,8" />
                 <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.ScheduleMode}" Margin="0,0,0,8">
                     <ComboBox AutomationProperties.Name="{DynamicResource Settings.ScheduleMode}"
-                              ItemsSource="{Binding ScheduleModes}" DisplayMemberPath="Label"
-                              SelectedValuePath="Value" SelectedValue="{Binding ScheduleMode}" />
+                              ItemsSource="{Binding ScheduleModes}" SelectedValuePath="Value" SelectedValue="{Binding ScheduleMode}" />
                 </HeaderedContentControl>
                 <StackPanel Visibility="{Binding IsClockSchedule, Converter={StaticResource Boolean2VisibilityConverter}}">
-                    <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.ClockTime}" Margin="0,0,0,4">
+                    <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.ClockTime}" local:NotedText.Note="{DynamicResource Settings.ClockTime.Note}" Margin="0,0,0,4">
                         <StackPanel Orientation="Horizontal">
                             <ComboBox Width="76" ItemsSource="{Binding Hours}" SelectedIndex="{Binding ScheduleHour}"
-                                      AutomationProperties.Name="{DynamicResource Settings.ClockHour}" />
+                                      AutomationProperties.Name="{DynamicResource Settings.ClockHour}" AutomationProperties.HelpText="{DynamicResource Settings.ClockTime.Note}" />
                             <TextBlock Margin="6,0" VerticalAlignment="Center" Text=":" />
                             <ComboBox Width="76" ItemsSource="{Binding Minutes}" SelectedIndex="{Binding ScheduleMinute}"
-                                      AutomationProperties.Name="{DynamicResource Settings.ClockMinute}" />
+                                      AutomationProperties.Name="{DynamicResource Settings.ClockMinute}" AutomationProperties.HelpText="{DynamicResource Settings.ClockTime.Note}" />
                         </StackPanel>
                     </HeaderedContentControl>
                     <TextBlock Margin="170,0,0,8" Style="{StaticResource Maba.Text.Caption}"
@@ -218,19 +226,19 @@
                                Text="{Binding ScheduleWarning}"
                                Visibility="{Binding ScheduleWarning, Converter={StaticResource String2VisibilityConverter}}" />
                 </StackPanel>
-                <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.ResetTime}" Margin="0,0,0,8">
+                <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.ResetTime}" local:NotedText.Note="{DynamicResource Settings.ResetTime.Note}" Margin="0,0,0,8">
                     <StackPanel Orientation="Horizontal">
                         <ComboBox Width="76" ItemsSource="{Binding Hours}" SelectedIndex="{Binding ResetHourUtc}"
-                                  AutomationProperties.Name="{DynamicResource Settings.ResetHour}" />
+                                  AutomationProperties.Name="{DynamicResource Settings.ResetHour}" AutomationProperties.HelpText="{DynamicResource Settings.ResetTime.Note}" />
                         <TextBlock Margin="6,0" VerticalAlignment="Center" Text=":" />
                         <ComboBox Width="76" ItemsSource="{Binding Minutes}" SelectedIndex="{Binding ResetMinuteUtc}"
-                                  AutomationProperties.Name="{DynamicResource Settings.ResetMinute}" />
+                                  AutomationProperties.Name="{DynamicResource Settings.ResetMinute}" AutomationProperties.HelpText="{DynamicResource Settings.ResetTime.Note}" />
                         <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource Maba.Text.Caption}"
                                    Text="{Binding ResetLocalText}" />
                     </StackPanel>
                 </HeaderedContentControl>
-                <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.Delay}" Margin="0,0,0,8" Visibility="{Binding IsResetSchedule, Converter={StaticResource Boolean2VisibilityConverter}}">
-                    <ui:NumberBox AutomationProperties.Name="{DynamicResource Settings.Delay}"
+                <HeaderedContentControl Style="{StaticResource Maba.Field}" Header="{DynamicResource Settings.Delay}" local:NotedText.Note="{DynamicResource Settings.Delay.Note}" Margin="0,0,0,8" Visibility="{Binding IsResetSchedule, Converter={StaticResource Boolean2VisibilityConverter}}">
+                    <ui:NumberBox AutomationProperties.Name="{DynamicResource Settings.Delay}" AutomationProperties.HelpText="{DynamicResource Settings.Delay.Note}"
                                   Minimum="0" Maximum="600" Value="{Binding DelayMinutes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 </HeaderedContentControl>
                 <Border Height="8" />

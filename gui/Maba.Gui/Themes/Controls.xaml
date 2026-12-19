@@ -9,7 +9,8 @@
      seam between fill and outline. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:views="clr-namespace:Maba.Gui.Views">
 
     <!-- Keyboard focus: a 2 px accent ring with a 2 px gap. FocusVisualStyle of every control style here. -->
     <Style x:Key="Maba.Focus" TargetType="Control">
@@ -257,7 +258,7 @@
 
     <!-- A field with its label: the label in a column of 170 px at the left (the hints under the
          fields are indented by the same), the field beside it. The field itself carries the label's text
-         as its name for a screen reader. -->
+         as its name for a screen reader. NotedText.Note puts a note beside the label. -->
     <Style x:Key="Maba.Field" TargetType="HeaderedContentControl">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
@@ -269,8 +270,9 @@
                             <ColumnDefinition Width="170" />
                             <ColumnDefinition />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" TextWrapping="Wrap"
-                                   Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" />
+                        <views:NotedText Margin="0,0,8,0" VerticalAlignment="Center"
+                                         Label="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}"
+                                         Note="{Binding Path=(views:NotedText.Note), RelativeSource={RelativeSource TemplatedParent}}" />
                         <ContentPresenter Grid.Column="1" />
                     </Grid>
                 </ControlTemplate>

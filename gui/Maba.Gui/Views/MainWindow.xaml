@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors -->
-<!-- The window frame (docs/notes/gui-redesign.md, 5): the header with the tabs, the profile, the theme
-     button and the run buttons; the screen of the chosen tab; the status bar. The frame and the
+<!-- The window frame (docs/notes/gui-redesign.md, 5): the header with the tabs, the profile and
+     the run buttons; the screen of the chosen tab; the status bar. The frame and the
      title bar with the caption buttons are the UI library's; the header sits under the title bar. -->
 <ui:FluentWindow x:Class="Maba.Gui.Views.MainWindow"
            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -63,8 +63,10 @@
                 </TextBlock>
                 <TextBlock DockPanel.Dock="Right" Margin="0,0,16,0" Foreground="{DynamicResource Maba.Muted}"
                            Text="{Binding NextRunText}" />
-                <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis"
-                           AutomationProperties.LiveSetting="Polite" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis"
+                           AutomationProperties.LiveSetting="Polite" AutomationProperties.HelpText="{Binding StatusNote}" />
+                <TextBlock Margin="8,0,0,0" Foreground="{DynamicResource Maba.Muted}" TextTrimming="CharacterEllipsis"
+                           Text="{Binding StatusNote}" />
             </DockPanel>
         </Border>
 

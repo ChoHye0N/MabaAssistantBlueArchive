@@ -7,7 +7,7 @@ namespace Maba.Gui.ViewModels;
 
 // The texts of the tile "마지막 실행": the newest run record in a few figures. A value that was not
 // read is a dash, never a zero.
-public sealed record LastRunTile(string When, string Credits, string Pyroxene, string ApUsed, string Done, string Skipped, string Failed)
+public sealed record LastRunTile(string When, string Credits, string Pyroxene, string ApUsed, string ApNote, string Done, string Skipped, string Failed)
 {
     // null without a record. `text` is the string lookup, `local` the zone for the date.
     public static LastRunTile? From(RunRecord? run, Func<string, string?> text, TimeZoneInfo local)
@@ -24,7 +24,8 @@ public sealed record LastRunTile(string When, string Credits, string Pyroxene, s
             when,
             Format("Tile.Credits", Change(run, "credits", text)),
             Format("Tile.Pyroxene", Change(run, "pyroxene", text)),
-            Format(RunFigures.ApUsedOf(run) is { Total: not null, Partial: true } ? "Tile.ApPartial" : "Tile.ApUsed", ApNumber(run, text)),
+            Format("Tile.ApUsed", ApNumber(run, text)),
+            RunFigures.ApUsedOf(run) is { Total: not null, Partial: true } ? text("Tile.ApUsed.Note") ?? "" : "",
             Format("Tile.Done", Count("succeeded")),
             Format("Tile.Skipped", Count("skipped")),
             failed > 0 ? Format("Tile.Failed", failed) : "");

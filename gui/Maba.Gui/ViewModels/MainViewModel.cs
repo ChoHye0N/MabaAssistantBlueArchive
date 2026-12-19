@@ -17,7 +17,15 @@ public sealed record LogEntry(DateTime Time, string Level, string Message)
     public string TimeText => Time.ToString("HH:mm:ss");
 }
 
-public sealed record Choice(string Value, string Label);
+// One entry of a drop-down. `Note` stands beside the label, smaller and paler.
+public sealed record Choice(string Value, string Label, string Note = "")
+{
+    // The label and the note from the string table; a label without one has no note.
+    public static Choice Of(string value, string key) => new(value, Strings.Get(key), Strings.Note(key));
+
+    // What a screen reader says for the entry, and what typing in the drop-down looks for.
+    public override string ToString() => Label;
+}
 
 public partial class MainViewModel : ObservableObject, IDisposable
 {
@@ -177,7 +185,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     public IReadOnlyList<Choice> Controllers { get; } = new[]
     {
         new Choice("steam", Strings.Get("Settings.Controller.Steam")),
-        new Choice("adb", Strings.Get("Settings.Controller.Adb")),
+        Choice.Of("adb", "Settings.Controller.Adb"),
     };
     public IReadOnlyList<Choice> CaptureMethods { get; } = new[]
     {
@@ -186,7 +194,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     };
     public IReadOnlyList<Choice> ScreencapMethods { get; } = new[]
     {
-        new Choice("auto", Strings.Get("Settings.Auto")),
+        Choice.Of("auto", "Settings.Auto"),
         new Choice("raw", "Raw"),
         new Choice("encode", "PNG"),
     };
@@ -198,7 +206,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     // Language names are written in their own language, so they read the same in every UI language.
     public IReadOnlyList<Choice> UiLanguageChoices { get; } = new[]
     {
-        new Choice("", Strings.Get("Settings.UiLanguage.Auto")),
+        Choice.Of("", "Settings.UiLanguage.Auto"),
         new Choice("ko", "한국어"),
         new Choice("en", "English"),
     };
@@ -325,6 +333,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private bool _isRunning;
 
     [ObservableProperty] private string _statusText = "";
+    [ObservableProperty] private string _statusNote = "";     // beside it, paler: where to look
     [ObservableProperty] private string _nextRunText = "";
     [ObservableProperty] private string _coreVersion = "";
     [ObservableProperty] private bool _coreAvailable;
@@ -571,7 +580,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
                                       or BadImageFormatException)
         {
             CoreAvailable = false;
-            StatusText = Strings.Get("Status.CoreMissing");
+            ShowStatus("Status.CoreMissing");
             AddLog("error", e.Message);
             ShowTasks(Array.Empty<CoreTask>());
             return;
@@ -582,11 +591,17 @@ public partial class MainViewModel : ObservableObject, IDisposable
         var error = _core.LastError;
         if (!string.IsNullOrEmpty(error))
         {
-            StatusText = Strings.Get("Status.DataError");
+            ShowStatus("Status.DataError");
             AddLog("error", error);
         }
         ShowTasks(_core.GetTasks());
-        if (string.IsNullOrEmpty(error)) StatusText = Strings.Get("Status.Ready");
+        if (string.IsNullOrEmpty(error)) ShowStatus("Status.Ready");
+    }
+
+    private void ShowStatus(string key)
+    {
+        StatusText = Strings.Get(key);
+        StatusNote = Strings.Note(key);
     }
 
     // The tasks Core reported, in the data's order.
@@ -760,6 +775,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 break;
             case nameof(IsRunning):
             case nameof(StatusText):
+            case nameof(StatusNote):
             case nameof(NextRunText):
             case nameof(CoreVersion):
             case nameof(ResourceText):
@@ -891,10 +907,10 @@ public partial class MainViewModel : ObservableObject, IDisposable
         var args = ConnectArgs();
         var key = args.ToJsonString();
         if (_connected && key == _connectedWith) return true;
-        StatusText = Strings.Get("Status.Connecting");
+        ShowStatus("Status.Connecting");
         if (!_core.Connect(args))
         {
-            StatusText = Strings.Get("Status.ConnectFailed");
+            ShowStatus("Status.ConnectFailed");
             AddLog("error", _core.LastError);
             _connected = false;
             return false;
@@ -922,14 +938,14 @@ public partial class MainViewModel : ObservableObject, IDisposable
         foreach (var t in AllTasks.Where(t => t.IsSelected && t.HasSettings)) settings[t.Id] = t.SettingsJson();
         if (!_core.Start(selected, settings, prepare, RetryFailed))
         {
-            StatusText = Strings.Get("Status.StartFailed");
+            ShowStatus("Status.StartFailed");
             AddLog("error", _core.LastError);
             return;
         }
         _runIsScheduled = scheduled;
         BeginRunRecord(scheduled, DateTimeOffset.UtcNow);
         IsRunning = true;
-        StatusText = Strings.Get(scheduled ? "Status.RunningScheduled" : "Status.Running");
+        ShowStatus(scheduled ? "Status.RunningScheduled" : "Status.Running");
         // Core events reach this thread through the dispatcher, after this method: none is missed.
         OpenRunLog(selected);
     }
@@ -984,7 +1000,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(IsRunning))]
     private void Stop()
     {
-        if (_core?.Stop() == true) StatusText = Strings.Get("Status.Stopping");
+        if (_core?.Stop() == true) ShowStatus("Status.Stopping");
     }
 
     private bool CanRefreshDevices() => CoreAvailable && !IsRunning;
@@ -1045,6 +1061,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
         {
             StatusText = e.Message;
+            StatusNote = "";
         }
         LoadAccounts();
     }
@@ -1083,7 +1100,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 var cancelled = e["cancelled"]?.GetValue<bool>() ?? false;
                 var error = e["error"]?.GetValue<string>() ?? "";
                 if (!string.IsNullOrEmpty(error)) AddLog("error", error);
-                StatusText = Strings.Get(cancelled ? "Status.Cancelled" : ok ? "Status.Finished" : "Status.FinishedWithErrors");
+                ShowStatus(cancelled ? "Status.Cancelled" : ok ? "Status.Finished" : "Status.FinishedWithErrors");
                 // The record of this run: also for a stopped run and one that ended with an error.
                 var record = _recorder?.Finish(DateTimeOffset.UtcNow, cancelled, error);
                 _recorder = null;

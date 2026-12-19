@@ -13,5 +13,9 @@ public static class Strings
     // null when no table has the key: for texts that are optional (a hint, a group title).
     public static string? Find(string key) => Application.Current?.TryFindResource(key) as string;
 
+    // The note of a label: the text under its key with ".Note", empty when there is none. It is drawn beside
+    // the label, smaller and paler (Views/NotedText.cs).
+    public static string Note(string key) => Find(key + ".Note") ?? "";
+
     public static string Format(string key, params object[] args) => string.Format(Get(key), args);
 }

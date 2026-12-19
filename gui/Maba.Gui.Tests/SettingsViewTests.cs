@@ -112,9 +112,9 @@ public static class SettingsViewTests
         T.Check(names.Count == 1 && Look.Drawn(names[0]));
 
         // A plain row: the label at the left, its control beside it, the hint with the label.
-        var label = Look.All<TextBlock>(view).First(b => Look.Says(b).StartsWith("여러 개일 때", StringComparison.Ordinal));
+        var label = Look.All<NotedText>(view).First(b => b.Label == "여러 개일 때");
         var bar = Segments<RadioButton>(view, "여러 개일 때")[0];
-        T.Check(Look.Says(label).Contains("도움말", StringComparison.Ordinal));
+        T.Check(label.Note == "도움말" && AutomationProperties.GetHelpText(bar) == "도움말");
         T.Check(Look.Box(label, view).Right <= Look.Box(bar, view).Left);
         T.Check(Look.Box(label, view).Top < Look.Box(bar, view).Bottom && Look.Box(bar, view).Top < Look.Box(label, view).Bottom);
         T.Check(!Look.All<SequencePanel>(view).Any(p => p.Children.Count > 0) && !Look.All<LiveRegion>(view).Any(Look.Drawn));
@@ -439,9 +439,9 @@ public static class SettingsViewTests
         T.Check(string.Join("|", switches.Select(Name)) == "일괄 소탕|남은 AP 소탕" && switches.All(s => s.IsChecked == true && Look.Drawn(s)));
 
         // The rows: label with its hint, the control under it; the block's switch is not a row.
-        var label = Look.All<TextBlock>(batch).First(b => Look.Says(b).StartsWith("프리셋", StringComparison.Ordinal));
+        var label = Look.All<NotedText>(batch).First(b => b.Label == "프리셋");
         var presets = Segments<ToggleButton>(batch, "프리셋");
-        T.Check(Look.Says(label).Contains("게임 화면 왼쪽부터 센 번호", StringComparison.Ordinal) && presets.Count == 7);
+        T.Check(label.Note == "게임 화면 왼쪽부터 센 번호" && presets.Count == 7);
         T.Check(Look.Box(label, view).Bottom <= Look.Box(presets[0], view).Top);
         T.Check(Segments<RadioButton>(batch, "여러 개일 때").Count == 2 && Segments<RadioButton>(batch, "단계별 횟수").Count == 4 &&
                 Segments<RadioButton>(batch, "실행 조건").Count == 2 && Segments<RadioButton>(sweep, "횟수").Count == 2 &&

@@ -22,7 +22,7 @@ public static class LastRunTileTests
         ["Tile.Credits"] = "{0} 크레딧",
         ["Tile.Pyroxene"] = "{0} 청휘석",
         ["Tile.ApUsed"] = "{0} AP 사용",
-        ["Tile.ApPartial"] = "{0} AP 사용 (일부만 읽음)",
+        ["Tile.ApUsed.Note"] = "일부만 읽음",
         ["Tile.Done"] = "{0} 완료",
         ["Tile.Skipped"] = "{0} 건너뜀",
         ["Tile.Failed"] = "{0} 실패",
@@ -74,11 +74,11 @@ public static class LastRunTileTests
         T.Check(tile.Skipped == "0 건너뜀");
 
         run.ApUsed = new() { ["a"] = 290, ["b"] = null };
-        T.Check(Tile(run).ApUsed == "290 AP 사용 (일부만 읽음)");
+        T.Check(Tile(run) is { ApUsed: "290 AP 사용", ApNote: "일부만 읽음" });
         run.ApUsed = new() { ["b"] = null };            // no number at all: a dash, not a zero
-        T.Check(Tile(run).ApUsed == "– AP 사용");
+        T.Check(Tile(run) is { ApUsed: "– AP 사용", ApNote: "" });
         run.ApUsed = new() { ["a"] = 0 };               // spent nothing is a number
-        T.Check(Tile(run).ApUsed == "0 AP 사용");
+        T.Check(Tile(run) is { ApUsed: "0 AP 사용", ApNote: "" });
     }
 
     [TestCase]

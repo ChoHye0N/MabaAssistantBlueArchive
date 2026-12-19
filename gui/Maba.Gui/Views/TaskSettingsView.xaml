@@ -43,7 +43,8 @@
 
         <!-- One of several. A segment is named with its setting ("횟수: 최대"). -->
         <DataTemplate x:Key="Segment.One" DataType="{x:Type vm:SegmentItem}">
-            <RadioButton Style="{StaticResource Maba.Segment.Single}" Content="{Binding Label}" IsChecked="{Binding IsOn}">
+            <RadioButton Style="{StaticResource Maba.Segment.Single}" Content="{Binding Label}" IsChecked="{Binding IsOn}"
+                          AutomationProperties.HelpText="{Binding DataContext.Hint, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
                 <AutomationProperties.Name>
                     <MultiBinding StringFormat="{}{0}: {1}">
                         <Binding Path="DataContext.Label" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
@@ -56,7 +57,8 @@
         <!-- Any number of several, for short choices such as numbers. -->
         <DataTemplate x:Key="Segment.Any" DataType="{x:Type vm:SegmentItem}">
             <ToggleButton Style="{StaticResource Maba.Segment.Multi}" MinWidth="36" Padding="8,0"
-                          Content="{Binding Label}" IsChecked="{Binding IsOn}">
+                          Content="{Binding Label}" IsChecked="{Binding IsOn}"
+                          AutomationProperties.HelpText="{Binding DataContext.Hint, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
                 <AutomationProperties.Name>
                     <MultiBinding StringFormat="{}{0}: {1}">
                         <Binding Path="DataContext.Label" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
@@ -69,7 +71,8 @@
         <!-- One button of a check list. -->
         <DataTemplate x:Key="Segment.Button" DataType="{x:Type vm:SegmentItem}">
             <ToggleButton Margin="0,3,6,3" Content="{Binding Label}"
-                          IsChecked="{Binding IsOn}">
+                          IsChecked="{Binding IsOn}"
+                          AutomationProperties.HelpText="{Binding DataContext.Hint, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
                 <AutomationProperties.Name>
                     <MultiBinding StringFormat="{}{0}: {1}">
                         <Binding Path="DataContext.Label" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
@@ -89,7 +92,7 @@
         <!-- One template per kind of control (SettingControl). -->
         <DataTemplate x:Key="SettingControl.Switch" DataType="{x:Type vm:SettingItemViewModel}">
             <CheckBox Style="{StaticResource Maba.Switch}" HorizontalAlignment="Left" IsChecked="{Binding BoolValue}"
-                      AutomationProperties.Name="{Binding Label}" />
+                      AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Hint}" />
         </DataTemplate>
         <!-- Stands in the header of its block, never in a row. -->
         <DataTemplate x:Key="SettingControl.GroupSwitch" DataType="{x:Type vm:SettingItemViewModel}" />
@@ -111,19 +114,19 @@
                                   ContentTemplate="{StaticResource Bar.One}" />
                 <ui:NumberBox Value="{Binding CustomValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="1"
                               Maximum="{Binding Max}" Width="134" VerticalAlignment="Center"
-                              AutomationProperties.Name="{Binding Label}"
+                              AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Hint}"
                               Visibility="{Binding IsCustom, Converter={StaticResource Boolean2VisibilityConverter}}" />
             </WrapPanel>
         </DataTemplate>
         <DataTemplate x:Key="SettingControl.Number" DataType="{x:Type vm:SettingItemViewModel}">
             <ui:NumberBox Value="{Binding IntValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="{Binding Min}"
                           Maximum="{Binding Max}" Width="134" HorizontalAlignment="Left"
-                          AutomationProperties.Name="{Binding Label}" />
+                          AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Hint}" />
         </DataTemplate>
         <DataTemplate x:Key="SettingControl.DropDown" DataType="{x:Type vm:SettingItemViewModel}">
             <ComboBox ItemsSource="{Binding ChoiceItems}" DisplayMemberPath="Label" SelectedValuePath="Value"
                       SelectedValue="{Binding ChoiceValue}" Width="180" HorizontalAlignment="Left"
-                      AutomationProperties.Name="{Binding Label}" />
+                      AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Hint}" />
         </DataTemplate>
         <DataTemplate x:Key="SettingControl.ListSegments" DataType="{x:Type vm:SettingItemViewModel}">
             <Border Style="{StaticResource Maba.Segmented}">
@@ -137,15 +140,15 @@
         </DataTemplate>
         <DataTemplate x:Key="SettingControl.ListText" DataType="{x:Type vm:SettingItemViewModel}">
             <ui:TextBox Text="{Binding ListText, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding ListHint}"
-                        ToolTip="{Binding ListHint}" AutomationProperties.Name="{Binding Label}" />
+                        ToolTip="{Binding ListHint}" AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Hint}" />
         </DataTemplate>
 
         <!-- A plain row: label and control side by side, with a line under them so they read as a pair. -->
         <DataTemplate x:Key="Row.Plain" DataType="{x:Type vm:SettingItemViewModel}">
             <Border BorderBrush="{DynamicResource Maba.Line}" BorderThickness="0,0,0,1" Padding="0,8">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Left" Width="240" VerticalAlignment="Center" Margin="0,0,12,0"
-                               TextWrapping="Wrap"><Run Text="{Binding Label, Mode=OneWay}" /><Run Text="  " /><Run FontSize="{DynamicResource Maba.Size.Caption}" Foreground="{DynamicResource Maba.Muted}" Text="{Binding Hint, Mode=OneWay}" /></TextBlock>
+                    <local:NotedText DockPanel.Dock="Left" Width="240" VerticalAlignment="Center" Margin="0,0,12,0"
+                                     Label="{Binding Label}" Note="{Binding Hint}" />
                     <ContentPresenter VerticalAlignment="Center" Content="{Binding}"
                                       ContentTemplateSelector="{StaticResource ControlTemplates}" />
                 </DockPanel>
@@ -155,7 +158,7 @@
         <!-- A row of a block: the label with its hint, the control under it. -->
         <DataTemplate x:Key="Row.Block" DataType="{x:Type vm:SettingItemViewModel}">
             <StackPanel Margin="0,12,0,0">
-                <TextBlock Margin="0,0,0,6" TextWrapping="Wrap"><Run Text="{Binding Label, Mode=OneWay}" /><Run Text="  " /><Run FontSize="{DynamicResource Maba.Size.Caption}" Foreground="{DynamicResource Maba.Muted}" Text="{Binding Hint, Mode=OneWay}" /></TextBlock>
+                <local:NotedText Margin="0,0,0,6" Label="{Binding Label}" Note="{Binding Hint}" />
                 <ContentPresenter Content="{Binding}" ContentTemplateSelector="{StaticResource ControlTemplates}" />
             </StackPanel>
         </DataTemplate>

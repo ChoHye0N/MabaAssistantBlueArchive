@@ -5,7 +5,9 @@
 
 Compares every gui/Maba.Gui/Resources/Strings.<lang>.xaml with the Korean baseline
 (Strings.ko.xaml): missing keys, keys the baseline does not have, duplicate keys, empty texts
-and format placeholders ({0}, {1}, ...) that differ from the baseline.
+and format placeholders ({0}, {1}, ...) that differ from the baseline. A label has no parentheses: what
+explains it is a note of its own, "<key>.Note" ("SettingHint.<task>.<key>" for a setting of a task),
+which the GUI draws beside the label, smaller and paler.
 
   python tools/check_ui_strings.py          # report; exit 1 on any problem
 
@@ -21,6 +23,8 @@ from typing import Dict, List, Tuple
 
 BASELINE = "ko"
 XAML_NS = "{http://schemas.microsoft.com/winfx/2006/xaml}"
+# Texts that are sentences or data and not labels: they may have parentheses.
+SENTENCE = re.compile(r"Hint$|^Log\.|^Account\.DeleteQuestion$|^Tile\.Partial$|^Calendar\.DayShort$|^Setting\.ListExample$")
 PLACEHOLDER = re.compile(r"(?<!\{)\{(\d+)(?:[,:][^}]*)?\}(?!\})")
 
 
@@ -43,6 +47,16 @@ def placeholders(text: str) -> List[str]:
     return sorted(set(PLACEHOLDER.findall(text)))
 
 
+def note_key(key: str) -> str:
+    return "SettingHint." + key[len("Setting."):] if key.startswith("Setting.") else key + ".Note"
+
+
+def noted(name: str, texts: Dict[str, str]) -> List[str]:
+    """Labels that carry a note in parentheses."""
+    return [f"{name}: {k} has parentheses: put the note in {note_key(k)}"
+            for k, v in texts.items() if "(" in v and not SENTENCE.search(k)]
+
+
 def check(resources: Path) -> List[str]:
     """Problems found in the string tables under `resources` (empty when all are fine)."""
     problems: List[str] = []
@@ -50,12 +64,14 @@ def check(resources: Path) -> List[str]:
     base, dup = load(base_path)
     problems += [f"{base_path.name}: duplicate key {k}" for k in dup]
     problems += [f"{base_path.name}: empty text for {k}" for k, v in base.items() if not v.strip()]
+    problems += noted(base_path.name, base)
     for path in sorted(resources.glob("Strings.*.xaml")):
         if path == base_path:
             continue
         texts, dup = load(path)
         name = path.name
         problems += [f"{name}: duplicate key {k}" for k in dup]
+        problems += noted(name, texts)
         problems += [f"{name}: missing key {k}" for k in base if k not in texts]
         problems += [f"{name}: key {k} is not in {base_path.name}" for k in texts if k not in base]
         for k, v in texts.items():
