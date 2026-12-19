@@ -98,6 +98,8 @@
     <sys:String x:Key="TaskInfo.mission_claim_all">Claims all daily task rewards.</sys:String>
     <sys:String x:Key="TaskInfo.account_info">Records nickname, level, AP, credits and pyroxene on this PC when a run ends. With this step or Read resources switched off, the run shows no change of resources.</sys:String>
     <sys:String x:Key="TaskWarn.buy_ap">Spends pyroxene.</sys:String>
+    <sys:String x:Key="Tasks.SummaryCaption">Settings summary</sys:String>
+    <sys:String x:Key="Tasks.SummaryNone">With these settings the task does nothing.</sys:String>
     <sys:String x:Key="Tasks.Settings">Settings</sys:String>
     <sys:String x:Key="Task.NotImplemented">Not implemented yet</sys:String>
     <!-- Display names by task id (tasks/*.json); a missing id falls back to the task's own name. -->
@@ -160,6 +162,9 @@
     <sys:String x:Key="Setting.scrimmage.only_campaign">Run only during a campaign</sys:String>
     <sys:String x:Key="Setting.spend_mission.sweep_runs">Sweeps per stage (0 = max)</sys:String>
     <sys:String x:Key="Setting.spend_mission.stage">Stage to sweep</sys:String>
+    <sys:String x:Key="Setting.Max">Max</sys:String>
+    <sys:String x:Key="Setting.Custom">Custom</sys:String>
+    <sys:String x:Key="Setting.TimesFormat">{0}×</sys:String>
     <sys:String x:Key="Setting.ListExample">Names as shown in the game, e.g. Aru, Hina (Swimsuit)</sys:String>
     <sys:String x:Key="Setting.tactical_challenge.claim_rewards">Claim rewards</sys:String>
     <sys:String x:Key="Setting.tactical_challenge.matches">Matches</sys:String>

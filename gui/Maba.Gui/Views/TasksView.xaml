@@ -6,6 +6,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:Maba.Gui.ViewModels"
+             xmlns:local="clr-namespace:Maba.Gui.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
@@ -233,55 +234,8 @@
                             </DockPanel>
                         </Border>
 
-                        <TextBlock Margin="0,18,0,4" Style="{StaticResource Maba.Text.Heading}" Text="{DynamicResource Tasks.Settings}" />
-                        <TextBlock Style="{StaticResource Maba.Text.Muted}" Text="{DynamicResource Tasks.NoSettings}"
-                                   Visibility="{Binding HasSettings, Converter={StaticResource Boolean2VisibilityReConverter}}" />
-                        <ItemsControl ItemsSource="{Binding Settings}" Margin="0,4,0,0" IsTabStop="False"
-                                      IsEnabled="{Binding DataContext.IsRunning, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Boolean2BooleanReConverter}}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:SettingItemViewModel}">
-                                    <!-- One row per setting, with a line under it so label and control read as a pair. -->
-                                    <Border BorderBrush="{DynamicResource Maba.Line}" BorderThickness="0,0,0,1" Padding="0,8">
-                                        <DockPanel>
-                                            <TextBlock DockPanel.Dock="Left" Width="240" VerticalAlignment="Center" Margin="0,0,12,0"
-                                                       TextWrapping="Wrap" Text="{Binding Label}" />
-                                            <Grid>
-                                                <CheckBox IsChecked="{Binding BoolValue}" HorizontalAlignment="Left"
-                                                          AutomationProperties.Name="{Binding Label}"
-                                                          Visibility="{Binding IsBool, Converter={StaticResource Boolean2VisibilityConverter}}" />
-                                                <ui:NumberBox Value="{Binding IntValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                              Minimum="{Binding Min}" Maximum="{Binding Max}" Width="134" HorizontalAlignment="Left"
-                                                              AutomationProperties.Name="{Binding Label}"
-                                                              Visibility="{Binding IsInt, Converter={StaticResource Boolean2VisibilityConverter}}" />
-                                                <ComboBox ItemsSource="{Binding ChoiceItems}" DisplayMemberPath="Label"
-                                                          SelectedValuePath="Value" SelectedValue="{Binding ChoiceValue}"
-                                                          Width="180" HorizontalAlignment="Left"
-                                                          AutomationProperties.Name="{Binding Label}"
-                                                          Visibility="{Binding IsChoice, Converter={StaticResource Boolean2VisibilityConverter}}" />
-                                                <ItemsControl ItemsSource="{Binding Items}" IsTabStop="False"
-                                                              Visibility="{Binding IsChecklist, Converter={StaticResource Boolean2VisibilityConverter}}">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate DataType="{x:Type vm:ChecklistItem}">
-                                                            <!-- The cell keeps the columns aligned; only the box and its label take the click. -->
-                                                            <Border MinWidth="150" Margin="0,0,12,4">
-                                                                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" HorizontalAlignment="Left" />
-                                                            </Border>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                <ui:TextBox Text="{Binding ListText, UpdateSourceTrigger=LostFocus}"
-                                                            PlaceholderText="{Binding ListHint}" ToolTip="{Binding ListHint}"
-                                                            AutomationProperties.Name="{Binding Label}"
-                                                            Visibility="{Binding IsList, Converter={StaticResource Boolean2VisibilityConverter}}" />
-                                            </Grid>
-                                        </DockPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <!-- The summary line and the settings; locked while a run is going. -->
+                        <local:TaskSettingsView IsEnabled="{Binding DataContext.IsRunning, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Boolean2BooleanReConverter}}" />
 
                         <TextBlock Margin="0,18,0,4" Style="{StaticResource Maba.Text.Heading}" Text="{DynamicResource Tasks.LastResult}" />
                         <TextBlock TextWrapping="Wrap" Text="{Binding StatusText}"

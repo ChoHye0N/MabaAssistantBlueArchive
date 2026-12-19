@@ -98,6 +98,8 @@
     <sys:String x:Key="TaskInfo.mission_claim_all">일일 미션 보상을 모두 받습니다.</sys:String>
     <sys:String x:Key="TaskInfo.account_info">실행을 마칠 때 닉네임, 레벨, AP, 크레딧, 청휘석을 이 PC에 기록합니다. 이 단계나 재화 읽기를 끄면 그 실행의 재화 변화가 표시되지 않습니다.</sys:String>
     <sys:String x:Key="TaskWarn.buy_ap">청휘석을 사용합니다.</sys:String>
+    <sys:String x:Key="Tasks.SummaryCaption">설정 요약</sys:String>
+    <sys:String x:Key="Tasks.SummaryNone">지금 설정으로는 아무것도 하지 않습니다.</sys:String>
     <sys:String x:Key="Tasks.Settings">설정</sys:String>
     <sys:String x:Key="Task.NotImplemented">아직 구현되지 않음</sys:String>
     <!-- Display names by task id (tasks/*.json); a missing id falls back to the task's own name. -->
@@ -160,6 +162,9 @@
     <sys:String x:Key="Setting.scrimmage.only_campaign">캠페인 중에만 실행</sys:String>
     <sys:String x:Key="Setting.spend_mission.sweep_runs">소탕 횟수 (0 = 최대)</sys:String>
     <sys:String x:Key="Setting.spend_mission.stage">소탕 단계</sys:String>
+    <sys:String x:Key="Setting.Max">최대</sys:String>
+    <sys:String x:Key="Setting.Custom">직접 입력</sys:String>
+    <sys:String x:Key="Setting.TimesFormat">{0}회</sys:String>
     <sys:String x:Key="Setting.ListExample">예: 아루, 히나(수영복)</sys:String>
     <sys:String x:Key="Setting.tactical_challenge.claim_rewards">보상 받기</sys:String>
     <sys:String x:Key="Setting.tactical_challenge.matches">대전 횟수</sys:String>

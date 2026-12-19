@@ -212,18 +212,10 @@ public static class RunOrderTests
         T.Check(model.LastTasks[0].ShortStatus == Strings.Get("Status.succeeded"));
     }
 
-    private static IEnumerable<T> All<T>(DependencyObject root) where T : DependencyObject
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); ++i)
-        {
-            var child = VisualTreeHelper.GetChild(root, i);
-            if (child is T hit) yield return hit;
-            foreach (var deeper in All<T>(child)) yield return deeper;
-        }
-    }
+    private static IEnumerable<T> All<T>(DependencyObject root) where T : DependencyObject => Look.All<T>(root);
 
     // The tasks screen laid out with the five tasks; its rows from top to bottom.
-    private static (TasksView View, List<ListBoxItem> Rows) Screen(MainViewModel model)
+    internal static (TasksView View, List<ListBoxItem> Rows) Screen(MainViewModel model)
     {
         var view = new TasksView { DataContext = model };
         view.Measure(new Size(936, 480));
@@ -234,8 +226,7 @@ public static class RunOrderTests
 
     private static TaskItemViewModel Task(ListBoxItem row) => (TaskItemViewModel)row.DataContext;
 
-    // Drawn in the row: a collapsed element has no size.
-    private static bool Drawn(FrameworkElement? element) => element is { ActualWidth: > 0, ActualHeight: > 0 };
+    private static bool Drawn(FrameworkElement? element) => Look.Drawn(element);
 
     private static System.Windows.Shapes.Path Node(ListBoxItem row) =>
         All<System.Windows.Shapes.Path>(row).Last(p => p.Width == 14 && p.StrokeThickness == 2);

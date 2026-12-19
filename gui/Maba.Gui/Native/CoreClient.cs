@@ -11,12 +11,21 @@ public sealed record CoreTask(string Id, string Name, IReadOnlyList<string> Afte
 {
     // "first" or "last" when the task stands at that end of every run (`pin` in its file), "" otherwise.
     public string Pin { get; init; } = "";
+    // The setting groups run in the order they are written: the screen numbers them.
+    public bool GroupSequence { get; init; }
 }
 
 // A task setting declared in tasks/<id>.json (type: bool, int, choice, list).
 public sealed record CoreSetting(string Key, string Type, JsonNode? Default, int? Min, int? Max,
                                  IReadOnlyList<string> Choices, string Description, string Ui,
-                                 IReadOnlyDictionary<string, string> Labels);
+                                 IReadOnlyDictionary<string, string> Labels)
+{
+    // How the setting is drawn (`docs/PAGE_FORMAT.md`): the block it stands in, "max" when 0 means
+    // "as many as possible", and for a list the number of items below which the screen warns.
+    public string Group { get; init; } = "";
+    public string ZeroIs { get; init; } = "";
+    public int MinItems { get; init; }
+}
 
 public sealed record AdbDevice(string Serial, string State);
 
@@ -84,9 +93,15 @@ public sealed class CoreClient : IDisposable
                     s["description"]?.GetValue<string>() ?? "",
                     s["ui"]?.GetValue<string>() ?? "",
                     (s["labels"] as JsonObject)?.ToDictionary(kv => kv.Key, kv => kv.Value?.GetValue<string>() ?? kv.Key)
-                        ?? new Dictionary<string, string>())).ToList())
+                        ?? new Dictionary<string, string>())
+                {
+                    Group = s["group"]?.GetValue<string>() ?? "",
+                    ZeroIs = s["zero_is"]?.GetValue<string>() ?? "",
+                    MinItems = s["min_items"]?.GetValue<int>() ?? 0,
+                }).ToList())
             {
                 Pin = o["pin"]?.GetValue<string>() ?? "",
+                GroupSequence = o["group_sequence"]?.GetValue<bool>() ?? false,
             });
         }
         return list;

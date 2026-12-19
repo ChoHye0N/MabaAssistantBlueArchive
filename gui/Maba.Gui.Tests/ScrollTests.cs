@@ -66,12 +66,9 @@ public static class ScrollTests
     {
         Host.App();
         using var model = RunOrderTests.Model(RunOrderTests.Saved());
-        // A task with more settings than the pane holds.
-        var full = Make.Task("full", "", Enumerable.Range(1, 12).Select(i =>
-            new Maba.Gui.Native.CoreSetting("switch" + i, "bool", null, null, null, Array.Empty<string>(), "", "", new Dictionary<string, string>())).ToArray());
-        model.ShowTasks(new[] { Make.Task("before", "first"), full }
+        model.ShowTasks(new[] { Make.Task("before", "first"), Make.MissionTask() }
             .Concat(Enumerable.Range(1, 30).Select(i => Make.Task("task" + i))).Append(Make.Task("info", "last")).ToList());
-        model.SelectedTask = model.MiddleTasks.First(t => t.Id == "full");
+        model.SelectedTask = model.MiddleTasks.First(t => t.Id == "spend_mission");
         for (var i = 0; i < 100; ++i) model.Log.Add(new LogEntry(new DateTime(2026, 12, 18, 9, 5, 7), "info", "line " + i));
 
         var tasks = new TasksView { DataContext = model };

@@ -9,12 +9,24 @@ namespace Maba.Gui.ViewModels;
 
 public partial class TaskItemViewModel : ObservableObject
 {
+    private readonly Func<string, string?> _text;
+    private readonly Action _settingsChanged;
+
+    // `text`: a GUI string by its key, null when there is none; the program's string table without it.
     public TaskItemViewModel(CoreTask task, bool selected, IReadOnlyDictionary<string, JsonNode?>? saved,
-                             Action settingsChanged)
+                             Action settingsChanged, Func<string, string?>? text = null)
     {
+        _text = text ?? Strings.Find;
+        _settingsChanged = settingsChanged;
         foreach (var s in task.Settings)
             Settings.Add(new SettingItemViewModel(task.Id, s, saved is not null && saved.TryGetValue(s.Key, out var v) ? v : null,
-                                                  settingsChanged));
+                                                  OnSettingChanged, _text));
+        PlainSettings = Settings.Where(s => s.Group.Length == 0).ToList();
+        var number = 0;
+        Groups = Settings.Where(s => s.Group.Length > 0).GroupBy(s => s.Group)
+            .Select(g => new SettingGroupViewModel(task.Id, g.Key, task.GroupSequence ? ++number : 0, g.ToList(), _text))
+            .ToList();
+        HasSummary = task.GroupSequence;
         Id = task.Id;
         Pin = task.Pin;
         FixedCaption = Pin switch
@@ -35,6 +47,7 @@ public partial class TaskItemViewModel : ObservableObject
         _statusText = Implemented ? "" : Strings.Get("Task.NotImplemented");
         Description = Optional("TaskInfo." + task.Id);
         Warning = Optional("TaskWarn." + task.Id);
+        BuildSummary();
     }
 
     // A task's name in the display language; its id when the table has none.
@@ -52,8 +65,35 @@ public partial class TaskItemViewModel : ObservableObject
     public bool Implemented { get; }
     public bool NeedsOcr { get; }
     public string Meta { get; }
+    // Every setting in the order of the file: what is saved and sent to Core.
     public ObservableCollection<SettingItemViewModel> Settings { get; } = new();
     public bool HasSettings => Settings.Count > 0;
+    // As the screen draws them: the settings without a group as plain rows, then one block per group
+    // in the order of each group's first setting.
+    public IReadOnlyList<SettingItemViewModel> PlainSettings { get; }
+    public IReadOnlyList<SettingGroupViewModel> Groups { get; }
+
+    // The summary line of a task whose blocks run in sequence, rebuilt on every change of a setting.
+    public bool HasSummary { get; }
+
+    [ObservableProperty]
+    private IReadOnlyList<SummaryStep> _summarySteps = Array.Empty<SummaryStep>();
+
+    [ObservableProperty]
+    private string _summaryText = "";
+
+    private void BuildSummary()
+    {
+        if (!HasSummary) return;
+        SummarySteps = TaskSummaryBuilder.Build(Id, Groups, _text);
+        SummaryText = TaskSummaryBuilder.Text(SummarySteps, _text("Tasks.SummaryNone") ?? "Tasks.SummaryNone");
+    }
+
+    private void OnSettingChanged()
+    {
+        BuildSummary();
+        _settingsChanged();
+    }
     public string Description { get; }
     public string Warning { get; }
 
