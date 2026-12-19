@@ -11,6 +11,8 @@
   "summary": "confirmed {sweeps} sweep(s)",
   "notes": [
     "Route: main screen -> campaign -> scrimmage -> academy -> stage -> sweep. Each sweep uses a ticket and AP.",
+    "The chosen academies are swept from the top down. With 'sweep_runs' 0 the tickets are shared between them (`share`, rounded up) and the last one takes the rest with MAX; the tickets are read again after each academy, so one that could not be swept leaves its part to the others, and the rest is left alone once no ticket is there.",
+    "The academy list and the stage list have the same title; the header of the stage list tells them apart, and a list still open from the academy before is closed first.",
     "Runs before AP spending, so that its AP comes out before the rest goes to events and missions.",
     "The sweep is confirmed only on the 'run the sweep?' question; any other dialog is closed with back.",
     "AP used: AP is read from the top bar before the first spending step (`ap_start`) and again before every way home that can follow one (`ap_end`); the difference is stored as `ap_used` (`spends_ap`). Both readings are optional: when one fails after something was spent, the run reports the AP used as unknown, not as zero."
@@ -28,9 +30,17 @@
       "default": 0,
       "min": 0,
       "max": 50,
-      "description": "Sweeps per stage: 0 = as many as possible (MAX), otherwise that number."
+      "description": "Sweeps per academy: 0 = as many as possible (MAX; with several academies the tickets are shared), otherwise that number."
     },
-    { "key": "academy", "type": "int", "default": 1, "min": 1, "max": 3, "description": "Academy in the list, top to bottom (1-3)." },
+    {
+      "key": "academies",
+      "type": "list",
+      "default": ["1"],
+      "choices": ["1", "2", "3"],
+      "label_key": "scrimmage.academy.",
+      "ui": "checklist",
+      "description": "Academies to sweep, by their place in the list: 1 Trinity, 2 Gehenna, 3 Millennium."
+    },
     {
       "key": "stage",
       "type": "choice",
@@ -60,143 +70,191 @@
       "when": { "value": "tickets", "lt": 1 },
       "then": [{ "action": "return_home" }, { "action": "end", "message": "no tickets left" }]
     },
-    {
-      "action": "click",
-      "x": 1000,
-      "y": 190,
-      "expect": { "template": "bounty_stage_list.png", "roi": { "x": 850, "y": 85, "w": 170, "h": 50 }, "threshold": 0.9 },
-      "timeout_ms": 6000,
-      "when": { "setting": "academy", "equals": 1 }
-    },
-    {
-      "action": "click",
-      "x": 1000,
-      "y": 300,
-      "expect": { "template": "bounty_stage_list.png", "roi": { "x": 850, "y": 85, "w": 170, "h": 50 }, "threshold": 0.9 },
-      "timeout_ms": 6000,
-      "when": { "setting": "academy", "equals": 2 }
-    },
-    {
-      "action": "click",
-      "x": 1000,
-      "y": 410,
-      "expect": { "template": "bounty_stage_list.png", "roi": { "x": 850, "y": 85, "w": 170, "h": 50 }, "threshold": 0.9 },
-      "timeout_ms": 6000,
-      "when": { "setting": "academy", "equals": 3 }
-    },
-    { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap", "at_most": 999, "optional": true },
     { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_start", "at_most": 999, "optional": true },
     {
       "action": "if",
-      "when": { "value": "ap", "lt": 20 },
+      "when": { "value": "ap_start", "lt": 20 },
       "then": [{ "action": "return_home" }, { "action": "end", "status": "skipped", "message": "not enough AP" }]
     },
     {
-      "action": "if",
-      "when": { "setting": "stage", "equals": "highest" },
-      "then": [
-        {
-          "action": "click",
-          "template": "stage_three_stars.png",
-          "roi": { "x": 680, "y": 130, "w": 560, "h": 560 },
-          "threshold": 0.9,
-          "pick": "bottom",
-          "offset": { "x": 397, "y": -16 },
-          "expect": { "template": "popup_stage_info_title.png", "roi": { "x": 540, "y": 70, "w": 200, "h": 110 }, "threshold": 0.9 },
-          "optional": true
-        }
-      ],
-      "else": [
-        {
-          "action": "click_text",
-          "text_setting": "stage",
-          "roi": { "x": 690, "y": 130, "w": 90, "h": 560 },
-          "click_x": 1117,
-          "offset": { "x": 0, "y": 13 },
-          "max_scrolls": 5,
-          "duration_ms": 500,
-          "optional": true,
-          "from": { "x": 940, "y": 250 },
-          "to": { "x": 940, "y": 560 }
-        }
-      ]
-    },
-    {
-      "action": "if",
-      "when": { "absent": { "template": "popup_stage_info_title.png", "roi": { "x": 540, "y": 70, "w": 200, "h": 110 }, "threshold": 0.9 } },
-      "then": [{ "action": "return_home" }, { "action": "end", "status": "skipped", "message": "stage not found or not cleared" }]
-    },
-    {
-      "action": "click",
-      "when": { "setting": "sweep_runs", "equals": 0 },
-      "template": "stage_sweep_max.png",
-      "roi": { "x": 1030, "y": 265, "w": 120, "h": 105 },
-      "threshold": 0.9,
-      "no_verify": true
-    },
-    {
-      "action": "loop",
-      "max_setting": "sweep_runs",
-      "max_adjust": -1,
+      "action": "each",
+      "setting": "academies",
       "steps": [
         {
+          "action": "if",
+          "when": { "value": "tickets", "lt": 1 },
+          "then": [{ "action": "break" }]
+        },
+        {
+          "action": "if",
+          "when": { "present": { "template": "bounty_stage_list.png", "roi": { "x": 850, "y": 85, "w": 170, "h": 50 }, "threshold": 0.9 } },
+          "then": [{ "action": "back" }, { "action": "wait_stable", "timeout_ms": 4000 }]
+        },
+        {
           "action": "click",
-          "template": "stage_sweep_plus.png",
-          "roi": { "x": 975, "y": 265, "w": 90, "h": 105 },
+          "points": [{ "x": 1000, "y": 190 }, { "x": 1000, "y": 300 }, { "x": 1000, "y": 410 }],
+          "point_by": "value",
+          "on_page": "scrimmage",
+          "expect": { "template": "bounty_stage_list.png", "roi": { "x": 850, "y": 85, "w": 170, "h": 50 }, "threshold": 0.9 },
+          "timeout_ms": 6000
+        },
+        { "action": "wait_stable", "timeout_ms": 4000 },
+        {
+          "action": "if",
+          "when": { "setting": "stage", "equals": "highest" },
+          "then": [
+            {
+              "action": "click",
+              "template": "stage_three_stars.png",
+              "roi": { "x": 680, "y": 130, "w": 560, "h": 560 },
+              "threshold": 0.9,
+              "pick": "bottom",
+              "offset": { "x": 397, "y": -16 },
+              "expect": { "template": "popup_stage_info_title.png", "roi": { "x": 540, "y": 70, "w": 200, "h": 110 }, "threshold": 0.9 },
+              "optional": true,
+              "quiet": true
+            }
+          ],
+          "else": [
+            {
+              "action": "click_text",
+              "text_setting": "stage",
+              "roi": { "x": 690, "y": 130, "w": 90, "h": 560 },
+              "click_x": 1117,
+              "offset": { "x": 0, "y": 13 },
+              "max_scrolls": 5,
+              "duration_ms": 500,
+              "optional": true,
+              "quiet": true,
+              "from": { "x": 940, "y": 250 },
+              "to": { "x": 940, "y": 560 }
+            }
+          ]
+        },
+        {
+          "action": "if",
+          "when": { "absent": { "template": "popup_stage_info_title.png", "roi": { "x": 540, "y": 70, "w": 200, "h": 110 }, "threshold": 0.9 } },
+          "then": [
+            { "action": "back" },
+            { "action": "wait_stable", "timeout_ms": 4000 },
+            { "action": "break", "message": "stage not found or not cleared" }
+          ]
+        },
+        {
+          "action": "if",
+          "when": { "setting": "sweep_runs", "equals": 0 },
+          "then": [
+            { "action": "share", "from": "tickets", "store": "part" },
+            {
+              "action": "if",
+              "when": { "value": "part", "ge": 1 },
+              "then": [
+                {
+                  "action": "loop",
+                  "max_value": "part",
+                  "max_adjust": -1,
+                  "steps": [
+                    {
+                      "action": "click",
+                      "template": "stage_sweep_plus.png",
+                      "roi": { "x": 975, "y": 265, "w": 90, "h": 105 },
+                      "threshold": 0.9,
+                      "no_verify": true,
+                      "timeout_ms": 1500,
+                      "optional": true,
+                      "quiet": true
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "action": "click",
+                  "template": "stage_sweep_max.png",
+                  "roi": { "x": 1030, "y": 265, "w": 120, "h": 105 },
+                  "threshold": 0.9,
+                  "no_verify": true
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "action": "loop",
+              "max_setting": "sweep_runs",
+              "max_adjust": -1,
+              "steps": [
+                {
+                  "action": "click",
+                  "template": "stage_sweep_plus.png",
+                  "roi": { "x": 975, "y": 265, "w": 90, "h": 105 },
+                  "threshold": 0.9,
+                  "no_verify": true,
+                  "timeout_ms": 1500,
+                  "optional": true,
+                  "quiet": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "action": "click",
+          "template": "stage_sweep_start.png",
+          "roi": { "x": 770, "y": 370, "w": 330, "h": 100 },
           "threshold": 0.9,
-          "no_verify": true,
-          "timeout_ms": 1500,
-          "optional": true,
-          "quiet": true
-        }
+          "expect": { "template": "stage_sweep_confirm_question.png", "roi": { "x": 400, "y": 280, "w": 480, "h": 110 }, "threshold": 0.9 },
+          "timeout_ms": 3000,
+          "retries": 0,
+          "optional": true
+        },
+        {
+          "action": "if",
+          "when": { "present": { "template": "stage_sweep_confirm_question.png", "roi": { "x": 400, "y": 280, "w": 480, "h": 110 }, "threshold": 0.9 } },
+          "then": [
+            {
+              "action": "click",
+              "commits": true,
+              "count": "sweeps",
+              "template": "dialog_ok_button.png",
+              "roi": { "x": 660, "y": 440, "w": 240, "h": 120 },
+              "threshold": 0.9,
+              "sleep_ms": 2000
+            },
+            {
+              "action": "loop",
+              "max": 10,
+              "until": { "absent": { "template": "stage_sweep_confirm_question.png", "roi": { "x": 400, "y": 280, "w": 480, "h": 110 }, "threshold": 0.9 } },
+              "steps": [{ "action": "wait_stable", "timeout_ms": 4000 }]
+            },
+            {
+              "action": "wait_template",
+              "template": "popup_stage_info_title.png",
+              "roi": { "x": 540, "y": 70, "w": 200, "h": 110 },
+              "threshold": 0.9,
+              "timeout_ms": 30000
+            }
+          ],
+          "else": [{ "action": "back" }, { "action": "wait_stable", "timeout_ms": 4000 }]
+        },
+        {
+          "action": "back",
+          "when": { "present": { "template": "popup_stage_info_title.png", "roi": { "x": 540, "y": 70, "w": 200, "h": 110 }, "threshold": 0.9 } }
+        },
+        { "action": "wait_stable", "timeout_ms": 4000 },
+        { "action": "back" },
+        { "action": "wait_stable", "timeout_ms": 4000 },
+        { "action": "read_number", "roi": { "x": 60, "y": 80, "w": 230, "h": 44 }, "store": "tickets", "lenient": true, "optional": true }
       ]
     },
-    {
-      "action": "click",
-      "template": "stage_sweep_start.png",
-      "roi": { "x": 770, "y": 370, "w": 330, "h": 100 },
-      "threshold": 0.9,
-      "expect": { "template": "stage_sweep_confirm_question.png", "roi": { "x": 400, "y": 280, "w": 480, "h": 110 }, "threshold": 0.9 },
-      "timeout_ms": 3000,
-      "retries": 0,
-      "optional": true
-    },
-    {
-      "action": "if",
-      "when": { "present": { "template": "stage_sweep_confirm_question.png", "roi": { "x": 400, "y": 280, "w": 480, "h": 110 }, "threshold": 0.9 } },
-      "then": [
-        {
-          "action": "click",
-          "commits": true,
-          "count": "sweeps",
-          "template": "dialog_ok_button.png",
-          "roi": { "x": 660, "y": 440, "w": 240, "h": 120 },
-          "threshold": 0.9,
-          "sleep_ms": 2000
-        },
-        {
-          "action": "loop",
-          "max": 10,
-          "until": { "absent": { "template": "stage_sweep_confirm_question.png", "roi": { "x": 400, "y": 280, "w": 480, "h": 110 }, "threshold": 0.9 } },
-          "steps": [{ "action": "wait_stable", "timeout_ms": 4000 }]
-        },
-        {
-          "action": "wait_template",
-          "template": "popup_stage_info_title.png",
-          "roi": { "x": 540, "y": 70, "w": 200, "h": 110 },
-          "threshold": 0.9,
-          "timeout_ms": 30000
-        }
-      ],
-      "else": [{ "action": "back" }, { "action": "wait_stable", "timeout_ms": 4000 }]
-    },
-    {
-      "action": "back",
-      "when": { "present": { "template": "popup_stage_info_title.png", "roi": { "x": 540, "y": 70, "w": 200, "h": 110 }, "threshold": 0.9 } }
-    },
-    { "action": "wait_stable", "timeout_ms": 4000 },
     { "action": "read_number", "roi": { "x": 500, "y": 8, "w": 105, "h": 30 }, "store": "ap_end", "at_most": 999, "optional": true },
     { "action": "subtract", "from": "ap_start", "value": "ap_end", "store": "ap_used" },
-    { "action": "return_home" }
+    { "action": "return_home" },
+    {
+      "action": "if",
+      "when": { "value": "sweeps", "ge": 1 },
+      "then": [],
+      "else": [{ "action": "end", "status": "skipped", "message": "nothing swept: no stage could be opened or no sweep started" }]
+    }
   ]
 }

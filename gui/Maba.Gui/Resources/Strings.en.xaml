@@ -187,9 +187,9 @@
     <sys:String x:Key="Setting.commission.runs">Sweeps per request</sys:String>
     <sys:String x:Key="Setting.commission.stage">Stage to sweep</sys:String>
     <sys:String x:Key="Setting.bounty.location">Location (1-3 from the top)</sys:String>
-    <sys:String x:Key="Setting.scrimmage.academy">Academy (1-3 from the top)</sys:String>
+    <sys:String x:Key="Setting.scrimmage.academies">Academies</sys:String>
     <sys:String x:Key="Setting.scrimmage.stage">Stage to sweep</sys:String>
-    <sys:String x:Key="Setting.scrimmage.sweep_runs">Sweeps per stage (0 = max)</sys:String>
+    <sys:String x:Key="Setting.scrimmage.sweep_runs">Sweeps per academy (0 = max)</sys:String>
     <sys:String x:Key="Setting.spend_event.event_banner">Event banner (1 = newest)</sys:String>
     <sys:String x:Key="Setting.spend_event.event_story">Play the story (scenes are skipped)</sys:String>
     <sys:String x:Key="Setting.bounty.stage">Stage to sweep</sys:String>
@@ -200,6 +200,7 @@
     <sys:String x:Key="SettingGroup.spend_mission.sweep">Sweep with the AP left</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_presets">Presets</sys:String>
     <sys:String x:Key="SettingHint.spend_mission.batch_presets">numbered from the left of the game screen</sys:String>
+    <sys:String x:Key="SettingHint.scrimmage.sweep_runs">max: the tickets are shared between the chosen academies</sys:String>
     <sys:String x:Key="SettingWarn.spend_mission.batch_presets">Choose at least one preset, or this part does nothing</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_rotate">With several presets</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_rotate.off">Run all</sys:String>

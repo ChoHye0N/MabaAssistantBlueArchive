@@ -24,7 +24,7 @@ The client language is chosen in the game's options and changes every text, also
 | Schedule | 12 locations in a list, then "all schedules" with the rooms, then a room dialog. In the room list an owned student has a pink portrait frame and a heart with the relationship rank, a student not owned a grey frame. After a room is done today its owned students get a green check and the portraits turn dark; a room without owned students shows no check (**verify**). An arrow at the right edge of a location goes to the next location and round to the first. Details: `schedule.md` |
 | Bounty | 3 locations, then a stage list |
 | Commissions | Base Defense (EXP items) and Item Retrieval (credits), then a stage list |
-| Scrimmage | 3 academies, then a stage list |
+| Scrimmage | 3 academies (top to bottom: Trinity, Gehenna, Millennium; 트리니티, 게헨나, 밀레니엄), then a stage list |
 | Tactical challenge | Claim rewards, opponent list, formation, sortie |
 | Shop | Tabs: general, pyroxene, Eligma I and II, total assault, grand assault. "Refresh now" costs pyroxene. The general list is longer than the screen |
 | Cash shop | Full screen since the 2026-11-10 update. Categories on the left: recommended, special, subscriptions, general, pyroxene, special support; mostly real-money items. The daily free package is under general, daily: its band turns red ("0 purchases left") once claimed |

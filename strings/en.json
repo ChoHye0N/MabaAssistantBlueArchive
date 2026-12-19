@@ -3,6 +3,9 @@
   "strings": {
     "commission.request.exp": "Base Defense",
     "commission.request.credit": "Item Retrieval",
+    "scrimmage.academy.1": "Trinity",
+    "scrimmage.academy.2": "Gehenna",
+    "scrimmage.academy.3": "Millennium",
     "schedule.location.schale_office": "Schale Office",
     "schedule.location.schale_residence": "Schale Residence Hall",
     "schedule.location.gehenna_central": "Gehenna Hub",

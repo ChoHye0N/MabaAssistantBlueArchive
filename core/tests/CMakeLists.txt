@@ -6,6 +6,7 @@ add_executable(maba_core_tests
     core_tests.cpp
     emulator_tests.cpp
     flow_tests.cpp
+    scrimmage_tests.cpp
     geometry_tests.cpp
     navigator_tests.cpp
     ocr_sidecar_tests.cpp
