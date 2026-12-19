@@ -1,0 +1,330 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors -->
+<!-- Shapes of the program's own controls (docs/notes/gui-redesign.md, 4.3): rounded rectangles with a
+     1 px outline. Colours come from the tokens through DynamicResource, so a theme change repaints
+     them; this file holds no colour value (tools/check_theme_tokens.py checks that, and the style keys).
+     Corner radii, on the UI library's scale: card 8; block, segmented track, tag, number badge and
+     switch track 4; a segment and the switch knob 2. A shape with a filled state paints its ground with
+     an element of its own under the one that draws the outline: one element for both leaves a light
+     seam between fill and outline. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <!-- Keyboard focus: a 2 px accent ring with a 2 px gap. FocusVisualStyle of every control style here. -->
+    <Style x:Key="Maba.Focus" TargetType="Control">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Rectangle Margin="-4" RadiusX="7" RadiusY="7" Stroke="{DynamicResource Maba.Accent}"
+                               StrokeThickness="2" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The same ring for a control under 30 px (a segment): its corners are smaller. -->
+    <Style x:Key="Maba.Focus.Small" TargetType="Control">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Rectangle Margin="-4" RadiusX="5" RadiusY="5" Stroke="{DynamicResource Maba.Accent}"
+                               StrokeThickness="2" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The ring of a row in a list, inside the row: the list cuts off what a row draws outside itself. -->
+    <Style x:Key="Maba.Focus.Inside" TargetType="Control">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Rectangle RadiusX="3" RadiusY="3" Stroke="{DynamicResource Maba.Accent}" StrokeThickness="2" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Surfaces. -->
+    <Style x:Key="Maba.Card" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Maba.Panel}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Maba.Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <!-- A group inside a card. No fill of its own, so the fields and tracks in it still stand out. -->
+    <Style x:Key="Maba.Block" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource Maba.Rule}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="12" />
+    </Style>
+
+    <!-- Body of a segment. The pointer feedback is a wash in the control's own text colour. Buttons and
+         tabs are the UI library's. -->
+    <ControlTemplate x:Key="Maba.Template.Segment" TargetType="ButtonBase">
+        <Grid x:Name="Root">
+            <Border x:Name="Ground" Background="{TemplateBinding Background}" CornerRadius="2" />
+            <Border x:Name="Wash" Background="{TemplateBinding Foreground}" Opacity="0" CornerRadius="2" />
+            <Border x:Name="Outline" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="2" />
+            <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Wash" Property="Opacity" Value="0.08" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Wash" Property="Opacity" Value="0.16" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Root" Property="Opacity" Value="0.45" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- The start button, the only amber element: the library's button with amber grounds for its three
+         states. The outline keeps the fill visible on a light ground. -->
+    <Style x:Key="Maba.Button.Start" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+        <Setter Property="Background" Value="{DynamicResource Maba.Amber}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Maba.AmberLine}" />
+        <Setter Property="Foreground" Value="{DynamicResource Maba.AmberInk}" />
+        <Setter Property="MouseOverBackground" Value="{DynamicResource Maba.AmberOver}" />
+        <Setter Property="PressedBackground" Value="{DynamicResource Maba.AmberDown}" />
+        <Setter Property="PressedForeground" Value="{DynamicResource Maba.AmberInk}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Maba.Weight.Strong}" />
+    </Style>
+
+    <!-- Tab of the window header: a radio button in the library's toggle-button look, so the chosen one
+         is filled with the accent. The others have no ground of their own. -->
+    <Style x:Key="Maba.HeaderTab" TargetType="RadioButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Maba.Focus}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Padding" Value="14,7" />
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="FontWeight" Value="{DynamicResource Maba.Weight.Strong}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Switch: a rounded rectangle whose knob stands left (off) or right (on), so the state does not
+         rest on colour alone. The knob moves without an animation. For a ToggleButton or a CheckBox. -->
+    <Style x:Key="Maba.Switch" TargetType="ToggleButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Maba.Focus}" />
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="Background" Value="{DynamicResource Maba.Raised}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Maba.Line2}" />
+        <Setter Property="Foreground" Value="{DynamicResource Maba.Line2}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid x:Name="Root">
+                        <Border x:Name="Ground" Background="{TemplateBinding Background}" CornerRadius="4" />
+                        <Border x:Name="Track" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <Border x:Name="Knob" Width="14" Height="14" Margin="3,0" HorizontalAlignment="Left"
+                                    VerticalAlignment="Center" Background="{TemplateBinding Foreground}"
+                                    CornerRadius="2" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Maba.Ink}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Ground" Property="Background" Value="{DynamicResource Maba.Accent}" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Maba.Accent}" />
+                            <Setter TargetName="Knob" Property="Background" Value="{DynamicResource Maba.AccentInk}" />
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Segmented bar: this track around a row of segments. -->
+    <Style x:Key="Maba.Segmented" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Maba.Raised}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Maba.Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+    <!-- What the two kinds of segment share. For a RadioButton or a ToggleButton. -->
+    <Style x:Key="Maba.Segment" TargetType="ToggleButton">
+        <Setter Property="Template" Value="{StaticResource Maba.Template.Segment}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Maba.Focus}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Maba.Muted}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="MinWidth" Value="44" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{DynamicResource Maba.Font}" />
+        <Setter Property="FontSize" Value="{DynamicResource Maba.Size.Body}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Maba.Weight.Body}" />
+    </Style>
+
+    <!-- One of several: the chosen segment has an outline and stronger text. -->
+    <Style x:Key="Maba.Segment.Single" TargetType="ToggleButton" BasedOn="{StaticResource Maba.Segment}">
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Maba.Panel}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Maba.Accent}" />
+                <Setter Property="Foreground" Value="{DynamicResource Maba.Ink}" />
+                <Setter Property="FontWeight" Value="{DynamicResource Maba.Weight.Strong}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Any number of several: each chosen segment is filled. -->
+    <Style x:Key="Maba.Segment.Multi" TargetType="ToggleButton" BasedOn="{StaticResource Maba.Segment}">
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Maba.Accent}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Maba.Accent}" />
+                <Setter Property="Foreground" Value="{DynamicResource Maba.AccentInk}" />
+                <Setter Property="FontWeight" Value="{DynamicResource Maba.Weight.Strong}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Small marks. The text inside takes its size and colour from the border. -->
+    <Style x:Key="Maba.Tag" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource Maba.Line2}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource Maba.Muted}" />
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource Maba.Size.Caption}" />
+    </Style>
+
+    <!-- Number of a step ("1", "2"). -->
+    <Style x:Key="Maba.Badge.Number" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Maba.Sel}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Maba.Accent}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="MinWidth" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="Padding" Value="5,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource Maba.Accent}" />
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource Maba.Size.Caption}" />
+        <Setter Property="TextElement.FontWeight" Value="{DynamicResource Maba.Weight.Strong}" />
+    </Style>
+
+    <!-- Text. Three sizes and the weights of Fonts.xaml, nothing else. -->
+    <Style x:Key="Maba.Text.Title" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource Maba.Size.Title}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Maba.Weight.Title}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="Maba.Text.Heading" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="{DynamicResource Maba.Weight.Strong}" />
+    </Style>
+
+    <Style x:Key="Maba.Text.Muted" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Maba.Muted}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="Maba.Text.Caption" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource Maba.Size.Caption}" />
+        <Setter Property="Foreground" Value="{DynamicResource Maba.Muted}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- A field with its label: the label in a column of 170 px at the left (the hints under the
+         fields are indented by the same), the field beside it. The field itself carries the label's text
+         as its name for a screen reader. -->
+    <Style x:Key="Maba.Field" TargetType="HeaderedContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="170" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" />
+                        <ContentPresenter Grid.Column="1" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- What the program sets on the UI library's stock controls; their look is the library's.
+         Number fields take whole numbers, with the two step buttons always shown. -->
+    <Style TargetType="ui:NumberBox" BasedOn="{StaticResource {x:Type ui:NumberBox}}">
+        <Setter Property="MaxDecimalPlaces" Value="0" />
+        <Setter Property="SmallChange" Value="1" />
+        <Setter Property="SpinButtonPlacementMode" Value="Inline" />
+        <Setter Property="ClearButtonEnabled" Value="False" />
+    </Style>
+
+    <!-- What scrolls. The library lays its scroll bar over the content, which hides the ends of the
+         lines: here the bar has a column of its own, taken from the content only while there is
+         something to scroll. The list boxes of the library scroll in its PassiveScrollViewer. -->
+    <ControlTemplate x:Key="Maba.Template.Scroll" TargetType="ScrollViewer">
+        <Grid Background="{TemplateBinding Background}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}"
+                                    CanContentScroll="{TemplateBinding CanContentScroll}"
+                                    Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    ContentStringFormat="{TemplateBinding ContentStringFormat}" />
+            <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Margin="4,0,0,0"
+                       Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                       Value="{TemplateBinding VerticalOffset}"
+                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+            <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Margin="0,4,0,0" Orientation="Horizontal"
+                       Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}"
+                       Value="{TemplateBinding HorizontalOffset}"
+                       Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
+        </Grid>
+    </ControlTemplate>
+    <Style TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
+        <Setter Property="Template" Value="{StaticResource Maba.Template.Scroll}" />
+    </Style>
+    <Style TargetType="ui:PassiveScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
+        <Setter Property="Template" Value="{StaticResource Maba.Template.Scroll}" />
+    </Style>
+
+    <!-- A tool tip stands outside the window and does not take the window's font. -->
+    <Style TargetType="ToolTip" BasedOn="{StaticResource {x:Type ToolTip}}">
+        <Setter Property="FontFamily" Value="{DynamicResource Maba.Font}" />
+        <Setter Property="FontSize" Value="{DynamicResource Maba.Size.Caption}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Maba.Weight.Body}" />
+    </Style>
+</ResourceDictionary>

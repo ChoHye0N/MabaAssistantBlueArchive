@@ -62,8 +62,9 @@
     <sys:String x:Key="Profile.NewName">프로필 {0}</sys:String>
     <sys:String x:Key="Profile.DeleteQuestion">{0} 프로필을 삭제할까요? 이 프로필의 숙제 선택, 설정, 순서가 함께 지워집니다.</sys:String>
     <sys:String x:Key="Tasks.Drag">끌어서 순서 변경</sys:String>
+    <sys:String x:Key="Tasks.Order">실행 순서</sys:String>
     <sys:String x:Key="Tasks.NoSettings">설정할 항목이 없습니다.</sys:String>
-    <sys:String x:Key="Tasks.LastResult">최근 실행</sys:String>
+    <sys:String x:Key="Tasks.LastResult">마지막 실행</sys:String>
     <sys:String x:Key="Tasks.NoResult">아직 실행 기록이 없습니다.</sys:String>
     <sys:String x:Key="Summary.Title">오늘 요약</sys:String>
     <sys:String x:Key="Summary.NextRun">다음 예약</sys:String>
@@ -137,7 +138,7 @@
     <sys:String x:Key="Setting.bounty.location">장소 (위에서부터 1~3)</sys:String>
     <sys:String x:Key="Setting.scrimmage.academy">학원 (위에서부터 1~3)</sys:String>
     <sys:String x:Key="Setting.scrimmage.stage">소탕 단계</sys:String>
-    <sys:String x:Key="Setting.scrimmage.sweep_runs">소탕 횟수 (0 = 가능한 만큼)</sys:String>
+    <sys:String x:Key="Setting.scrimmage.sweep_runs">소탕 횟수 (0 = 최대)</sys:String>
     <sys:String x:Key="Setting.commission.requests">소탕할 의뢰</sys:String>
     <sys:String x:Key="Setting.commission.runs">의뢰별 소탕 횟수</sys:String>
     <sys:String x:Key="Setting.commission.stage">소탕 단계</sys:String>
@@ -145,17 +146,17 @@
     <sys:String x:Key="Setting.spend_event.event_story">스토리 진행 (장면은 스킵)</sys:String>
     <sys:String x:Key="Setting.bounty.stage">소탕 단계</sys:String>
     <sys:String x:Key="Setting.spend_event.quest_stage">소탕할 퀘스트</sys:String>
-    <sys:String x:Key="Setting.bounty.sweep_runs">소탕 횟수 (0 = 가능한 만큼)</sys:String>
-    <sys:String x:Key="Setting.spend_event.sweep_runs">소탕 횟수 (0 = 가능한 만큼)</sys:String>
+    <sys:String x:Key="Setting.bounty.sweep_runs">소탕 횟수 (0 = 최대)</sys:String>
+    <sys:String x:Key="Setting.spend_event.sweep_runs">소탕 횟수 (0 = 최대)</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_presets">일괄 소탕 프리셋 (왼쪽부터)</sys:String>
-    <sys:String x:Key="Setting.spend_mission.batch_runs">일괄 소탕 횟수 (0 = MAX)</sys:String>
+    <sys:String x:Key="Setting.spend_mission.batch_runs">일괄 소탕 횟수 (0 = 최대)</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_rotate">프리셋을 하루에 하나씩 번갈아 사용</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_only_campaign">캠페인 중에만 일괄 소탕</sys:String>
     <sys:String x:Key="Setting.spend_mission.only_campaign">캠페인 중에만 실행</sys:String>
     <sys:String x:Key="Setting.bounty.only_campaign">캠페인 중에만 실행</sys:String>
     <sys:String x:Key="Setting.commission.only_campaign">캠페인 중에만 실행</sys:String>
     <sys:String x:Key="Setting.scrimmage.only_campaign">캠페인 중에만 실행</sys:String>
-    <sys:String x:Key="Setting.spend_mission.sweep_runs">소탕 횟수 (0 = 가능한 만큼)</sys:String>
+    <sys:String x:Key="Setting.spend_mission.sweep_runs">소탕 횟수 (0 = 최대)</sys:String>
     <sys:String x:Key="Setting.spend_mission.stage">소탕 단계</sys:String>
     <sys:String x:Key="Setting.ListExample">예: 아루, 히나(수영복)</sys:String>
     <sys:String x:Key="Setting.tactical_challenge.claim_rewards">보상 받기</sys:String>
@@ -181,6 +182,11 @@
     <sys:String x:Key="Status.CoreMissing">MabaCore.dll을 불러오지 못했습니다. 코어를 먼저 빌드하세요 (gui/README.md).</sys:String>
     <sys:String x:Key="Status.DataError">데이터 오류 (로그 확인)</sys:String>
 
+    <sys:String x:Key="Header.ProfileActions">프로필 관리</sys:String>
+    <sys:String x:Key="Settings.Theme">테마</sys:String>
+    <sys:String x:Key="Theme.system">시스템 설정 따름</sys:String>
+    <sys:String x:Key="Theme.light">라이트</sys:String>
+    <sys:String x:Key="Theme.dark">다크</sys:String>
     <sys:String x:Key="Settings.UiLanguage">화면 언어</sys:String>
     <sys:String x:Key="Settings.UiLanguage.Auto">자동 (Windows 언어)</sys:String>
     <sys:String x:Key="Settings.UiLanguageHint">다시 시작하면 적용됩니다.</sys:String>
@@ -223,13 +229,17 @@
     <sys:String x:Key="Schedule.Mode.Reset">서버 초기화 후</sys:String>
     <sys:String x:Key="Schedule.Mode.Clock">매일 지정한 시각</sys:String>
     <sys:String x:Key="Settings.ClockTime">지정 시각 (이 PC 시각)</sys:String>
+    <sys:String x:Key="Settings.ClockHour">지정 시각 (이 PC 시각), 시</sys:String>
+    <sys:String x:Key="Settings.ClockMinute">지정 시각 (이 PC 시각), 분</sys:String>
     <sys:String x:Key="Settings.ClockHint">놓친 시각은 프로그램을 켤 때 바로 실행합니다.</sys:String>
     <sys:String x:Key="Settings.ResetTime">서버 초기화 시각 (UTC)</sys:String>
+    <sys:String x:Key="Settings.ResetHour">서버 초기화 시각 (UTC), 시</sys:String>
+    <sys:String x:Key="Settings.ResetMinute">서버 초기화 시각 (UTC), 분</sys:String>
     <sys:String x:Key="Settings.ResetLocal">현지 시각 {0}</sys:String>
     <sys:String x:Key="Settings.Delay">초기화 후 대기 (분)</sys:String>
 
     <sys:String x:Key="Schedule.Off">예약 꺼짐</sys:String>
-    <sys:String x:Key="Schedule.Next">다음 예약 실행: {0}</sys:String>
+    <sys:String x:Key="Schedule.Next">다음 예약: {0}</sys:String>
     <sys:String x:Key="Schedule.Invalid">예약 설정이 올바르지 않습니다</sys:String>
     <sys:String x:Key="Schedule.NearReset">서버 초기화 {0}분 전이라 실행 도중 날짜가 바뀔 수 있어요. 초기화 이후 시각을 권장합니다.</sys:String>
 
@@ -239,6 +249,7 @@
     <sys:String x:Key="Log.FailureFrame">실패 화면 저장: {0}</sys:String>
     <sys:String x:Key="Log.RunLog">실행 기록 파일: {0}</sys:String>
     <sys:String x:Key="Log.RunLogFailed">실행 기록 파일을 만들지 못했습니다: {0}</sys:String>
+    <sys:String x:Key="Log.NoticeFailed">완료 알림을 표시하지 못했습니다: {0}</sys:String>
     <sys:String x:Key="Log.ScheduledStart">예약된 시각이 되어 숙제를 시작합니다.</sys:String>
 
     <sys:String x:Key="About.Disclaimer">이 도구는 화면 인식과 일반 입력만 사용합니다. 자동화 도구 사용은 게임 이용약관에 위반될 수 있으며, 그 위험은 사용자에게 있습니다.</sys:String>

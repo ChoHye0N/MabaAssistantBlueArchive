@@ -10,16 +10,24 @@ public partial class ConfirmDialog
     private ConfirmDialog(string title, string message, string confirm, string cancel)
     {
         InitializeComponent();
+        FocusRing.Attach(this);
         Title = title;
         MessageText.Text = message;
         ConfirmButton.Content = confirm;
         CancelButton.Content = cancel;
-        Owner = Application.Current.MainWindow;
         Loaded += (_, _) => CancelButton.Focus();
     }
 
-    public static bool Ask(string title, string message, string confirm, string cancel) =>
-        new ConfirmDialog(title, message, confirm, cancel).ShowDialog() == true;
+    // Not shown yet and without an owner.
+    internal static ConfirmDialog Build(string title, string message, string confirm, string cancel) =>
+        new(title, message, confirm, cancel);
+
+    public static bool Ask(string title, string message, string confirm, string cancel)
+    {
+        var dialog = Build(title, message, confirm, cancel);
+        dialog.Owner = Application.Current.MainWindow;
+        return dialog.ShowDialog() == true;
+    }
 
     private void OnConfirm(object sender, RoutedEventArgs e) => DialogResult = true;
 }

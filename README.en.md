@@ -94,6 +94,7 @@ Release builds ask GitHub at start whether something new exists. A new program v
 | Task Profiles | Save and switch sets of selected tasks, their settings and run order; a task that gives AP (cafe, free package, AP purchase and others) moved behind the AP spending is reported in the log when the run starts |
 | AP Purchase | Buy AP with pyroxene within a price limit and a count (off by default, runs only when selected) |
 | Display Language | Program UI in Korean and English (**Display language** in the settings; defaults to the Windows language) |
+| Theme | Light and dark themes (**Theme** in the settings or the button at the top of the window; follows the Windows app mode by default) |
 | Game Language | Korean and English game clients (**Game language** in the settings; the log says so when the game seems to be in another language) |
 | Template Override | Custom screen-recognition templates |
 
@@ -247,7 +248,8 @@ The copyright and license of each library follow that project's terms.
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | 1.31.1 | OCR model inference runtime | MIT |
 | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) models | as fetched by RapidOCR 3.10.0 | Text detection and recognition models | Apache-2.0 |
 | [JSON for Modern C++](https://github.com/nlohmann/json) | 3.12.0 | C++ JSON parsing and serialization | MIT |
-| [HandyControls](https://github.com/HandyOrg/HandyControl) | 3.7.0 | WPF UI controls | MIT |
+| [WPF-UI](https://github.com/lepoco/wpfui) | 4.3.0 | WPF window frame, theme and UI controls | MIT |
+| [H.NotifyIcon.Wpf](https://github.com/HavenDV/H.NotifyIcon) | 2.4.1 | Tray icon and notifications | MIT |
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | 8.4.2 | C# MVVM support | MIT |
 | [Pillow](https://github.com/python-pillow/Pillow) | 12.3.0 | Template capture tool | MIT-CMU |
 | [zlib](https://zlib.net/) | as built by vcpkg | OpenCV dependency | Zlib |

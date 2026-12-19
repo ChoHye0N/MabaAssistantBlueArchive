@@ -8,8 +8,10 @@ namespace Maba.Gui;
 // A missing key shows the key itself, so gaps are visible instead of silently blank.
 public static class Strings
 {
-    public static string Get(string key) =>
-        Application.Current?.TryFindResource(key) as string ?? key;
+    public static string Get(string key) => Find(key) ?? key;
+
+    // null when no table has the key: for texts that are optional (a hint, a group title).
+    public static string? Find(string key) => Application.Current?.TryFindResource(key) as string;
 
     public static string Format(string key, params object[] args) => string.Format(Get(key), args);
 }

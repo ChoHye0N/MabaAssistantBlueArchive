@@ -16,7 +16,7 @@ public partial class UpdateNotesDialog
     private UpdateNotesDialog(ReleaseNotesInfo notes, string previous)
     {
         InitializeComponent();
-        Owner = Application.Current.MainWindow;
+        FocusRing.Attach(this);
         _url = notes.Url;
         PageButton.Visibility = _url.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         VersionText.Text = previous.Length > 0 && previous != notes.Version
@@ -24,15 +24,18 @@ public partial class UpdateNotesDialog
             : Strings.Format("Notes.VersionOnly", notes.Version);
         foreach (var section in notes.Sections)
         {
-            Body.Children.Add(new TextBlock
-            {
-                Text = section.Title, FontSize = 14, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 6),
-            });
+            // Emphasis is the weight Fonts.xaml names for it.
+            var strong = TryFindResource("Maba.Weight.Strong") as FontWeight? ?? FontWeights.SemiBold;
+            Body.Children.Add(new TextBlock { Text = section.Title, FontWeight = strong, Margin = new Thickness(0, 10, 0, 6) });
             foreach (var line in section.Lines)
             {
-                var text = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 20 };
+                var text = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 22 };
                 foreach (var (piece, bold) in ReleaseNotes.Inline(line.Text))
-                    text.Inlines.Add(new Run(piece) { FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal });
+                {
+                    var run = new Run(piece);
+                    if (bold) run.FontWeight = strong;
+                    text.Inlines.Add(run);
+                }
                 if (!line.Bullet)
                 {
                     text.Margin = new Thickness(0, 0, 0, 6);
@@ -40,7 +43,7 @@ public partial class UpdateNotesDialog
                     continue;
                 }
                 var row = new DockPanel { Margin = new Thickness(4, 0, 0, 6) };
-                var dot = new TextBlock { Text = "•", Width = 14, LineHeight = 20 };
+                var dot = new TextBlock { Text = "•", Width = 14, LineHeight = 22 };
                 DockPanel.SetDock(dot, Dock.Left);
                 row.Children.Add(dot);
                 row.Children.Add(text);
@@ -49,7 +52,15 @@ public partial class UpdateNotesDialog
         }
     }
 
-    public static void Show(ReleaseNotesInfo notes, string previous) => new UpdateNotesDialog(notes, previous).ShowDialog();
+    // Not shown yet and without an owner.
+    internal static UpdateNotesDialog Build(ReleaseNotesInfo notes, string previous) => new(notes, previous);
+
+    public static void Show(ReleaseNotesInfo notes, string previous)
+    {
+        var dialog = Build(notes, previous);
+        dialog.Owner = Application.Current.MainWindow;
+        dialog.ShowDialog();
+    }
 
     private void OnOpenPage(object sender, RoutedEventArgs e)
     {

@@ -7,7 +7,10 @@ Reads gui/Maba.Gui/Themes/Tokens.Dark.xaml and Tokens.Light.xaml and reports:
   - a token one file lacks, a token the design does not have, a value that is not #RRGGBB
   - text on a surface below 4.5:1, and an outline or mark on a surface below 3:1 (WCAG 2)
   - a Color entry (Maba.RailA.Color) that differs from the brush it is named after
-  - a colour value written in a file that has to use the tokens (Themes/Controls.xaml)
+  - a colour value or a colour name written in a file that has to use the tokens
+    (Themes/Controls.xaml and every view in Views/)
+  - a font weight written by name in such a file (the weights are Maba.Weight.* in Themes/Fonts.xaml)
+  - a control style the design names that Themes/Controls.xaml does not define
 
   python tools/check_theme_tokens.py          # report; exit 1 on any problem
 
@@ -22,6 +25,7 @@ from pathlib import Path
 from typing import Dict, List
 
 THEMES = ("Tokens.Dark.xaml", "Tokens.Light.xaml")
+STYLES = "Controls.xaml"
 XAML_NS = "{http://schemas.microsoft.com/winfx/2006/xaml}"
 COLOR_SUFFIX = ".Color"
 
@@ -39,9 +43,24 @@ MARK_RATIO = 3.0
 MARK_PAIRS = ([(mark, surface) for mark in ("Line2", "Good", "Bad", "RailA", "RailB") for surface in SURFACES]
               + [(mark, surface) for mark in ("Bar", "AmberLine") for surface in ("Bg", "Panel")])
 
+# Style keys of Themes/Controls.xaml that the views rely on (docs/notes/gui-redesign.md, 4.3 and 4.4).
+REQUIRED_STYLES = ("Maba.Card", "Maba.Block", "Maba.Button.Start",
+                   "Maba.Switch", "Maba.Segmented", "Maba.Segment.Single", "Maba.Segment.Multi", "Maba.Tag",
+                   "Maba.Badge.Number", "Maba.HeaderTab", "Maba.Focus")
+
 RGB = re.compile(r"#[0-9A-Fa-f]{6}")
 # #RGB, #ARGB, #RRGGBB or #AARRGGBB as a value; "./#Family" of a font reference is not one.
 LITERAL = re.compile(r"(?<![\w/&])#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3,4})(?![0-9A-Za-z])")
+
+
+# A colour by name on a property that takes a brush or a colour. Transparent is not a colour of the design.
+NAMED = re.compile(r"\b(?:Background|Foreground|BorderBrush|Fill|Stroke|Color|CaretBrush|SelectionBrush)"
+                   r"=\"([A-Za-z]+)\"")
+NOT_A_COLOUR = ("Transparent",)
+
+# A font weight by name, on an element or in a setter. The bundled font has only the weights the theme
+# names (Maba.Weight.*); another name is drawn with whichever of them is nearest.
+WEIGHT = re.compile(r"\bFontWeight=\"([A-Za-z]+)\"|Property=\"FontWeight\"\s+Value=\"([A-Za-z]+)\"")
 
 
 def key(name: str) -> str:
@@ -61,6 +80,12 @@ def load_tokens(path: Path) -> Dict[str, str]:
         elif tag == "Color":
             values[name] = (el.text or "").strip()
     return values
+
+
+def check_styles(path: Path) -> List[str]:
+    """Required control styles that the styles file does not define."""
+    found = {el.get(XAML_NS + "Key") for el in ET.parse(path).getroot() if el.tag.rsplit("}", 1)[-1] == "Style"}
+    return [f"{path.name}: missing style {name}" for name in REQUIRED_STYLES if name not in found]
 
 
 def luminance(colour: str) -> float:
@@ -104,12 +129,20 @@ def check_theme(name: str, values: Dict[str, str]) -> List[str]:
 
 
 def lint(path: Path) -> List[str]:
-    """Colour values written in a file that has to use the tokens."""
+    """Colour values and font weights written in a file that has to use the tokens."""
     problems: List[str] = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        for literal in LITERAL.findall(line):
+        for literal in LITERAL.findall(line) + [n for n in NAMED.findall(line) if n not in NOT_A_COLOUR]:
             problems.append(f"{path.name}:{number}: colour value {literal}, use a token")
+        for on_element, in_setter in WEIGHT.findall(line):
+            problems.append(f"{path.name}:{number}: font weight {on_element or in_setter}, use a Maba.Weight token")
     return problems
+
+
+def linted_files(gui: Path) -> List[Path]:
+    """Files of the GUI project that may not hold a colour or a font weight: the control styles and every view."""
+    styles = gui / "Themes" / STYLES
+    return ([styles] if styles.exists() else []) + sorted((gui / "Views").glob("*.xaml"))
 
 
 def check(themes: Path, linted: List[Path]) -> List[str]:
@@ -120,18 +153,19 @@ def check(themes: Path, linted: List[Path]) -> List[str]:
             problems.append(f"{name}: file not found in {themes}")
             continue
         problems += check_theme(name, load_tokens(path))
+    styles = themes / STYLES
+    problems += check_styles(styles) if styles.exists() else [f"{STYLES}: file not found in {themes}"]
     for path in linted:
         problems += lint(path)
     return problems
 
 
 def main() -> int:
-    themes = Path(__file__).resolve().parent.parent / "gui" / "Maba.Gui" / "Themes"
-    linted = [p for p in (themes / "Controls.xaml",) if p.exists()]
-    problems = check(themes, linted)
+    gui = Path(__file__).resolve().parent.parent / "gui" / "Maba.Gui"
+    problems = check(gui / "Themes", linted_files(gui))
     for p in problems:
         print(p)
-    print(f"{len(THEMES)} themes, {len(BRUSHES)} tokens: "
+    print(f"{len(THEMES)} themes, {len(BRUSHES)} tokens, {len(REQUIRED_STYLES)} styles: "
           + ("OK" if not problems else f"{len(problems)} problem(s)"))
     return 1 if problems else 0
 

@@ -11,6 +11,12 @@ Open items first; finished ones are kept below as a record of what was verified 
 - [ ] On hold: record the owned students. Reading the student list with OCR gave misreads and noise; it needs a dictionary of student names per language to correct them (see `assets/PROVENANCE.md`)
 - [ ] Verify a sweep count above the AP, and a battle in a mission grid map
 
+### GUI redesign (`docs/notes/gui-redesign.md`)
+- [x] Light and dark theme (colour tokens, the bundled font, common control shapes) and the window frame: header with the tabs, profile, theme button, stop and start; one view per screen. Looked at in the running program in both themes at 1180x800 and 960x600 on 2026-12-18 (every tab, the pop-ups, the focus ring and the order of the Tab key, the switch of theme in an open window, adding, renaming and deleting a profile; the tasks and settings screens also in English)
+- [x] UI library changed (2026-12-19): the window frame, buttons, tabs, check boxes, drop-downs, fields, scroll bars and the tray icon come from one maintained library; the program's own shapes (card, block, switch, segmented bar, tag, badge) follow its radii (8, 4, 2 px) and 1 px outlines, and a filled shape no longer shows a seam between fill and outline. Looked at in the running program with made-up records (both themes, Korean and English, 1180x800 and 960x600, every tab, a task's settings, the profile pop-up and its question, the keyboard alone); the update notes window was drawn by a test only
+- [ ] Run order as a pipeline with a fixed first and last step, grouped task settings with the summary line, AP used, run records and the 달력 tab
+- [ ] Verify in the running GUI: start, stop and the profile actions of the new header during a real run; the theme following a change of the Windows app mode while the window is open; a line of the log and a tool tip in both themes; the window on a 1366x768 screen
+
 ### M4
 - [ ] Verify against MuMu 12, LDPlayer 9 and BlueStacks 5 (serials, back key, MaaTouch); faster capture channels later
 - [ ] Verify the launch on real emulators: MuMu launcher rewrite, game activity, killing the emulator leaves no background VM

@@ -10,6 +10,7 @@ public sealed class AppSettings
     public string DataRoot { get; set; } = "";       // empty = auto-detect (folder with tasks/ and pages/)
     public string Language { get; set; } = "ko";      // game client language (templates, OCR, strings/)
     public string UiLanguage { get; set; } = "";      // display language: "" = Windows language, "ko", "en"
+    public string Theme { get; set; } = "system";     // "system" (the Windows app mode), "light", "dark"
     public string Controller { get; set; } = "steam"; // "steam" | "adb"
     public string Capture { get; set; } = "bitblt";   // Steam: "bitblt" | "printwindow"
     public bool FitWindow { get; set; } = true;       // Steam: change a window that is not 16:9 or too small
@@ -91,14 +92,18 @@ public sealed partial class TaskProfile : CommunityToolkit.Mvvm.ComponentModel.O
 }
 
 // Settings live in the user's profile (%APPDATA%\MabaAssistantBlueArchive\settings.json),
-// never in the repository.
+// never in the repository. The environment variable MABA_SETTINGS_DIR names another folder, for
+// tests and for trying a build without touching the player's own settings and records.
 public sealed class SettingsStore
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
-    public static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "MabaAssistantBlueArchive", "settings.json");
+    public static string FilePath => Path.Combine(Folder, "settings.json");
+
+    private static string Folder =>
+        Environment.GetEnvironmentVariable("MABA_SETTINGS_DIR") is { Length: > 0 } replaced
+            ? replaced
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MabaAssistantBlueArchive");
 
     public static AppSettings Load()
     {

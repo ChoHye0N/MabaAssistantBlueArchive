@@ -94,6 +94,7 @@ MABA는 블루 아카이브의 반복적인 일일 숙제를 자동으로 처리
 | Task Profiles | 숙제 선택, 설정, 실행 순서를 프로필로 저장하고 전환, 활동력을 주는 숙제(카페, 무료 패키지, AP 구매 등)를 활동력 소비 뒤로 옮기면 실행 시작 때 로그로 알림 |
 | AP Purchase | 청휘석으로 AP 구매, 1회 가격 상한과 횟수 지정 (기본 꺼짐, 선택했을 때만 실행) |
 | Display Language | 프로그램 화면 한국어, 영어 지원 (설정의 **화면 언어**, 기본값은 Windows 언어) |
+| Theme | 라이트, 다크 테마 지원 (설정의 **테마** 또는 창 위쪽의 전환 버튼, 기본값은 Windows 앱 모드) |
 | Game Language | 게임 클라이언트 한국어, 영어 지원 (설정의 **게임 언어**, 게임 언어가 설정과 다르면 로그로 알림) |
 | Template Override | 사용자 정의 화면 인식 템플릿 지원 |
 
@@ -247,7 +248,8 @@ MABA는 안정적인 화면 인식, OCR 처리, JSON 데이터 관리 및 사용
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | 1.31.1 | OCR 모델 추론 런타임 | MIT |
 | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) 모델 | RapidOCR 3.10.0 기준 | 글자 검출 및 인식 모델 | Apache-2.0 |
 | [JSON for Modern C++](https://github.com/nlohmann/json) | 3.12.0 | C++ JSON 파싱 및 직렬화 | MIT |
-| [HandyControls](https://github.com/HandyOrg/HandyControl) | 3.7.0 | WPF UI 컨트롤 | MIT |
+| [WPF-UI](https://github.com/lepoco/wpfui) | 4.3.0 | WPF 창 프레임, 테마, UI 컨트롤 | MIT |
+| [H.NotifyIcon.Wpf](https://github.com/HavenDV/H.NotifyIcon) | 2.4.1 | 트레이 아이콘 및 알림 | MIT |
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | 8.4.2 | C# MVVM 구현 지원 | MIT |
 | [Pillow](https://github.com/python-pillow/Pillow) | 12.3.0 | 템플릿 캡처 도구 | MIT-CMU |
 | [zlib](https://zlib.net/) | vcpkg 빌드 | OpenCV 의존성 | Zlib |

@@ -1,0 +1,69 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors -->
+<!-- My info screen: one strip per account record. -->
+<UserControl x:Class="Maba.Gui.Views.AccountView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:Maba.Gui.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:MainViewModel}">
+    <UserControl.Resources>
+        <!-- One figure of a strip: its name above its value. One width, so the figures of every strip line up. -->
+        <Style x:Key="Figure" TargetType="StackPanel">
+            <Setter Property="Width" Value="112" />
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Border Style="{StaticResource Maba.Card}"
+                    Visibility="{Binding HasAccounts, Converter={StaticResource Boolean2VisibilityReConverter}}">
+                <TextBlock Style="{StaticResource Maba.Text.Muted}" Text="{DynamicResource Account.Empty}" />
+            </Border>
+            <ItemsControl ItemsSource="{Binding Accounts}" IsTabStop="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:AccountCard}">
+                        <Border Style="{StaticResource Maba.Card}" Margin="0,0,0,12">
+                            <DockPanel>
+                                <ui:Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0"
+                                           Appearance="Danger"
+                                           Content="{DynamicResource Account.Delete}"
+                                           Command="{Binding DataContext.DeleteAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                           CommandParameter="{Binding}" />
+                                <StackPanel DockPanel.Dock="Left" Width="200" Margin="0,0,24,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Maba.Text.Title}" TextWrapping="NoWrap"
+                                               TextTrimming="CharacterEllipsis" Text="{Binding Nickname}" />
+                                    <TextBlock Style="{StaticResource Maba.Text.Caption}" Margin="0,2,0,0" Text="{Binding Updated}" />
+                                </StackPanel>
+                                <WrapPanel VerticalAlignment="Center">
+                                    <StackPanel Style="{StaticResource Figure}">
+                                        <TextBlock Style="{StaticResource Maba.Text.Caption}" Text="{DynamicResource Account.Uid}" />
+                                        <TextBlock Margin="0,2,0,0" Text="{Binding Uid}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Figure}">
+                                        <TextBlock Style="{StaticResource Maba.Text.Caption}" Text="{DynamicResource Account.Level}" />
+                                        <TextBlock Margin="0,2,0,0" Text="{Binding Level}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Figure}">
+                                        <TextBlock Style="{StaticResource Maba.Text.Caption}" Text="{DynamicResource Account.Ap}" />
+                                        <TextBlock Margin="0,2,0,0" Text="{Binding Ap}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Figure}">
+                                        <TextBlock Style="{StaticResource Maba.Text.Caption}" Text="{DynamicResource Account.Credits}" />
+                                        <TextBlock Margin="0,2,0,0" Text="{Binding Credits}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Figure}">
+                                        <TextBlock Style="{StaticResource Maba.Text.Caption}" Text="{DynamicResource Account.Pyroxene}" />
+                                        <TextBlock Margin="0,2,0,0" Text="{Binding Pyroxene}" />
+                                    </StackPanel>
+                                </WrapPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

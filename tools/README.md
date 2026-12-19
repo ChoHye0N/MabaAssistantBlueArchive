@@ -37,7 +37,7 @@ Lists, per task and language, the templates the task needs (its steps including 
 `python tools/check_ui_strings.py` compares every `gui/Maba.Gui/Resources/Strings.<lang>.xaml` with the Korean baseline: missing or extra keys, duplicates, empty texts and `{0}` placeholders that differ. Exit 1 on any problem (CI runs it). Standard library only.
 
 ## GUI theme tokens (`check_theme_tokens.py`)
-`python tools/check_theme_tokens.py` reads the two colour token files in `gui/Maba.Gui/Themes/`: both have the same keys with `#RRGGBB` values, text on a surface reaches 4.5:1 and outlines and marks 3:1 (WCAG 2), a `Color` entry equals its brush, and `Themes/Controls.xaml` holds no colour value of its own. Exit 1 on any problem (CI runs it). Standard library only.
+`python tools/check_theme_tokens.py` reads the two colour token files in `gui/Maba.Gui/Themes/`: both have the same keys with `#RRGGBB` values, text on a surface reaches 4.5:1 and outlines and marks 3:1 (WCAG 2), a `Color` entry equals its brush, `Themes/Controls.xaml` and the views in `Views/` hold no colour value of their own, neither `#RRGGBB` nor a colour name (`Transparent` is not a colour), and `Themes/Controls.xaml` defines every control style the views rely on (`REQUIRED_STYLES`). Exit 1 on any problem (CI runs it). Standard library only.
 
 ## OCR accuracy (`measure_ocr.py`)
 `ocr/.venv/Scripts/python tools/measure_ocr.py LABELS` runs the sidecar's engine over a label file and prints, per kind of sample, the exact reads, character errors, mean confidence and time per crop, then every miss. The label format is in the file's header. Labels point at screenshots, so keep them in `assets-local/`. Results: `docs/notes/ocr-accuracy.md`.

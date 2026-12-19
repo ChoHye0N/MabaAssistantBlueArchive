@@ -3,18 +3,30 @@
 <Application x:Class="Maba.Gui.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:views="clr-namespace:Maba.Gui.Views"
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <hc:ThemeResources />
-                <hc:Theme />
+                <!-- The UI library: its colours for a theme (ThemeService sets the one in use) and its
+                     styles for the stock controls. -->
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+                <!-- Colour tokens. The dark file is only the start value: ThemeService swaps it for the
+                     theme in use before the window is created. -->
+                <ResourceDictionary Source="Themes/Tokens.Dark.xaml" />
                 <ResourceDictionary Source="Themes/Fonts.xaml" />
+                <ResourceDictionary Source="Themes/Controls.xaml" />
                 <!-- UI text (Korean baseline). App.OnStartup merges Strings.<lang>.xaml on top for another
                      display language (UiLanguages in App.xaml.cs). -->
                 <ResourceDictionary Source="Resources/Strings.ko.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <views:BoolToVisibilityConverter x:Key="Boolean2VisibilityConverter" />
+            <views:BoolToVisibilityConverter x:Key="Boolean2VisibilityReConverter" Inverse="True" />
+            <views:InverseBoolConverter x:Key="Boolean2BooleanReConverter" />
+            <views:TextToVisibilityConverter x:Key="String2VisibilityConverter" />
+            <views:TextToVisibilityConverter x:Key="String2VisibilityReConverter" Inverse="True" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

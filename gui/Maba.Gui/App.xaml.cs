@@ -14,6 +14,10 @@ public partial class App : Application
     public static readonly IReadOnlyList<string> UiLanguages = new[] { "ko", "en" };
 
     private MainViewModel? _main;
+    private ThemeService? _theme;
+
+    // Once, before any view is built.
+    static App() => NumberFields.Register();
 
     // "" (automatic) follows the Windows display language: Korean -> ko, anything else -> en.
     public static string ResolveUiLanguage(string setting)
@@ -28,7 +32,10 @@ public partial class App : Application
         var settings = SettingsStore.Load();
         // Before any view model is built: they read their text once.
         ApplyUiLanguage(ResolveUiLanguage(settings.UiLanguage));
-        _main = new MainViewModel(settings, new SettingsStore(), Dispatcher);
+        // Before the window is created, so it is drawn once and in the right colours.
+        _theme = new ThemeService();
+        _theme.Apply(ThemeChoice.IsDark(ThemeChoice.Normalize(settings.Theme), ThemeService.SystemIsDark()));
+        _main = new MainViewModel(settings, new SettingsStore(), Dispatcher, _theme);
         var window = new MainWindow { DataContext = _main };
         MainWindow = window;
         window.Show();
@@ -48,6 +55,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _main?.Dispose();
+        _theme?.Dispose();
         base.OnExit(e);
     }
 }

@@ -26,6 +26,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private readonly AppSettings _settings;
     private readonly SettingsStore _store;
     private readonly Dispatcher _dispatcher;
+    private readonly ThemeService? _themeService;
     private readonly DispatcherTimer _scheduleTimer;
     private CoreClient? _core;
     private bool _connected;
@@ -36,7 +37,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<AccountCard> Accounts { get; } = new();
     public bool HasAccounts => Accounts.Count > 0;
 
-    public MainViewModel(AppSettings settings, SettingsStore store, Dispatcher dispatcher)
+    public MainViewModel(AppSettings settings, SettingsStore store, Dispatcher dispatcher, ThemeService? theme = null)
     {
         _settings = settings;
         _store = store;
@@ -69,14 +70,17 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _autoUpdateResources = settings.AutoUpdateResources;
         _programUpdateMode = settings.ProgramUpdate is "download" or "install" ? settings.ProgramUpdate : "notify";
         _scheduleEnabled = settings.ScheduleEnabled;
-        _resetHourUtc = settings.ResetHourUtc;
-        _resetMinuteUtc = settings.ResetMinuteUtc;
+        _resetHourUtc = Math.Clamp(settings.ResetHourUtc, 0, 23);
+        _resetMinuteUtc = Math.Clamp(settings.ResetMinuteUtc, 0, 59);
         _delayMinutes = settings.DelayMinutes;
         _scheduleMode = settings.ScheduleMode == "clock" ? "clock" : "reset";
-        _scheduleHour = settings.ScheduleHour;
-        _scheduleMinute = settings.ScheduleMinute;
+        _scheduleHour = Math.Clamp(settings.ScheduleHour, 0, 23);
+        _scheduleMinute = Math.Clamp(settings.ScheduleMinute, 0, 59);
         _dataRoot = SettingsStore.ResolveDataRoot(settings.DataRoot);
         _uiLanguage = App.UiLanguages.Contains(settings.UiLanguage) ? settings.UiLanguage : "";
+        _theme = ThemeChoice.Normalize(settings.Theme);
+        _themeService = theme;
+        if (theme != null) theme.SystemChanged += OnSystemThemeChanged;
         _gameLanguage = string.IsNullOrEmpty(settings.Language) ? "ko" : settings.Language;
         GameLanguageChoices = ReadGameLanguages(_dataRoot, _gameLanguage);
         if (settings.Profiles.Count == 0) settings.Profiles.Add(new TaskProfile { Name = Strings.Get("Profile.Default") });
@@ -92,6 +96,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<TaskProfile> Profiles { get; } = new();
     [ObservableProperty] private TaskProfile _selectedProfile;
     [ObservableProperty] private TaskItemViewModel? _selectedTask;
+    // The screen in view: "tasks", "account", "settings" or "log". Not a setting: the window opens on the tasks.
+    [ObservableProperty] private string _selectedTab = "tasks";
     public bool HasSelectedTask => SelectedTask is not null;
 
     partial void OnSelectedTaskChanged(TaskItemViewModel? value) => OnPropertyChanged(nameof(HasSelectedTask));
@@ -130,6 +136,30 @@ public partial class MainViewModel : ObservableObject, IDisposable
         new Choice("ko", "한국어"),
         new Choice("en", "English"),
     };
+    // "system" follows the Windows app mode.
+    [ObservableProperty] private string _theme;
+    public IReadOnlyList<Choice> ThemeChoices { get; } = new[] { ThemeChoice.System, ThemeChoice.Light, ThemeChoice.Dark }
+        .Select(t => new Choice(t, Strings.Get("Theme." + t))).ToArray();
+    public bool IsDarkTheme => ThemeChoice.IsDark(Theme, ThemeService.SystemIsDark());
+
+    partial void OnThemeChanged(string value) => ShowTheme();
+
+    private void ShowTheme()
+    {
+        _themeService?.Apply(IsDarkTheme);
+        OnPropertyChanged(nameof(IsDarkTheme));
+    }
+
+    // Windows reports on its own thread. Only "system" follows it.
+    private void OnSystemThemeChanged() => _dispatcher.BeginInvoke(() =>
+    {
+        if (Theme == ThemeChoice.System) ShowTheme();
+    });
+
+    // The two parts of a clock time, by their place: the hour 7 is the item 7, "07".
+    public IReadOnlyList<string> Hours { get; } = Enumerable.Range(0, 24).Select(n => n.ToString("00")).ToArray();
+    public IReadOnlyList<string> Minutes { get; } = Enumerable.Range(0, 60).Select(n => n.ToString("00")).ToArray();
+
     public IReadOnlyList<Choice> ScheduleModes { get; } = new[]
     {
         new Choice("reset", Strings.Get("Schedule.Mode.Reset")),
@@ -645,6 +675,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
             case nameof(IsResetSchedule):
             case nameof(ScheduleWarning):
             case nameof(WindowTitle):
+            case nameof(IsDarkTheme):
+            case nameof(SelectedTab):
                 return;
         }
         _settings.Controller = Controller;
@@ -683,6 +715,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _settings.ScheduleMinute = Math.Clamp(ScheduleMinute, 0, 59);
         _settings.DataRoot = DataRoot;
         _settings.UiLanguage = UiLanguage;
+        _settings.Theme = Theme;
         _settings.Language = GameLanguage;
         Save();
         _connected = false;  // connection settings may have changed: reconnect on the next start
@@ -916,7 +949,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         LoadAccounts();
     }
 
-    private void OnCoreEvent(JsonObject e)
+    internal void OnCoreEvent(JsonObject e)
     {
         switch (e["type"]?.GetValue<string>())
         {
@@ -971,7 +1004,15 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 if (NotifyOnFinish && !cancelled)
                 {
                     var counts = Strings.Format("Notice.Counts", _settings.LastRun.Succeeded, _settings.LastRun.Failed, _settings.LastRun.Skipped);
-                    RunNotice?.Invoke(StatusText, changes.Length > 0 ? counts + "\n" + changes : counts, !ok);
+                    // Showing it is up to the tray, which can refuse. The end of the run goes on either way.
+                    try
+                    {
+                        RunNotice?.Invoke(StatusText, changes.Length > 0 ? counts + "\n" + changes : counts, !ok);
+                    }
+                    catch (Exception x)
+                    {
+                        AddLog("warn", Strings.Format("Log.NoticeFailed", x.Message));
+                    }
                 }
                 if (_runIsScheduled)
                 {

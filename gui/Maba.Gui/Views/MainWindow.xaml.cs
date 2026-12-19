@@ -1,41 +1,92 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors
-using System.Collections.Specialized;
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Interop;
-using System.Windows.Media;
-using System.Windows.Threading;
+using System.Windows.Media.Imaging;
+using H.NotifyIcon;
+using H.NotifyIcon.Core;
 using Maba.Gui.ViewModels;
 
 namespace Maba.Gui.Views;
 
-public partial class MainWindow : HandyControl.Controls.Window
+public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
     public MainWindow()
     {
         InitializeComponent();
+        FocusRing.Attach(this);
         DataContextChanged += (_, _) =>
         {
             if (DataContext is not MainViewModel vm) return;
-            vm.Log.CollectionChanged += ScrollLogToEnd;
-            vm.RunNotice += (title, text, failed) => TrayIcon.ShowBalloonTip(
-                title, text, failed ? HandyControl.Data.NotifyIconInfoType.Warning : HandyControl.Data.NotifyIconInfoType.Info);
+            vm.RunNotice += (title, text, failed) => TrayIcon?.ShowNotification(title, text, NoticeIcon(failed));
             vm.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName is nameof(MainViewModel.IsRunning) or nameof(MainViewModel.StopHotkey)) UpdateStopHotkey();
+                if (e.PropertyName is nameof(MainViewModel.NotifyOnFinish)) UpdateTrayIcon();
             };
+            UpdateTrayIcon();
         };
         SourceInitialized += (_, _) =>
         {
             _source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
             _source?.AddHook(OnWindowMessage);
             UpdateStopHotkey();
+            if (TrayIcon is { } icon) Tray(() => icon.ForceCreate(enablesEfficiencyMode: false));
         };
-        Closed += (_, _) => ReleaseStopHotkey();
+        Closed += (_, _) =>
+        {
+            ReleaseStopHotkey();
+            // Or the icon stays in the tray until the pointer passes over it.
+            TrayIcon?.Dispose();
+            TrayIcon = null;
+        };
     }
+
+    // The tray icon carries the notification at the end of a run. It exists only while that setting is
+    // on, so that the program has no entry in the tray otherwise, and goes into the tray once the window
+    // is there.
+    internal TaskbarIcon? TrayIcon { get; private set; }
+
+    private void UpdateTrayIcon()
+    {
+        var wanted = DataContext is MainViewModel { NotifyOnFinish: true };
+        if (wanted == (TrayIcon != null)) return;
+        if (!wanted)
+        {
+            TrayIcon?.Dispose();
+            TrayIcon = null;
+            return;
+        }
+        var assembly = typeof(MainWindow).Assembly.GetName().Name;
+        TrayIcon = new TaskbarIcon
+        {
+            ToolTipText = "MABA",
+            IconSource = BitmapFrame.Create(new Uri($"pack://application:,,,/{assembly};component/Resources/app.ico", UriKind.Absolute)),
+        };
+        TrayIcon.TrayMouseDoubleClick += OnTrayDoubleClick;
+        // Without the efficiency mode the library offers for programs that live in the tray only.
+        var made = TrayIcon;
+        if (_source != null) Tray(() => made.ForceCreate(enablesEfficiencyMode: false));
+    }
+
+    // The shell can refuse a tray call (it is restarting, or does not answer), and the library reports
+    // that by throwing. The window does without the icon then; false says so.
+    internal static bool Tray(Action call)
+    {
+        try
+        {
+            call();
+            return true;
+        }
+        catch (Exception x) when (x is InvalidOperationException or ObjectDisposedException)
+        {
+            return false;
+        }
+    }
+
+    // The mark beside the notification at the end of a run.
+    internal static NotificationIcon NoticeIcon(bool failed) => failed ? NotificationIcon.Warning : NotificationIcon.Info;
 
     private void OnTrayDoubleClick(object sender, RoutedEventArgs e)
     {
@@ -89,81 +140,5 @@ public partial class MainWindow : HandyControl.Controls.Window
             handled = true;
         }
         return IntPtr.Zero;
-    }
-
-    // Task order: a task is dragged by its grip and dropped on another task, taking its place.
-    private Point _dragStart;
-    private TaskItemViewModel? _dragItem;
-
-    private void OnGripDown(object sender, MouseButtonEventArgs e)
-    {
-        _dragStart = e.GetPosition(this);
-        _dragItem = (sender as FrameworkElement)?.DataContext as TaskItemViewModel;
-    }
-
-    private void OnGripMove(object sender, MouseEventArgs e)
-    {
-        if (_dragItem is null || e.LeftButton != MouseButtonState.Pressed) return;
-        var now = e.GetPosition(this);
-        if (Math.Abs(now.X - _dragStart.X) < SystemParameters.MinimumHorizontalDragDistance &&
-            Math.Abs(now.Y - _dragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
-        var item = _dragItem;
-        _dragItem = null;
-        DragDrop.DoDragDrop((DependencyObject)sender, item, DragDropEffects.Move);
-    }
-
-    private void OnTaskDragOver(object sender, DragEventArgs e)
-    {
-        var ok = e.Data.GetDataPresent(typeof(TaskItemViewModel));
-        e.Effects = ok ? DragDropEffects.Move : DragDropEffects.None;
-        if (ok && sender is Border border) border.BorderBrush = (Brush)FindResource("PrimaryBrush");
-        e.Handled = true;
-    }
-
-    private void OnTaskDragLeave(object sender, DragEventArgs e)
-    {
-        if (sender is Border border) border.BorderBrush = (Brush)FindResource("BorderBrush");
-    }
-
-    private void OnTaskDrop(object sender, DragEventArgs e)
-    {
-        OnTaskDragLeave(sender, e);
-        if (e.Data.GetData(typeof(TaskItemViewModel)) is not TaskItemViewModel dragged) return;
-        if ((sender as FrameworkElement)?.DataContext is not TaskItemViewModel target) return;
-        if (DataContext is MainViewModel vm) vm.MoveTaskTo(dragged, vm.Tasks.IndexOf(target));
-        e.Handled = true;
-    }
-
-    // A long list scrolls while a task is dragged near its top or bottom edge.
-    private void OnTaskListDragOver(object sender, DragEventArgs e)
-    {
-        if (FindChild<ScrollViewer>(sender as DependencyObject) is not { } scroll) return;
-        var y = e.GetPosition(scroll).Y;
-        if (y < 40) scroll.ScrollToVerticalOffset(scroll.VerticalOffset - 12);
-        else if (y > scroll.ActualHeight - 40) scroll.ScrollToVerticalOffset(scroll.VerticalOffset + 12);
-    }
-
-    private static T? FindChild<T>(DependencyObject? parent) where T : DependencyObject
-    {
-        if (parent is null) return null;
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); ++i)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is T found) return found;
-            if (FindChild<T>(child) is { } deeper) return deeper;
-        }
-        return null;
-    }
-
-    // The newest line is at the bottom. Scrolling waits until the list has laid out the new line
-    // (ScrollIntoView on a virtualized list jumped back to the top), and the tab opens at the end too.
-    private void ScrollLogToEnd(object? sender, NotifyCollectionChangedEventArgs e) => ScrollLogToEnd();
-
-    private void ScrollLogToEnd() =>
-        Dispatcher.BeginInvoke(DispatcherPriority.Background, () => FindChild<ScrollViewer>(LogList)?.ScrollToEnd());
-
-    private void OnLogVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
-    {
-        if (e.NewValue is true) ScrollLogToEnd();
     }
 }
