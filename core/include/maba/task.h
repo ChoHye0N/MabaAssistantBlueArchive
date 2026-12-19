@@ -192,6 +192,11 @@ struct Step {
 
 inline constexpr int kDefaultTaskOrder = 1000;
 
+// A task that stands at one end of every run, whatever order the player set: the reading before
+// the run and the record after it. `order` decides among several tasks pinned to the same end.
+enum class Pin { kNone, kFirst, kLast };
+const char* ToString(Pin pin);   // "", "first", "last"
+
 struct TaskSpec {
     std::string id;
     std::string name;
@@ -200,6 +205,7 @@ struct TaskSpec {
     // that puts one of them first is only warned about, never changed.
     std::vector<std::string> prefer_before;
     int order = kDefaultTaskOrder;   // run order among tasks that do not depend on each other
+    Pin pin = Pin::kNone;            // kFirst cannot have `after`; no task may name a kLast one in `after`
     std::string status;   // todo | wip | ready (informational)
     bool needs_ocr = false;
     std::vector<std::string> keep_popups;  // popups this task works in itself (not dismissed)
@@ -225,13 +231,18 @@ struct TaskSetLoadResult {
 };
 
 TaskLoadResult ParseTask(const std::string& json_text);
-// Loads every *.json in `dir`, sorted by SortTasksByOrder. Fails on the first invalid file or a
-// duplicate id.
+// Loads every *.json in `dir`, sorted by SortTasksByOrder. Fails on the first invalid file, a
+// duplicate id, or an `after` that names a task pinned last.
 TaskSetLoadResult LoadTaskDir(const std::filesystem::path& dir);
 
 // Stable sort by `order`: ResolveOrder keeps this order among tasks whose dependencies are met,
 // so `order` sets the run order without the blocking that `after` implies.
 void SortTasksByOrder(std::vector<TaskSpec>& tasks);
+
+// `order` with the pinned ids moved: those pinned first to the front, those pinned last to the
+// back, each group and the rest keeping their relative order. Ids that `tasks` does not hold stay
+// where they are.
+std::vector<std::string> PinOrder(const std::vector<std::string>& order, const std::vector<TaskSpec>& tasks);
 
 // Default values of every declared setting.
 TaskSettings DefaultSettings(const TaskSpec& task);

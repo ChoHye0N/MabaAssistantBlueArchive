@@ -224,7 +224,7 @@ extern "C" {
 
 MABA_API const char* MABA_CALL MabaGetVersion(void) { return MABA_VERSION_STRING; }
 
-MABA_API int MABA_CALL MabaApiVersion(void) { return 6; }
+MABA_API int MABA_CALL MabaApiVersion(void) { return 7; }
 
 MABA_API MabaHandle MABA_CALL MabaCreate(const char* config_json, MabaEventCallback callback,
                                          void* user_data) {
@@ -317,6 +317,7 @@ MABA_API const char* MABA_CALL MabaGetTasks(MabaHandle h) {
                             {"name", t.name},
                             {"order", t.order},
                             {"after", t.after},
+                            {"pin", maba::ToString(t.pin)},
                             {"status", t.status},
                             {"implemented", !t.steps.empty()},
                             {"needs_ocr", t.needs_ocr},

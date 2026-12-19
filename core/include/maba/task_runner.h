@@ -84,6 +84,10 @@ public:
     // skip does not block dependents and does not fail the run.
     // `selected_order`: the selected tasks run in the order given (a player's profile) instead of
     // their `order`; `after` still holds, so mail stays after AP spending.
+    // Either way pinned tasks stand at their end: tasks pinned first, the others, the second
+    // chances of the others (`retry_failed`), tasks pinned last. A pinned task that may be
+    // repeated takes its second chance right after itself. `report.tasks` is in that order; after
+    // a stop the tasks that did not run are `cancelled`, a task pinned last included.
     RunReport Run(const std::vector<TaskSpec>& tasks, const std::vector<std::string>& selected,
                   bool selected_order = false);
 

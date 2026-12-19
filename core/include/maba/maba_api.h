@@ -47,7 +47,8 @@ MABA_API void MABA_CALL MabaDestroy(MabaHandle handle);
 // Reason for the last failure on this handle ("" if none).
 MABA_API const char* MABA_CALL MabaLastError(MabaHandle handle);
 
-// Task list as a JSON array: [{"id", "name", "after", "status", "implemented", "needs_ocr"}].
+// Task list as a JSON array: [{"id", "name", "order", "after", "pin", "status", "implemented",
+// "needs_ocr", "settings"}]. "pin" is "", "first" or "last".
 MABA_API const char* MABA_CALL MabaGetTasks(MabaHandle handle);
 
 // Connects a controller. 1 on success, 0 on failure (see MabaLastError). Not while running.

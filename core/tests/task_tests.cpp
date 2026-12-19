@@ -506,3 +506,129 @@ MABA_TEST(LoadTaskDirRefusesAnUnknownPreferBefore) {
 }
 
 }  // namespace
+
+MABA_TEST(PinnedTasksRunFirstAndLastWhateverTheOrder) {
+    NavRig rig;
+    std::vector<maba::TaskSpec> tasks = {
+        Task(R"({"id": "record", "order": 1, "pin": "last", "steps": [{"action": "goto", "page": "mail"}]})"),
+        Task(R"({"id": "cafe", "order": 10, "steps": [{"action": "goto", "page": "shop"}]})"),
+        Task(R"({"id": "shop", "order": 20, "steps": [{"action": "goto", "page": "shop"}]})"),
+        Task(R"({"id": "read", "order": 99, "pin": "first", "steps": [{"action": "goto", "page": "mail"}]})")};
+    maba::SortTasksByOrder(tasks);
+    maba::TaskRunner runner(rig.Nav(), nullptr);
+    const auto ids = [](const maba::RunReport& r) {
+        std::vector<std::string> out;
+        for (const auto& t : r.tasks) out.push_back(t.id);
+        return out;
+    };
+    const std::vector<std::string> players = {"read", "shop", "cafe", "record"}, datas = {"read", "cafe", "shop", "record"};
+    CHECK(ids(runner.Run(tasks, {"record", "shop", "read", "cafe"}, true)) == players);
+    CHECK(ids(runner.Run(tasks, {"record", "shop", "read", "cafe"})) == datas);
+}
+
+MABA_TEST(LastPinnedTaskRunsAfterSecondChances) {
+    NavRig rig;
+    std::vector<std::string> finished;
+    maba::RunnerOptions options;
+    options.retry_failed = 1;
+    options.on_task = [&](const maba::TaskRunResult& r) {
+        if (r.status == maba::TaskStatus::kRunning) return;
+        finished.push_back(r.id + ":" + maba::ToString(r.status));
+        if (r.id == "spend" && r.status == maba::TaskStatus::kFailed) rig.matcher.Add("late.png", {11});
+    };
+    maba::TaskRunner runner(rig.Nav(), nullptr, options);
+    std::vector<maba::TaskSpec> tasks = {
+        Task(R"({"id": "record", "order": 1, "pin": "last", "steps": [{"action": "goto", "page": "mail"}]})"),
+        Task(R"({"id": "spend", "order": 10, "retry": true,
+                 "steps": [{"action": "wait_template", "template": "late.png", "timeout_ms": 500}]})")};
+    maba::SortTasksByOrder(tasks);
+    const maba::RunReport report = runner.Run(tasks, {"spend", "record"});
+    CHECK(report.ok);
+    // The closing record includes what the repeated task did.
+    const std::vector<std::string> expected = {"spend:failed", "spend:succeeded", "record:succeeded"};
+    CHECK(finished == expected);
+    CHECK(report.tasks.size() == 2 && report.tasks[0].id == "spend" && report.tasks[1].id == "record");
+}
+
+MABA_TEST(APinnedTaskTakesItsSecondTryAtOnce) {
+    const std::vector<maba::TaskSpec> tasks = {
+        Task(R"({"id": "read", "order": 1, "pin": "first", "retry": true,
+                 "steps": [{"action": "wait_template", "template": "late.png", "timeout_ms": 500}]})"),
+        Task(R"({"id": "shop", "order": 2, "steps": [{"action": "goto", "page": "shop"}]})")};
+    for (const int retries : {1, 0}) {
+        NavRig rig;
+        std::vector<std::string> finished;
+        maba::RunnerOptions options;
+        options.retry_failed = retries;
+        options.on_task = [&](const maba::TaskRunResult& r) {
+            if (r.status == maba::TaskStatus::kRunning) return;
+            finished.push_back(r.id + ":" + maba::ToString(r.status));
+            if (r.id == "read" && r.status == maba::TaskStatus::kFailed) rig.matcher.Add("late.png", {11});
+        };
+        maba::TaskRunner runner(rig.Nav(), nullptr, options);
+        const maba::RunReport report = runner.Run(tasks, {"read", "shop"});
+        // A first reading repeated after the other tasks would not be a reading before the run.
+        const std::vector<std::string> again = {"read:failed", "read:succeeded", "shop:succeeded"};
+        const std::vector<std::string> once = {"read:failed", "shop:succeeded"};
+        CHECK(finished == (retries == 1 ? again : once));
+        CHECK(report.ok == (retries == 1));
+        CHECK(report.tasks.size() == 2 && report.tasks[0].id == "read");
+    }
+}
+
+MABA_TEST(AStopLeavesTheLastPinnedTaskOut) {
+    NavRig rig;
+    std::atomic<bool> cancel{false};
+    rig.nav_options.cancel = &cancel;
+    maba::RunnerOptions options;
+    options.cancel = &cancel;
+    options.retry_failed = 1;
+    options.on_task = [&](const maba::TaskRunResult& r) {
+        if (r.id == "cafe" && r.status == maba::TaskStatus::kSucceeded) cancel = true;
+    };
+    maba::TaskRunner runner(rig.Nav(), nullptr, options);
+    const std::vector<maba::TaskSpec> tasks = {
+        Task(R"({"id": "cafe", "order": 1, "steps": [{"action": "goto", "page": "shop"}]})"),
+        Task(R"({"id": "record", "order": 2, "pin": "last", "retry": true, "steps": [{"action": "goto", "page": "mail"}]})")};
+    const maba::RunReport report = runner.Run(tasks, {"cafe", "record"});
+    CHECK(report.cancelled);
+    CHECK(report.tasks.size() == 2);
+    CHECK(report.tasks.size() == 2 && report.tasks[0].status == maba::TaskStatus::kSucceeded);
+    CHECK(report.tasks.size() == 2 && report.tasks[1].id == "record" &&
+          report.tasks[1].status == maba::TaskStatus::kCancelled);
+}
+
+MABA_TEST(PinIsParsedAndRefusedWhereItCannotHold) {
+    CHECK(maba::ParseTask(R"({"id": "a", "pin": "first"})").task.pin == maba::Pin::kFirst);
+    CHECK(maba::ParseTask(R"({"id": "a", "pin": "last"})").task.pin == maba::Pin::kLast);
+    CHECK(maba::ParseTask(R"({"id": "a"})").task.pin == maba::Pin::kNone);
+    CHECK(!maba::ParseTask(R"({"id": "a", "pin": "middle"})").ok);
+    CHECK(maba::ParseTask(R"({"id": "a", "pin": "middle"})").error == "task 'a': unknown pin 'middle'");
+    CHECK(!maba::ParseTask(R"({"id": "a", "pin": "first", "after": ["b"]})").ok);
+    CHECK(std::string(maba::ToString(maba::Pin::kNone)).empty());
+    CHECK(std::string(maba::ToString(maba::Pin::kFirst)) == "first");
+    CHECK(std::string(maba::ToString(maba::Pin::kLast)) == "last");
+    const auto dir = std::filesystem::temp_directory_path() / "maba_pin_test";
+    std::filesystem::remove_all(dir);
+    std::filesystem::create_directories(dir);
+    std::ofstream(dir / "a.json") << R"({"id": "a", "pin": "last", "steps": []})";
+    std::ofstream(dir / "b.json") << R"({"id": "b", "after": ["a"], "steps": []})";
+    const auto refused = maba::LoadTaskDir(dir);
+    CHECK(!refused.ok);   // nothing can wait for a task that runs last
+    CHECK(refused.error == "task 'b': 'after' names 'a', which is pinned last");
+    std::ofstream(dir / "b.json") << R"({"id": "b", "steps": []})";
+    CHECK(maba::LoadTaskDir(dir).ok);
+    std::filesystem::remove_all(dir);
+}
+
+MABA_TEST(PinOrderMovesPinnedIdsAndKeepsTheRest) {
+    const std::vector<maba::TaskSpec> tasks = {
+        Task(R"({"id": "end", "pin": "last"})"), Task(R"({"id": "a"})"),
+        Task(R"({"id": "start", "pin": "first"})"), Task(R"({"id": "b"})")};
+    const std::vector<std::string> expected = {"start", "b", "a", "end"};
+    CHECK(maba::PinOrder({"end", "b", "start", "a"}, tasks) == expected);
+    // An id the data does not know stays where it is: the caller reports it.
+    const std::vector<std::string> unknown = {"start", "ghost", "a", "end"};
+    CHECK(maba::PinOrder({"ghost", "end", "a", "start"}, tasks) == unknown);
+    CHECK(maba::PinOrder({}, tasks).empty());
+}

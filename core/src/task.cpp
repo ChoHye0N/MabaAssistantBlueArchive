@@ -16,6 +16,15 @@ namespace fs = std::filesystem;
 using nlohmann::json;
 using namespace detail;
 
+const char* ToString(Pin pin) {
+    switch (pin) {
+        case Pin::kFirst: return "first";
+        case Pin::kLast: return "last";
+        case Pin::kNone: break;
+    }
+    return "";
+}
+
 const char* ToString(StepAction action) {
     switch (action) {
         case StepAction::kGoto: return "goto";
@@ -553,6 +562,12 @@ TaskSpec ParseTaskJson(const json& root) {
     t.after = OptStringArray(root, "after", where);
     t.prefer_before = OptStringArray(root, "prefer_before", where);
     t.order = OptInt(root, "order", where, kDefaultTaskOrder, 0, 100000);
+    const std::string pin = OptString(root, "pin", where, "");
+    if (pin == "first") t.pin = Pin::kFirst;
+    else if (pin == "last") t.pin = Pin::kLast;
+    else if (!pin.empty()) throw ParseError(where + ": unknown pin '" + pin + "'");
+    // A task that waits for another one cannot be the first of the run.
+    if (t.pin == Pin::kFirst && !t.after.empty()) throw ParseError(where + ": a task pinned first cannot have 'after'");
     t.status = OptString(root, "status", where, "todo");
     t.needs_ocr = OptBool(root, "needs_ocr", where, false);
     t.retry = OptBool(root, "retry", where, false);
@@ -623,10 +638,20 @@ TaskSetLoadResult LoadTaskDir(const fs::path& dir) {
         result.error = e.what();
         return result;
     }
+    std::set<std::string> last;
+    for (const TaskSpec& t : result.tasks)
+        if (t.pin == Pin::kLast) last.insert(t.id);
     for (const TaskSpec& t : result.tasks) {
         for (const std::string& id : t.prefer_before) {
             if (!ids.count(id) || id == t.id) {
                 result.error = "task '" + t.id + "': 'prefer_before' names '" + id + "', which is no other task";
+                return result;
+            }
+        }
+        // Nothing can wait for a task that runs after everything else.
+        for (const std::string& id : t.after) {
+            if (last.count(id)) {
+                result.error = "task '" + t.id + "': 'after' names '" + id + "', which is pinned last";
                 return result;
             }
         }
@@ -639,6 +664,20 @@ TaskSetLoadResult LoadTaskDir(const fs::path& dir) {
 void SortTasksByOrder(std::vector<TaskSpec>& tasks) {
     std::stable_sort(tasks.begin(), tasks.end(),
                      [](const TaskSpec& a, const TaskSpec& b) { return a.order < b.order; });
+}
+
+std::vector<std::string> PinOrder(const std::vector<std::string>& order, const std::vector<TaskSpec>& tasks) {
+    std::map<std::string, Pin> pins;
+    for (const TaskSpec& t : tasks) pins[t.id] = t.pin;
+    std::vector<std::string> first, middle, last;
+    for (const std::string& id : order) {
+        const auto it = pins.find(id);
+        const Pin pin = it == pins.end() ? Pin::kNone : it->second;
+        (pin == Pin::kFirst ? first : pin == Pin::kLast ? last : middle).push_back(id);
+    }
+    first.insert(first.end(), middle.begin(), middle.end());
+    first.insert(first.end(), last.begin(), last.end());
+    return first;
 }
 
 TaskSettings DefaultSettings(const TaskSpec& task) {

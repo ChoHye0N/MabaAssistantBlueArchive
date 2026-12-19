@@ -16,7 +16,7 @@ namespace {
 using nlohmann::json;
 
 MABA_TEST(ApiVersion) {
-    CHECK(MabaApiVersion() == 6);
+    CHECK(MabaApiVersion() == 7);
     CHECK(std::strlen(MabaGetVersion()) > 0);
 }
 
@@ -49,6 +49,7 @@ MABA_TEST(ApiCreateLoadsRepoData) {
     CHECK(std::string(MabaLastError(h)).empty());
     const json tasks = json::parse(MabaGetTasks(h));
     CHECK(tasks.is_array() && tasks.size() >= 6);
+    for (const auto& task : tasks) CHECK(task.contains("pin") && task["pin"].is_string());
     CHECK(g_events > 0);  // load log
     CHECK(MabaStart(h, R"({"tasks": ["cafe"]})") == 0);  // not connected
     CHECK(std::string(MabaLastError(h)) == "not connected");

@@ -1088,12 +1088,18 @@ RunReport TaskRunner::Run(const std::vector<TaskSpec>& tasks,
             return report;
         }
     }
+    // The run order of the selected tasks. Pinned tasks stand at their end of the run whatever the
+    // data's order or the player's says: nothing waits for a last one and a first one waits for
+    // nothing (refused when the tasks load), so moving them breaks no `after`.
+    std::vector<std::string> run_order;
+    for (const auto& id : order.order)
+        if (wanted.count(id)) run_order.push_back(id);
+    run_order = PinOrder(run_order, tasks);
     // An order the player set may put a task that gives AP behind the ones that spend it: that AP
     // waits for the next run. Only a warning; the player's order stands.
     {
         std::map<std::string, std::size_t> at;
-        for (const auto& id : order.order)
-            if (wanted.count(id)) at.emplace(id, at.size());
+        for (const auto& id : run_order) at.emplace(id, at.size());
         for (const auto& [id, pos] : at)
             for (const auto& later : by_id.at(id)->prefer_before)
                 if (const auto it = at.find(later); it != at.end() && it->second < pos)
@@ -1182,8 +1188,28 @@ RunReport TaskRunner::Run(const std::vector<TaskSpec>& tasks,
         Notify(r);
         return r;
     };
-    for (const auto& id : order.order) {
-        if (wanted.count(id)) report.tasks.push_back(run_one(id));
+    // A pinned task takes its second chance right after itself and stays out of the rounds below:
+    // a first reading repeated after the other tasks would no longer be a reading before the run.
+    const auto run_pinned = [&](Pin end) {
+        for (const auto& id : run_order) {
+            const TaskSpec& task = *by_id.at(id);
+            if (task.pin != end) continue;
+            TaskRunResult r = run_one(id);
+            if (r.status == TaskStatus::kFailed && task.retry && options_.retry_failed >= 1 &&
+                !report.cancelled && !Cancelled()) {
+                if (r.committed) {
+                    Log(log_, LogLevel::kInfo, "task '" + id + "' is not run again: it had already spent");
+                } else {
+                    Log(log_, LogLevel::kInfo, "task '" + id + "' runs once more");
+                    r = run_one(id);
+                }
+            }
+            report.tasks.push_back(std::move(r));
+        }
+    };
+    run_pinned(Pin::kFirst);
+    for (const auto& id : run_order) {
+        if (by_id.at(id)->pin == Pin::kNone) report.tasks.push_back(run_one(id));
     }
 
     // Second chances, in the same order: a failed task that is safe to repeat (`retry` in its
@@ -1195,6 +1221,7 @@ RunReport TaskRunner::Run(const std::vector<TaskSpec>& tasks,
         for (auto& done : report.tasks) {
             if (report.cancelled || Cancelled()) break;
             const TaskSpec& task = *by_id.at(done.id);
+            if (task.pin != Pin::kNone) continue;  // had its second chance already
             bool again = done.status == TaskStatus::kFailed && task.retry && !done.committed;
             if (done.status == TaskStatus::kFailed && task.retry && done.committed)
                 Log(log_, LogLevel::kInfo, "task '" + done.id + "' is not run again: it had already spent");
@@ -1209,6 +1236,8 @@ RunReport TaskRunner::Run(const std::vector<TaskSpec>& tasks,
         }
         if (!any) break;
     }
+    // Last, so the closing record includes what a repeated task did.
+    run_pinned(Pin::kLast);
     report.ok = blocked.empty();
     return report;
 }
