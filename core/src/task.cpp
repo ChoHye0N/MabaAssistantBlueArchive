@@ -545,10 +545,36 @@ SettingDef ParseSettingDef(const json& obj, const std::string& where) {
     d.choices = OptStringArray(obj, "choices", where);
     d.description = OptString(obj, "description", where, "");
     d.label_key = OptString(obj, "label_key", where, "");
-    d.ui = OptString(obj, "ui", where, "");
-    if (!d.ui.empty() && d.ui != "checklist") throw ParseError(where + ": unknown ui '" + d.ui + "'");
     if (d.type == SettingType::kChoice && d.choices.empty())
         throw ParseError(where + ": a choice setting needs 'choices'");
+    // Hints for the GUI. Each is tied to the types it can be drawn for, so a hint that would be
+    // ignored is an error in the file and not a setting that looks different from what was meant.
+    d.ui = OptString(obj, "ui", where, "");
+    d.group = OptString(obj, "group", where, "");
+    if (d.ui == "checklist") {
+        if (d.type != SettingType::kList) throw ParseError(where + ": ui 'checklist' is for a list");
+    } else if (d.ui == "segmented") {
+        const bool fits = d.type == SettingType::kBool || d.type == SettingType::kChoice ||
+                          (d.type == SettingType::kList && !d.choices.empty());
+        if (!fits) throw ParseError(where + ": ui 'segmented' is for a bool, a choice or a list with 'choices'");
+    } else if (d.ui == "group_switch") {
+        if (d.type != SettingType::kBool) throw ParseError(where + ": ui 'group_switch' is for a bool");
+        if (d.group.empty()) throw ParseError(where + ": ui 'group_switch' needs 'group'");
+    } else if (!d.ui.empty()) {
+        throw ParseError(where + ": unknown ui '" + d.ui + "'");
+    }
+    d.zero_is = OptString(obj, "zero_is", where, "");
+    if (!d.zero_is.empty()) {
+        if (d.zero_is != "max") throw ParseError(where + ": unknown zero_is '" + d.zero_is + "'");
+        if (d.type != SettingType::kInt) throw ParseError(where + ": 'zero_is' is for an int");
+        if (d.min != 0) throw ParseError(where + ": 'zero_is' needs 'min' 0");
+    }
+    d.min_items = OptInt(obj, "min_items", where, 0, 0, 1000);
+    if (d.min_items > 0) {
+        if (d.type != SettingType::kList) throw ParseError(where + ": 'min_items' is for a list");
+        if (!d.choices.empty() && d.min_items > static_cast<int>(d.choices.size()))
+            throw ParseError(where + ": 'min_items' is above the number of choices");
+    }
     d.default_value = ParseSettingValue(d, Require(obj, "default", where), where + ".default");
     return d;
 }
@@ -580,14 +606,17 @@ TaskSpec ParseTaskJson(const json& root) {
     }
     if (auto it = root.find("settings"); it != root.end() && !it->is_null()) {
         if (!it->is_array()) throw ParseError(where + ": 'settings' must be an array");
-        std::set<std::string> keys;
+        std::set<std::string> keys, switched;
         for (std::size_t i = 0; i < it->size(); ++i) {
             SettingDef d = ParseSettingDef((*it)[i], where + ".settings[" + std::to_string(i) + "]");
             if (!keys.insert(d.key).second)
                 throw ParseError(where + ": duplicate setting '" + d.key + "'");
+            if (d.ui == "group_switch" && !switched.insert(d.group).second)
+                throw ParseError(where + ": group '" + d.group + "' has more than one 'group_switch'");
             t.settings.push_back(std::move(d));
         }
     }
+    t.group_sequence = OptBool(root, "group_sequence", where, false);
     if (auto it = root.find("steps"); it != root.end() && !it->is_null())
         t.steps = ParseSteps(*it, where + ".steps", 0);
     std::set<std::string> kept, used;

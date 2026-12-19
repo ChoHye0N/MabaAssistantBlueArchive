@@ -292,7 +292,10 @@ MABA_API const char* MABA_CALL MabaGetTasks(MabaHandle h) {
                             {"type", types[static_cast<int>(d.type)]},
                             {"choices", d.choices},
                             {"description", d.description},
-                            {"ui", d.ui}};
+                            {"ui", d.ui},
+                            {"group", d.group},
+                            {"zero_is", d.zero_is},
+                            {"min_items", d.min_items}};
                 if (!d.label_key.empty()) {
                     json labels = json::object();
                     for (const auto& c : d.choices) {
@@ -321,6 +324,7 @@ MABA_API const char* MABA_CALL MabaGetTasks(MabaHandle h) {
                             {"status", t.status},
                             {"implemented", !t.steps.empty()},
                             {"needs_ocr", t.needs_ocr},
+                            {"group_sequence", t.group_sequence},
                             {"settings", std::move(settings)}});
         }
     }

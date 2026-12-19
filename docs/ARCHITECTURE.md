@@ -97,7 +97,7 @@ A startup failure is reported as `{"error": "..."}` instead of the ready line. C
 | Function | Purpose |
 |---|---|
 | `MabaCreate(config, callback, user)` | `{"root", "language", "data_dir", "ocr": {"enabled", "command"}}`; loads the data; errors via `MabaLastError` |
-| `MabaGetTasks` | `[{"id", "name", "order", "after", "pin", "status", "implemented", "needs_ocr", "settings": [{"key", "type", "default", "min", "max", "choices", "description", "ui", "labels"}]}]` |
+| `MabaGetTasks` | `[{"id", "name", "order", "after", "pin", "status", "implemented", "needs_ocr", "group_sequence", "settings": [{"key", "type", "default", "min", "max", "choices", "description", "ui", "group", "zero_is", "min_items", "labels"}]}]` |
 | `MabaConnect(json)` | `{"type": "steam", "capture"}` or `{"type": "adb", "adb_path", "serial", "screencap", "touch", "maatouch_path", "back_keycode"}` |
 | `MabaStart({"tasks": [...], "settings": {"<task id>": {"<key>": value}}, "connect", "launch", "finish", "ordered", "retry_failed"})`, `MabaStop`, `MabaIsRunning` | run on a worker thread; stop is cooperative and bounded; settings are validated before the run starts. `ordered` runs the tasks in the given order (dependencies first); `retry_failed` (0..2) gives failed tasks marked `retry` that many second chances at the end. Optional `connect` (MabaConnect arguments) connects on the worker; with type `adb`, `launch` (`emulator_path`, `emulator_args`, `start_game`, `game_activity`, `boot_timeout_s`, `game_timeout_s`) starts the emulator and the game first and `finish` (`close_game`, `close_emulator`) closes them after a run that was not stopped |
 | `MabaListAdbDevices(adb_path)` | `[{"serial", "state"}]` |

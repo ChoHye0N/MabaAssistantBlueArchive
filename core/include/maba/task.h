@@ -72,7 +72,12 @@ struct SettingDef {
     std::vector<std::string> choices;  // kChoice, and allowed list items when non-empty
     std::string description;
     std::string label_key;             // choice labels: strings[<label_key> + choice]
-    std::string ui;                    // GUI hint: "checklist" for a list of check boxes
+    // How the GUI draws the setting; nothing here changes what a run does.
+    std::string ui;                    // "" | "checklist" (list) | "segmented" (bool, choice, list with
+                                       // choices) | "group_switch" (bool: switches its group on and off)
+    std::string group;                 // settings with the same group are drawn in one block
+    std::string zero_is;               // "" | "max" (int from 0: 0 is shown as "as many as possible")
+    int min_items = 0;                 // list: the GUI warns below this many items; 0 = no warning
 };
 
 using TaskSettings = std::map<std::string, SettingValue>;
@@ -213,6 +218,7 @@ struct TaskSpec {
     std::string summary;  // logged when the task ends; "{name}" is a number the task read or counted
                           // (0 when it never did)
     std::vector<SettingDef> settings;
+    bool group_sequence = false;  // GUI hint: the setting groups run in the order they are written
     std::vector<Step> steps;  // empty = not implemented yet (the runner skips it)
 
     TaskDef Order() const { return {id, after}; }

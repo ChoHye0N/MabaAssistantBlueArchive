@@ -48,7 +48,10 @@ MABA_API void MABA_CALL MabaDestroy(MabaHandle handle);
 MABA_API const char* MABA_CALL MabaLastError(MabaHandle handle);
 
 // Task list as a JSON array: [{"id", "name", "order", "after", "pin", "status", "implemented",
-// "needs_ocr", "settings"}]. "pin" is "", "first" or "last".
+// "needs_ocr", "group_sequence", "settings"}]. "pin" is "", "first" or "last". A setting is
+// {"key", "type", "default", "min", "max", "choices", "description", "ui", "group", "zero_is",
+// "min_items", "labels"}; "ui", "group", "zero_is", "min_items" and "group_sequence" only tell a
+// GUI how to draw the settings.
 MABA_API const char* MABA_CALL MabaGetTasks(MabaHandle handle);
 
 // Connects a controller. 1 on success, 0 on failure (see MabaLastError). Not while running.

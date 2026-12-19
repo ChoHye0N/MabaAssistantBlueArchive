@@ -49,7 +49,18 @@ MABA_TEST(ApiCreateLoadsRepoData) {
     CHECK(std::string(MabaLastError(h)).empty());
     const json tasks = json::parse(MabaGetTasks(h));
     CHECK(tasks.is_array() && tasks.size() >= 6);
-    for (const auto& task : tasks) CHECK(task.contains("pin") && task["pin"].is_string());
+    std::size_t settings = 0;
+    for (const auto& task : tasks) {
+        CHECK(task.contains("pin") && task["pin"].is_string());
+        CHECK(task.contains("group_sequence") && task["group_sequence"].is_boolean());
+        for (const auto& setting : task["settings"]) {
+            ++settings;
+            CHECK(setting.contains("group") && setting["group"].is_string());
+            CHECK(setting.contains("zero_is") && setting["zero_is"].is_string());
+            CHECK(setting.contains("min_items") && setting["min_items"].is_number_integer());
+        }
+    }
+    CHECK(settings > 0);
     CHECK(g_events > 0);  // load log
     CHECK(MabaStart(h, R"({"tasks": ["cafe"]})") == 0);  // not connected
     CHECK(std::string(MabaLastError(h)) == "not connected");

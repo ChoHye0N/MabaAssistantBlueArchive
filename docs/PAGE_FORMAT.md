@@ -74,7 +74,18 @@ Rules:
 - `retry` (default false): the task is safe to run again after a failure, because a second run cannot spend twice: it only claims, or it uses tickets that are simply gone once used. With "try failed tasks once more" on, such a task runs again at the end of the run, and the tasks it held back follow. A task that spends may have it too when every step that spends is marked `commits` (below): a failed try that reached such a step is not run again. Leave it out for a purchase with pyroxene.
 - `keep_popups`: popup ids the task works in itself; they are not dismissed while it runs (buying AP opens the AP purchase window that every other task closes).
 - `summary` (optional): one log line written when the task ends, whichever way it ends (not when it is stopped). `{name}` is a number the task counted (`count`, below) or read (`read_number`), 0 when it never did; a name that no step counts or reads is refused at load time. Example: `"played {story_played} story stage(s), confirmed {sweeps} sweep(s)"`.
-- `settings`: user options of the task. Each entry has `key`, `type` (`bool`, `int`, `choice`, `list`), `default`, `min`/`max` (int), `choices` (choice; allowed items of a list), and `description`. Optional `label_key` shows choices by their text in `strings/<lang>.json` (`<label_key><choice>`), and `ui: "checklist"` shows a list as check boxes in the GUI. A run overrides them with `{"<task id>": {"<key>": value}}` (C ABI `MabaStart` `"settings"`, CLI `--settings FILE`, GUI task settings); unknown keys and wrong types are rejected.
+- `settings`: user options of the task. Each entry has `key`, `type` (`bool`, `int`, `choice`, `list`), `default`, `min`/`max` (int), `choices` (choice; allowed items of a list), and `description`. Optional `label_key` shows choices by their text in `strings/<lang>.json` (`<label_key><choice>`). A run overrides them with `{"<task id>": {"<key>": value}}` (C ABI `MabaStart` `"settings"`, CLI `--settings FILE`, GUI task settings); unknown keys and wrong types are rejected.
+  - Hints for the GUI, all optional. They change how a setting is drawn, never what a run does, and a hint on a type it cannot be drawn for is refused when the task loads.
+
+    | Field | On | Drawn as |
+    |---|---|---|
+    | `ui: "checklist"` | `list` | a wrapping row of toggle buttons with the labels from `label_key` |
+    | `ui: "segmented"` | `bool`, `choice`, `list` with `choices` | segments in one bar: two for a bool, one per choice; for a list any number of them is on |
+    | `ui: "group_switch"` | `bool` with `group` | the switch in the header of its group; while it is off the rest of the group is hidden. One per group |
+    | `zero_is: "max"` | `int` whose `min` is 0 | 0 is shown as "as many as possible" |
+    | `min_items` | `list` | a warning in the GUI while fewer items are chosen (not above the number of `choices`). A hint, not an error: an empty list still means "nothing to do" to a run |
+    | `group` | any | settings with the same group are drawn in one block, in the order of the file; settings without one come first |
+  - `group_sequence` (optional, on the task, default false): the groups run in the order they are written, so the GUI numbers the blocks and puts them side by side where there is room. Only for a task whose steps really work the groups in that order.
 - `status`: `todo` (no steps), `wip` (steps written, templates or checks missing), `ready` (verified in the game; CI then requires its templates in every confirmed language).
 - No `steps` = not implemented: the runner skips it and it does not block dependents.
 
