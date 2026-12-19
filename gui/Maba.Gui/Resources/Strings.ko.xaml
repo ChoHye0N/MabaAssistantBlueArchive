@@ -54,7 +54,6 @@
     <sys:String x:Key="Tasks.Reload">데이터 다시 읽기</sys:String>
     <sys:String x:Key="Tasks.After">선행 숙제</sys:String>
     <sys:String x:Key="Tasks.Ocr">OCR</sys:String>
-    <sys:String x:Key="Tasks.Hint">목록 순서대로 실행합니다. 손잡이를 끌어 순서를 바꿉니다.</sys:String>
     <sys:String x:Key="Profile.Label">프로필</sys:String>
     <sys:String x:Key="Profile.Add">추가</sys:String>
     <sys:String x:Key="Profile.Delete">프로필 삭제</sys:String>
@@ -68,8 +67,6 @@
     <sys:String x:Key="Tasks.PinFirst">항상 맨 처음</sys:String>
     <sys:String x:Key="Tasks.PinLast">항상 맨 끝</sys:String>
     <sys:String x:Key="Tasks.NoSettings">설정할 항목이 없습니다.</sys:String>
-    <sys:String x:Key="Tasks.LastResult">이 숙제의 마지막 결과</sys:String>
-    <sys:String x:Key="Tasks.NoResult">아직 실행 기록이 없습니다.</sys:String>
     <sys:String x:Key="Summary.Pick">숙제를 고르면 설명과 설정이 나옵니다.</sys:String>
     <sys:String x:Key="Summary.NoRun">아직 실행 기록이 없습니다.</sys:String>
     <sys:String x:Key="Tile.LastRun">마지막 실행</sys:String>

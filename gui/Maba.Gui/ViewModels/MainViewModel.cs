@@ -635,7 +635,6 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 var row = new TaskItemViewModel(t, profile.SelectedTasks.Contains(t.Id),
                                                 profile.TaskSettings.GetValueOrDefault(t.Id), OnTaskSettingsChanged);
                 row.PropertyChanged += OnTaskRowChanged;
-                row.ShowLastResult(_settings.LastResults.GetValueOrDefault(t.Id));
                 rows.Add(row);
             }
         }
@@ -933,7 +932,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         var prepare = PrepareArgs();
         if (prepare is null && !EnsureConnected()) return;
         if (prepare is not null) _connected = false;  // Core replaces its controller on the worker
-        foreach (var t in AllTasks) t.SetStatus(t.IsSelected ? "pending" : "", "");
+        foreach (var t in AllTasks) t.SetStatus(t.IsSelected ? "pending" : "");
         var settings = new JsonObject();
         foreach (var t in AllTasks.Where(t => t.IsSelected && t.HasSettings)) settings[t.Id] = t.SettingsJson();
         if (!_core.Start(selected, settings, prepare, RetryFailed))
@@ -1079,14 +1078,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 var task = AllTasks.FirstOrDefault(t => t.Id == id);
                 var status = e["status"]?.GetValue<string>() ?? "";
                 var message = e["message"]?.GetValue<string>() ?? "";
-                task?.SetStatus(status, message);
+                task?.SetStatus(status);
                 if (id is not null) _recorder?.OnTask(id, status, message, e["values"] as JsonObject);
-                if (id is not null && status is "succeeded" or "failed" or "skipped" or "cancelled")
-                {
-                    var result = new TaskResult(DateTimeOffset.UtcNow, status, message);
-                    _settings.LastResults[id] = result;
-                    task?.ShowLastResult(result);
-                }
                 break;
             }
             case "failure_frame":

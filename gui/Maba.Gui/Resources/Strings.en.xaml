@@ -54,7 +54,6 @@
     <sys:String x:Key="Tasks.Reload">Reload data</sys:String>
     <sys:String x:Key="Tasks.After">Runs after</sys:String>
     <sys:String x:Key="Tasks.Ocr">OCR</sys:String>
-    <sys:String x:Key="Tasks.Hint">Tasks run in list order. Drag the grip to reorder.</sys:String>
     <sys:String x:Key="Profile.Label">Profile</sys:String>
     <sys:String x:Key="Profile.Add">Add</sys:String>
     <sys:String x:Key="Profile.Delete">Delete profile</sys:String>
@@ -68,8 +67,6 @@
     <sys:String x:Key="Tasks.PinFirst">Always first</sys:String>
     <sys:String x:Key="Tasks.PinLast">Always last</sys:String>
     <sys:String x:Key="Tasks.NoSettings">Nothing to set.</sys:String>
-    <sys:String x:Key="Tasks.LastResult">This task's last result</sys:String>
-    <sys:String x:Key="Tasks.NoResult">Not run yet.</sys:String>
     <sys:String x:Key="Summary.Pick">Pick a task to see its description and settings.</sys:String>
     <sys:String x:Key="Summary.NoRun">Not run yet.</sys:String>
     <sys:String x:Key="Tile.LastRun">Last run</sys:String>

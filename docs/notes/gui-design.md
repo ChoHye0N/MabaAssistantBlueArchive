@@ -197,7 +197,7 @@ The two blocks stand side by side when the pane is wide enough, and one above th
 
 ### 6.2 Task detail (right)
 
-Top to bottom: task name with its note, the "OCR" badge when it applies, the description, the warning box when the task has one, the summary line when the task has one (6.3), the settings, the task's own last result, and at the bottom of the pane the run-level tile "마지막 실행" with a link to the calendar. With no task chosen the pane shows the hint "숙제를 고르면 설명과 설정이 나옵니다" and the tile.
+Top to bottom: task name with its note, the "OCR" badge when it applies, the description, the warning box when the task has one, the summary line when the task has one (6.3), the settings, and at the bottom of the pane the run-level tile "마지막 실행" with a link to the calendar. With no task chosen the pane shows the hint "숙제를 고르면 설명과 설정이 나옵니다" and the tile. The pane holds no result of the last run for the task: the row says how it went, the calendar and the log say why (owner, 2026-12-20).
 
 The tile shows the newest run record: credits and pyroxene changed, AP used, tasks done and skipped, and failed tasks when there are any. A value that was not read is shown as "–", never as 0. AP used is the sum of the numbers the run's AP-spending tasks reported; when one of them reported no number (8.2) the figure carries the note "일부만 읽음", and when none did it is "–".
 

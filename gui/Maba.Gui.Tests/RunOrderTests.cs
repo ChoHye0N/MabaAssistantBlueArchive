@@ -156,7 +156,7 @@ public static class RunOrderTests
         var craft = model.MiddleTasks[1];
         T.Check(cafe.IsSelected && cafe.ShortStatus == "");
         T.Check(!craft.IsSelected && craft.ShortStatus == Strings.Get("Status.off"));
-        cafe.SetStatus("succeeded", "");
+        cafe.SetStatus("succeeded");
         T.Check(cafe.ShortStatus == Strings.Get("Status.succeeded"));
         cafe.IsSelected = false;
         T.Check(cafe.ShortStatus == Strings.Get("Status.off"));
@@ -190,6 +190,36 @@ public static class RunOrderTests
         model.ShowTasks(Make.FiveTasks());
         T.Check(model.SelectedTask == model.LastTasks[0] && model.LastTasks[0].IsShown);
         T.Check(model.AllTasks.Count(t => t.IsShown) == 1);
+    }
+
+    // Under the list stands nothing, and the pane of a task holds no result of the last run: those are in the
+    // tile and in the calendar.
+    [TestCase]
+    public static void TheScreenHoldsNoTextUnderTheListAndNoResultOfATask()
+    {
+        Host.App();
+        using var model = Model(Saved());
+        model.ShowTasks(Make.FiveTasks());
+        model.SelectedTask = model.MiddleTasks[0];
+        model.OnCoreEvent(Make.Json("""{"type":"task","id":"cafe","status":"failed","message":"the reason"}"""));
+        var (view, rows) = Screen(model);
+        Look.Settle();
+        view.UpdateLayout();
+        var texts = All<TextBlock>(view).Where(Look.Drawn).ToList();
+        T.Check(texts.Any(t => t.Text == Strings.Get("Status.failed")));                // the row says how it went
+        T.Check(!texts.Any(t => t.Text.Contains("the reason")));
+        var bottom = rows.Max(r => Look.Box(r, view).Bottom);
+        var list = Look.Box(rows[0], view);
+        T.Check(!texts.Any(t => Look.Box(t, view) is var box && box.Top >= bottom && box.Left < list.Right));
+    }
+
+    // What the program cannot run says so under its name.
+    [TestCase]
+    public static void ATaskWithoutStepsSaysSoUnderItsName()
+    {
+        Host.App();
+        T.Check(new TaskItemViewModel(Make.Task("cafe") with { Implemented = false }, false, null, () => { }).Meta
+                == Strings.Get("Task.NotImplemented"));
     }
 
     private static IEnumerable<T> All<T>(DependencyObject root) where T : DependencyObject => Look.All<T>(root);

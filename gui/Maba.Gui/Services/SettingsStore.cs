@@ -61,12 +61,7 @@ public sealed class AppSettings
     public int ScheduleHour { get; set; } = 7;
     public int ScheduleMinute { get; set; }
     public DateTimeOffset? LastScheduledRun { get; set; }
-    // Last outcome per task id, shown in the tasks tab (no account data). What a whole run did is
-    // in the run records (RunRecordStore).
-    public Dictionary<string, TaskResult> LastResults { get; set; } = new();
 }
-
-public sealed record TaskResult(DateTimeOffset Time, string Status, string Message);
 
 // A player's set of dailies: which tasks, their settings, and the order they run in.
 public sealed partial class TaskProfile : CommunityToolkit.Mvvm.ComponentModel.ObservableObject

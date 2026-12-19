@@ -176,13 +176,11 @@
                     <TextBlock Style="{StaticResource Maba.Text.Heading}" VerticalAlignment="Center"
                                Text="{DynamicResource Tasks.Order}" />
                 </DockPanel>
-                <TextBlock DockPanel.Dock="Bottom" Margin="16,8,16,12" Style="{StaticResource Maba.Text.Caption}"
-                           Text="{DynamicResource Tasks.Hint}" />
                 <!-- The three lists take the height of their rows and at most the room there is: a short
                      list ends with the last fixed rows right under it, a long one scrolls between the
                      fixed rows. Either way no row stands apart and the rail has no gap. The last part
                      is declared before the list so it keeps its room; the keyboard goes top to bottom. -->
-                <DockPanel VerticalAlignment="Top" LastChildFill="False" KeyboardNavigation.TabNavigation="Local">
+                <DockPanel Margin="0,0,0,8" VerticalAlignment="Top" LastChildFill="False" KeyboardNavigation.TabNavigation="Local">
                     <ListBox x:Name="FirstList" TabIndex="0" DockPanel.Dock="Top" Style="{StaticResource RunOrderList}"
                              ItemsSource="{Binding FirstTasks}" ScrollViewer.VerticalScrollBarVisibility="Disabled"
                              AutomationProperties.Name="{DynamicResource Tasks.PinFirst}" />
@@ -280,14 +278,6 @@
 
                         <!-- The summary line and the settings; locked while a run is going. -->
                         <local:TaskSettingsView IsEnabled="{Binding DataContext.IsRunning, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Boolean2BooleanReConverter}}" />
-
-                        <TextBlock Margin="0,18,0,4" Style="{StaticResource Maba.Text.Heading}" Text="{DynamicResource Tasks.LastResult}" />
-                        <TextBlock TextWrapping="Wrap" Text="{Binding StatusText}"
-                                   Visibility="{Binding StatusText, Converter={StaticResource String2VisibilityConverter}}" />
-                        <TextBlock Style="{StaticResource Maba.Text.Muted}" Text="{Binding LastResult}"
-                                   Visibility="{Binding LastResult, Converter={StaticResource String2VisibilityConverter}}" />
-                        <TextBlock Style="{StaticResource Maba.Text.Muted}" Text="{DynamicResource Tasks.NoResult}"
-                                   Visibility="{Binding LastResult, Converter={StaticResource String2VisibilityReConverter}}" />
                     </StackPanel>
                 </ScrollViewer>
                 <!-- No task chosen: only the hint. -->

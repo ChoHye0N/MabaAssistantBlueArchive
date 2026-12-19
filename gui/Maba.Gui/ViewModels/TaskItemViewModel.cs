@@ -40,12 +40,11 @@ public partial class TaskItemViewModel : ObservableObject
         Note = Strings.Note("Task." + task.Id);
         Implemented = task.Implemented;
         NeedsOcr = task.NeedsOcr;
-        // Under the title, in the display language: the tasks this one waits for.
-        Meta = task.After.Count == 0
-            ? ""
+        // Under the title, in the display language: that the program cannot run it, or the tasks it waits for.
+        Meta = !Implemented ? Strings.Get("Task.NotImplemented")
+            : task.After.Count == 0 ? ""
             : Strings.Get("Tasks.After") + ": " + string.Join(", ", task.After.Select(DisplayName));
         _isSelected = selected;
-        _statusText = Implemented ? "" : Strings.Get("Task.NotImplemented");
         Description = Optional("TaskInfo." + task.Id);
         DescriptionNote = Strings.Note("TaskInfo." + task.Id);
         Warning = Optional("TaskWarn." + task.Id);
@@ -125,15 +124,6 @@ public partial class TaskItemViewModel : ObservableObject
     [ObservableProperty]
     private bool _railBelow;
 
-    [ObservableProperty]
-    private string _lastResult = "";
-
-    public void ShowLastResult(Services.TaskResult? r)
-    {
-        LastResult = r is null ? "" : $"{r.Time.ToLocalTime():MM-dd HH:mm} · {Strings.Get("Status." + r.Status)}"
-                                       + (string.IsNullOrEmpty(r.Message) ? "" : $": {r.Message}");
-    }
-
     public JsonObject SettingsJson()
     {
         var o = new JsonObject();
@@ -148,20 +138,10 @@ public partial class TaskItemViewModel : ObservableObject
     [ObservableProperty]
     private string _status = "";
 
-    [ObservableProperty]
-    private string _statusText;
-
-    public void SetStatus(string status, string message)
+    public void SetStatus(string status)
     {
         Status = status;
-        var label = string.IsNullOrEmpty(status) ? "" : Strings.Get("Status." + status);
-        _statusLabel = label;
+        _statusLabel = string.IsNullOrEmpty(status) ? "" : Strings.Get("Status." + status);
         OnPropertyChanged(nameof(ShortStatus));
-        if (label.Length == 0)
-        {
-            StatusText = Implemented ? "" : Strings.Get("Task.NotImplemented");
-            return;
-        }
-        StatusText = string.IsNullOrEmpty(message) ? label : $"{label}: {message}";
     }
 }
