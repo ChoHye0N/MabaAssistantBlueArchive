@@ -52,6 +52,7 @@ const char* ToString(StepAction action) {
         case StepAction::kScheduleRooms: return "schedule_rooms";
         case StepAction::kRemember: return "remember";
         case StepAction::kSubtract: return "subtract";
+        case StepAction::kShare: return "share";
     }
     return "?";
 }
@@ -85,6 +86,7 @@ const std::map<std::string, StepAction>& Actions() {
         {"schedule_rooms", StepAction::kScheduleRooms},
         {"remember", StepAction::kRemember},
         {"subtract", StepAction::kSubtract},
+        {"share", StepAction::kShare},
     };
     return actions;
 }
@@ -427,6 +429,10 @@ Step ParseStep(const json& obj, const std::string& where, int depth) {
             s.subtrahend = RequireString(obj, "value", where);
             s.store = RequireString(obj, "store", where);
             break;
+        case StepAction::kShare:
+            s.minuend = RequireString(obj, "from", where);
+            s.store = RequireString(obj, "store", where);
+            break;
         case StepAction::kBreak:
             s.message = OptString(obj, "message", where, "");
             break;
@@ -459,7 +465,7 @@ void CollectRegions(const std::vector<Step>& steps, std::set<std::string>& kept,
 }
 
 // The numbers a task can put in its `summary`: what `count` adds up, what `read_number` reads and
-// what `subtract` works out.
+// what `subtract` and `share` work out.
 void CollectNumbers(const std::vector<Step>& steps, std::set<std::string>& numbers) {
     for (const Step& s : steps) {
         if (!s.count.empty()) numbers.insert(s.count);
@@ -467,7 +473,7 @@ void CollectNumbers(const std::vector<Step>& steps, std::set<std::string>& numbe
             numbers.insert(s.store);
             numbers.insert(s.store + "_max");
         }
-        if (s.action == StepAction::kSubtract) numbers.insert(s.store);
+        if (s.action == StepAction::kSubtract || s.action == StepAction::kShare) numbers.insert(s.store);
         CollectNumbers(s.steps, numbers);
         CollectNumbers(s.else_steps, numbers);
         for (const auto& [value, body] : s.cases) CollectNumbers(body, numbers);
@@ -763,7 +769,8 @@ bool ResolveSettings(const std::vector<TaskSpec>& tasks, const std::string& over
 namespace {
 
 void ValidateSteps(const TaskSpec& t, const std::vector<Step>& steps, const std::string& where,
-                   const std::map<std::string, PageDef>& pages, std::vector<std::string>& problems) {
+                   const std::map<std::string, PageDef>& pages, std::vector<std::string>& problems,
+                   bool in_each = false) {
     auto declared = [&](const std::string& key, SettingType type) {
         return std::any_of(t.settings.begin(), t.settings.end(),
                            [&](const SettingDef& d) { return d.key == key && d.type == type; });
@@ -794,9 +801,12 @@ void ValidateSteps(const TaskSpec& t, const std::vector<Step>& steps, const std:
             problems.push_back(at + " reads texts from undeclared list or choice setting '" + s.text_setting + "'");
         if (s.action == StepAction::kEach && !declared(s.setting, SettingType::kList))
             problems.push_back(at + " iterates undeclared list setting '" + s.setting + "'");
-        ValidateSteps(t, s.steps, at, pages, problems);
-        ValidateSteps(t, s.else_steps, at + ".else", pages, problems);
-        for (const auto& [value, body] : s.cases) ValidateSteps(t, body, at + "." + value, pages, problems);
+        if (s.action == StepAction::kShare && !in_each)
+            problems.push_back(at + " uses 'share' outside 'each'");
+        const bool each = in_each || s.action == StepAction::kEach;
+        ValidateSteps(t, s.steps, at, pages, problems, each);
+        ValidateSteps(t, s.else_steps, at + ".else", pages, problems, each);
+        for (const auto& [value, body] : s.cases) ValidateSteps(t, body, at + "." + value, pages, problems, each);
     }
 }
 

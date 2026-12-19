@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2026 MabaAssistantBlueArchive contributors
 // Colour blobs, task settings and the step language (conditions, loops, each, clicks).
+#include <deque>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "fakes.h"
@@ -915,6 +917,67 @@ MABA_TEST(SubtractStoresTheDifferenceNeverBelowZero) {
     CHECK(!r.values.count("nothing"));
     CHECK(!maba::ParseTask(R"({"id": "t", "steps": [{"action": "subtract", "from": "a", "store": "x"}]})").ok);
     CHECK(!maba::ParseTask(R"({"id": "t", "steps": [{"action": "subtract", "from": "a", "value": "b"}]})").ok);
+}
+
+// The steps of a task that shares 7 tickets between its values; each value "spends" what it is given
+// (a click per ticket) and the next one shares what is left.
+maba::TaskRunResult RunShare(NavRig& rig, const std::string& values, std::deque<std::vector<maba::OcrResult>> reads) {
+    maba_test::FakeOcr ocr;
+    ocr.queue = std::move(reads);
+    ocr.results = {{"-", {}, 0.9f}};  // no number on the screen
+    maba::TaskRunner runner(rig.Nav(), &ocr);
+    const std::string task = R"({"id": "t", "settings": [{"key": "places", "type": "list", "default": )" + values + R"(}], "steps": [
+        {"action": "each", "setting": "places", "steps": [
+            {"action": "read_number", "roi": {"x": 0, "y": 0, "w": 9, "h": 9}, "store": "tickets", "optional": true},
+            {"action": "share", "from": "tickets", "store": "part"},
+            {"action": "loop", "max_value": "part", "steps": [{"action": "click", "x": 3, "y": 3, "no_verify": true, "count": "clicks"}]},
+            {"action": "if", "when": {"value": "part", "ge": 0}, "then": [],
+             "else": [{"action": "click", "x": 9, "y": 9, "no_verify": true, "count": "all"}]}]}]})";
+    return runner.RunTask(Task(task.c_str()));
+}
+
+MABA_TEST(ShareSpreadsANumberOverTheValuesStillToRun) {
+    const auto read = [](const char* text) { return std::vector<maba::OcrResult>{{text, {}, 0.9f}}; };
+    {
+        NavRig rig;  // 7 over three: 3, then 4 over two: 2, and the last one takes all there is
+        const auto r = RunShare(rig, R"(["a", "b", "c"])", {read("7"), read("4"), read("2")});
+        CHECK(r.status == maba::TaskStatus::kSucceeded);
+        CHECK(r.values.count("clicks") && r.values.at("clicks") == 5);
+        CHECK(r.values.count("all") && r.values.at("all") == 1);
+        CHECK(!r.values.count("part"));  // the last value has no part: an earlier one does not stay behind
+    }
+    {
+        NavRig rig;  // one value: all of it
+        const auto r = RunShare(rig, R"(["a"])", {read("6")});
+        CHECK(!r.values.count("clicks") && r.values.count("all") && r.values.at("all") == 1);
+    }
+    {
+        NavRig rig;  // nothing left is a part of 0, not "all there is"
+        const auto r = RunShare(rig, R"(["a", "b"])", {read("0"), read("0")});
+        CHECK(!r.values.count("clicks") && r.values.count("all") && r.values.at("all") == 1);
+    }
+    {
+        NavRig rig;  // a number that was never read is shared by nobody
+        const auto r = RunShare(rig, R"(["a", "b"])", {});
+        CHECK(!r.values.count("part") && r.values.count("all") && r.values.at("all") == 2);
+    }
+    CHECK(!maba::ParseTask(R"({"id": "t", "steps": [{"action": "share", "store": "x"}]})").ok);
+    CHECK(!maba::ParseTask(R"({"id": "t", "steps": [{"action": "share", "from": "a"}]})").ok);
+    CHECK(maba::ParseTask(R"({"id": "t", "summary": "{part}", "steps": [{"action": "share", "from": "a", "store": "part"}]})").ok);
+}
+
+// Outside `each` there is nothing to share between.
+MABA_TEST(ShareIsOnlyForTheInsideOfEach) {
+    const auto problems = [](const std::string& steps) {
+        const std::string task = R"({"id": "t", "settings": [{"key": "places", "type": "list", "default": []}], "steps": [)" + steps + "]}";
+        return maba::ValidateTasks({Task(task.c_str())}, {});
+    };
+    const std::string share = R"({"action": "share", "from": "a", "store": "b"})";
+    CHECK(problems(R"({"action": "each", "setting": "places", "steps": [)" + share + "]}").empty());
+    CHECK(problems(R"({"action": "each", "setting": "places", "cases": {"x": [{"action": "loop", "max": 2, "steps": [)" + share + "]}]}}").empty());
+    const auto outside = problems(share);
+    CHECK(outside.size() == 1 && outside[0].find("'share' outside 'each'") != std::string::npos);
+    CHECK(problems(R"({"action": "each", "setting": "places", "steps": [{"action": "back"}]}, )" + share).size() == 1);
 }
 
 MABA_TEST(ClickColorTapsEveryMarker) {

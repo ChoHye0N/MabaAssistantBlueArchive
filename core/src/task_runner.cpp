@@ -235,6 +235,7 @@ struct TaskRunner::Context {
     TaskRunResult& result;
     std::vector<int> loop_index;  // iteration of each enclosing loop, innermost last
     std::string each_value;       // current value of the innermost each
+    int each_left = 0;            // its values still to run, the current one included (kShare)
     std::string error;            // why the run stopped (kFail)
     std::vector<std::string> skipped;  // optional steps that failed, for the result
     int depth = 0;
@@ -917,9 +918,12 @@ TaskRunner::Flow TaskRunner::RunAction(const Step& s, Context& ctx, std::string&
                 Log(log_, LogLevel::kInfo, "today's value of '" + s.setting + "': " + values.front());
             }
             const std::string saved = ctx.each_value;
+            const int saved_left = ctx.each_left;
             Flow flow = Flow::kNext;
+            ctx.each_left = static_cast<int>(values.size()) + 1;
             for (const auto& value : values) {
                 ctx.each_value = value;
+                --ctx.each_left;
                 for (const auto& [key, body] : s.cases) {
                     if (key == value) {
                         flow = RunSteps(body, ctx);
@@ -931,6 +935,7 @@ TaskRunner::Flow TaskRunner::RunAction(const Step& s, Context& ctx, std::string&
                 if (flow != Flow::kNext) break;
             }
             ctx.each_value = saved;
+            ctx.each_left = saved_left;
             return flow;
         }
         case StepAction::kEnd:
@@ -946,6 +951,16 @@ TaskRunner::Flow TaskRunner::RunAction(const Step& s, Context& ctx, std::string&
             const auto less = ctx.result.values.find(s.subtrahend);
             if (from != ctx.result.values.end() && less != ctx.result.values.end())
                 ctx.result.values[s.store] = std::max<long long>(from->second - less->second, 0);
+            return Flow::kNext;
+        }
+        case StepAction::kShare: {
+            // Rounded up, so the first values get the odd ones. The last value has no part: it takes
+            // whatever is there (also a number that could not be read is nobody's part).
+            const auto from = ctx.result.values.find(s.minuend);
+            if (from != ctx.result.values.end() && ctx.each_left > 1)
+                ctx.result.values[s.store] = (std::max<long long>(from->second, 0) + ctx.each_left - 1) / ctx.each_left;
+            else
+                ctx.result.values.erase(s.store);
             return Flow::kNext;
         }
         case StepAction::kBreak:
