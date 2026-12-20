@@ -6,8 +6,8 @@ What is open first, then what is done, with what was verified and when. Game fac
 A live check spends at most once (one sweep, one battle, one craft) and only with the maintainer's approval.
 
 **AP spending**
-- [ ] Missions with two parts (written 2026-12-19, not run yet): the campaign tag of the mission page shows for the same campaigns as the mark on the campaign tile, and is in view again once the batch window has closed (the second part's condition is read there); one run with each part alone, one with a part held back by its condition
-- [ ] AP used by commissions, missions and event battles: with one sweep each, the log line `AP used N` and the task's result show what the sweep cost, and the reading before the way home is not covered (the reward window after an event battle, a result still closing). Scrimmage and an event sweep were right in a full run on 2026-12-20
+- [ ] Missions: the campaign badge on the hub's missions card while only a Normal campaign runs, and a run that is skipped because there is no campaign
+- [ ] AP used by commissions and event battles: with one sweep each, the log line `AP used N` and the task's result show what the sweep cost, and the reading before the way home is not covered (the reward window after an event battle, a result still closing). Scrimmage, an event sweep and missions were right on 2026-12-20
 - [ ] A sweep count above the AP, and a battle in a mission grid map
 - [ ] Second try of a sweeping task (bounty, commissions, scrimmage, event, missions; written 2026-11-14): a failure before the confirm click is repeated and one after it is not. Entering an event story stage is marked `commits`, because whether it spends AP before the sortie is not known
 - [ ] A lost event battle (written 2026-12-11, checked on saved frames only): a story stage or quest left uncleared stops its loop with a warning instead of being played again
@@ -73,6 +73,7 @@ Ideas, each needs a decision or a look at the game first (2026-11-14):
 - [x] Schedule by owned students with twelve locations, 2026-11-13: one look round, rooms with three owned students run, no list scrolling
 - [x] Event story list, 2026-12-13: every pick searched the list from its top and the story ended once no tag was left
 - [x] Scrimmage with all three academies, 2026-12-20: the tickets were shared evenly, the count in the stage window started at 1 for each, and the tickets read after a sweep were the new number
+- [x] Missions, 2026-12-20: one batch sweep of a preset with one run per stage, the count, the AP used and the way home
 - [x] Quick craft: one craft on 2026-12-17 and three at once on 2026-12-20, with the 'craft N times?' question
 - [x] Summary lines, and AP reads with `at_most` that gave the right numbers, 2026-12-13 (no misread happened, so the rejection is unit-tested only)
 

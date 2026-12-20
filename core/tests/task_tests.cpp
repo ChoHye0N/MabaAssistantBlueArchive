@@ -489,95 +489,23 @@ MABA_TEST(ATaskHeldBackReportsZeroApUsed) {
     CHECK(!seen.empty() && seen.back().id == "spend" && seen.back().reports_ap_used && seen.back().ap_used == 0);
 }
 
-// The mission task as the GUI draws it: two blocks in the order they run, a switch each. With both
-// switched off the task ends before it opens anything.
-MABA_TEST(MissionSettingsAndTheSwitchedOffCase) {
+// The mission task as the GUI draws it: one block without a switch, the task's own one is enough.
+MABA_TEST(MissionSettingsAreTheBatchSweepOnly) {
     const auto set = maba::LoadTaskDir(std::string(MABA_SOURCE_DIR) + "/tasks");
     CHECK(set.ok);
     const auto it = std::find_if(set.tasks.begin(), set.tasks.end(), [](const auto& t) { return t.id == "spend_mission"; });
     CHECK(it != set.tasks.end());
     if (it == set.tasks.end()) return;
-    const auto& task = *it;
     std::vector<std::string> keys;
-    for (const auto& s : task.settings) keys.push_back(s.key);
-    CHECK((keys == std::vector<std::string>{"batch", "batch_presets", "batch_rotate", "batch_runs", "batch_only_campaign",
-                                            "sweep", "stage", "sweep_runs", "sweep_only_campaign"}));
-    CHECK(task.group_sequence);
-    for (const auto& s : task.settings) {
-        const bool batch = s.key.rfind("batch", 0) == 0;
-        CHECK(s.group == (batch ? "batch" : "sweep"));
-        const std::string ui = s.key == "batch" || s.key == "sweep" ? "group_switch"
-                               : s.key == "stage" || s.key == "batch_runs" || s.key == "sweep_runs" ? "" : "segmented";
-        if (s.ui != ui) std::printf("%s: ui '%s'\n", s.key.c_str(), s.ui.c_str());
-        CHECK(s.ui == ui);
-        CHECK(s.zero_is == (s.key == "batch_runs" || s.key == "sweep_runs" ? "max" : ""));
+    for (const auto& s : it->settings) keys.push_back(s.key);
+    CHECK((keys == std::vector<std::string>{"batch_presets", "batch_rotate", "batch_runs", "only_campaign"}));
+    CHECK(!it->group_sequence);
+    for (const auto& s : it->settings) {
+        CHECK(s.group == "batch");
+        CHECK(s.ui == (s.key == "batch_runs" ? "" : "segmented"));
+        CHECK(s.zero_is == (s.key == "batch_runs" ? "max" : ""));
         CHECK(s.min_items == (s.key == "batch_presets" ? 1 : 0));
         CHECK(!s.description.empty());
-    }
-
-    NavRig rig;
-    maba::RunnerOptions options;
-    std::string error;
-    CHECK(maba::ResolveSettings({task}, R"({"spend_mission": {"batch": false, "sweep": false}})", options.settings, error));
-    maba::TaskRunner runner(rig.Nav(), nullptr, options);
-    const auto r = runner.RunTask(task);
-    CHECK(r.status == maba::TaskStatus::kSkipped);
-    CHECK(r.message == "nothing switched on");
-    CHECK(rig.controller.clicks.empty());
-}
-
-// The ways the mission task ends without a sweep, on the task file itself. The mission page is the
-// rig's mail scene. A grey frame has no campaign tag; `tag` paints one where the task looks for it.
-MABA_TEST(MissionSaysWhyNothingWasSwept) {
-    const auto set = maba::LoadTaskDir(std::string(MABA_SOURCE_DIR) + "/tasks");
-    CHECK(set.ok);
-    const auto it = std::find_if(set.tasks.begin(), set.tasks.end(), [](const auto& t) { return t.id == "spend_mission"; });
-    CHECK(it != set.tasks.end());
-    if (it == set.tasks.end()) return;
-    struct Case {
-        const char* settings;
-        bool tag;
-        const char* message;
-    };
-    const Case cases[] = {
-        // Only the batch part is on, and no preset is chosen.
-        {R"({"sweep": false})", false, "nothing to sweep here"},
-        {R"({"sweep": false, "batch_only_campaign": true})", false, "no campaign bonus now"},
-        {R"({"sweep": false, "batch_only_campaign": true})", true, "nothing to sweep here"},
-        // The stage part is on; where it runs it finds no stage in the rig.
-        {R"({"sweep_only_campaign": true})", false, "no campaign bonus now"},
-        {R"({"batch": false, "sweep_only_campaign": true})", false, "no campaign bonus now"},
-        {R"({"sweep_only_campaign": true})", true, "nothing to sweep here"},
-        {R"({"batch_only_campaign": true})", false, "nothing to sweep here"},
-        {"{}", false, "nothing to sweep here"},
-    };
-    for (const auto& c : cases) {
-        NavRig rig;
-        rig.pages.erase("mail");
-        rig.AddPage(R"({"id": "mission_area", "anchors": [{"template": "mail_title.png"}],
-                        "transitions": [{"to": "main_menu", "click": {"x": 40, "y": 40}}]})");
-        rig.AddPage(R"({"id": "main_menu", "anchors": [{"template": "main.png"}],
-                        "transitions": [{"to": "mission_area", "click": {"template": "mail_button.png"}}]})");
-        if (c.tag) {
-            maba::Frame& page = rig.controller.scenes[NavRig::kMailScene];
-            for (int y = 245; y < 265; ++y) {
-                for (int x = 130; x < 170; ++x) {
-                    const std::size_t at = (static_cast<std::size_t>(y) * page.width + x) * 3;
-                    page.bgr[at] = 170, page.bgr[at + 1] = 80, page.bgr[at + 2] = 255;  // the tag's pink
-                }
-            }
-        }
-        maba::RunnerOptions options;
-        std::string error;
-        CHECK(maba::ResolveSettings({*it}, std::string(R"({"spend_mission": )") + c.settings + "}", options.settings, error));
-        maba::TaskRunner runner(rig.Nav(), nullptr, options);
-        const auto r = runner.RunTask(*it);
-        if (r.message != c.message) std::printf("%s tag=%d: %s\n", c.settings, c.tag, r.message.c_str());
-        CHECK(r.status == maba::TaskStatus::kSkipped);
-        CHECK(r.message == c.message);
-        CHECK(rig.controller.scene == NavRig::kMainScene);  // back on the main screen
-        CHECK(!r.committed);
-        CHECK(r.reports_ap_used && r.ap_used == 0);  // nothing was spent
     }
 }
 
@@ -617,7 +545,7 @@ MABA_TEST(SettingsWithFewValuesAreDrawnAsButtons) {
             std::printf("%s.%s: %s\n", task.c_str(), key.c_str(), drawn(task, key).c_str());
             CHECK(false);
         }
-    for (const std::string task : {"bounty", "scrimmage", "spend_event", "spend_mission"})
+    for (const std::string task : {"bounty", "scrimmage", "spend_event"})
         if (drawn(task, "sweep_runs") != "/max") {
             std::printf("%s.sweep_runs: %s\n", task.c_str(), drawn(task, "sweep_runs").c_str());
             CHECK(false);

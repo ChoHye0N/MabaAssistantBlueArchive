@@ -8,7 +8,7 @@ Words used here: the *middle list* is the part of the task list the player can r
 
 | Problem or wish of the owner | Answer |
 |---|---|
-| The settings of 임무 were hard to understand: options that looked alike, options that repeated each other, and nothing said that the batch sweep runs first and the stage sweep gets the AP that is left | Two numbered blocks in the order they run, with one wording and a summary line (6.3, 6.4) |
+| The settings of 임무 were hard to understand: options that looked alike, options that repeated each other, and a stage sweep whose area could not be chosen | One block with the batch sweep only, with one wording (6.3, 6.4) |
 | "Read resources" and "account record" were ordinary rows: after a reorder the first no longer ran first | Fixed first and last steps (7) |
 | A current look that fits the program icon, in light and dark | Colour tokens on the plain surfaces of a Windows program, shapes and a rail taken from the icon (4) |
 | See on which days dailies ran and what a run changed | Run records and the 달력 tab (8) |
@@ -18,7 +18,7 @@ Words used here: the *middle list* is the part of the task list the player can r
 
 Goals:
 
-- G1. A player can tell from the 임무 panel what will happen and in which order without reading documentation.
+- G1. A player can tell from the 임무 panel what will happen without reading documentation.
 - G2. The first and the last reading of a run cannot be put in the wrong place.
 - G3. The calendar answers three questions for any day: did dailies run, what failed or was skipped, what did the run change.
 - G4. Light and dark themes share one layout. Text has a contrast of at least 4.5:1 against its background. Control borders, icons and marks that carry meaning have at least 3:1. Lines that only decorate are exempt.
@@ -39,7 +39,7 @@ Left out on purpose: a chart library; days from before the run records (the hist
 | Question | Considered | Chosen |
 |---|---|---|
 | Layout | Two panes in the system's own style; large cards with expressive shapes; the run order as a pipeline with a fixed start and end and the details on the right | The pipeline (owner): the only one that shows order as the main thing |
-| 임무 settings | Rename and reorder the flat list; a view written for this one task; grouping and control hints in the task data, drawn by one generic view | The generic view: a flat list cannot show that one block runs before the other, and a view for one task breaks on the next data change |
+| 임무 settings | Rename and reorder the flat list; a view written for this one task; grouping and control hints in the task data, drawn by one generic view | The generic view: a flat list cannot show what belongs together or runs first, and a view for one task breaks on the next data change |
 | Fixed steps | The GUI pins two task ids; a `pin` field in the task data that Core enforces | `pin`: scheduled runs and the CLI get the same order, and no id sits in GUI code |
 | Run records | Reuse the history of the account file; Core writes a record; the GUI writes one from the events it receives | The GUI: the account file holds no values before a run and no task results, and only the GUI shows the record |
 | AP used | AP before the run minus AP after it; sweeps times the stage's cost; each task that spends AP reads it before its first spend and after its last | The task's own readings: the first is ruled out by the owner, the second needs the cost of every stage |
@@ -157,32 +157,26 @@ Default size 1180x800, minimum 960x600 (verify on a 1366x768 screen). The frame 
 
 ```
 +-- 실행 순서 ---------------- [순서 초기화] --+   +-- 임무 --------------------- [OCR] -----------------+
-| <>  항상 맨 처음                      [on]  |   | AP로 임무를 소탕합니다.                              |
+| <>  항상 맨 처음                      [on]  |   | 고른 프리셋으로 임무를 일괄 소탕합니다.                |
 | |   재화 읽기                               |   |                                                      |
-| #   :: [x] 카페                      완료   |   | 설정 요약                                            |
-| #   :: [x] 스케줄                    완료   |   |   [1] 일괄 소탕 · 프리셋 1, 3 · 최대                 |
-| #   :: [ ] AP 구매  청휘석             끔   |   |   -> [2] 남은 AP 소탕 · 최고 단계 · 최대             |
-| ...                                         |   |                                                      |
-| #   :: [x] 임무      (selected)      완료   |   | +- 1  일괄 소탕 ----------------------------- [on] -+ |
-| ...                                         |   | |  프리셋           [ 1 | 2 | 3 | 4 | 5 | 6 | 7 ]    | |
-| <3  항상 맨 끝                        [on]  |   | |                   게임 화면 왼쪽부터 센 번호        | |
-|     계정 기록                               |   | |  여러 개일 때     [ 모두 실행 | 하루에 하나씩 ]     | |
-+---------------------------------------------+   | |  단계별 횟수      [ 최대 | 1회 | 2회 | 3회 ]       | |
-                                                  | |  실행 조건        [ 항상 | 캠페인 중에만 ]          | |
-  <> diamond, <3 heart, # node, :: grip           | +----------------------------------------------------+ |
-                                                  | +- 2  남은 AP 소탕 -------------------------- [on] -+ |
-                                                  | |  단계             [ 최고 단계 v ]                   | |
-                                                  | |  횟수             [ 최대 | 직접 입력 ]  [ 5 ]       | |
-                                                  | |  실행 조건        [ 항상 | 캠페인 중에만 ]          | |
-                                                  | +----------------------------------------------------+ |
+| #   :: [x] 카페                      완료   |   | +- 일괄 소탕 ----------------------------------------+ |
+| #   :: [x] 스케줄                    완료   |   | |  프리셋   게임 화면 왼쪽부터 센 번호               | |
+| #   :: [ ] AP 구매  청휘석             끔   |   | |                   [ 1 | 2 | 3 | 4 | 5 | 6 | 7 ]    | |
+| ...                                         |   | |  여러 개일 때     [ 모두 실행 | 하루에 하나씩 ]    | |
+| #   :: [x] 임무      (selected)      완료   |   | |  단계별 횟수      [ 최대 | 1회 | 2회 | 3회 ]       | |
+| ...                                         |   | |  실행 조건        [ 항상 | 캠페인 중에만 ]         | |
+| <3  항상 맨 끝                        [on]  |   | +----------------------------------------------------+ |
+|     계정 기록                               |   |                                                        |
++---------------------------------------------+   |                                                        |
                                                   |                                                        |
+  <> diamond, <3 heart, # node, :: grip           |                                                        |
                                                   | 마지막 실행   12월 18일 04:05          [달력에서 보기] |
                                                   |   +600,000 크레딧   0 청휘석   370 AP 사용             |
                                                   |   16 완료   0 건너뜀                                   |
                                                   +--------------------------------------------------------+
 ```
 
-The two blocks stand side by side when the pane is wide enough, and one above the other otherwise. Nothing is drawn between them: the numbers say which comes first (owner, 2026-12-19). The summary line has an arrow.
+Blocks of a task that run in sequence (`group_sequence`, 6.3) stand side by side when the pane is wide enough, and one above the other otherwise. Nothing is drawn between them: the numbers say which comes first (owner, 2026-12-19). No task has such blocks since 2026-12-20; the view still draws them when the data asks for it.
 
 (All numbers in the drawings of this note are made-up samples.)
 
@@ -245,25 +239,20 @@ Layout and keyboard:
 
 ### 6.4 임무
 
-Settings of `tasks/spend_mission.json`:
+Batch sweep only (owner, 2026-12-20). The player fills the presets in the game with any areas and difficulties; the program runs the chosen ones. A second block that swept one stage with the AP that was left was dropped: it depended on the area and tab the game had open, and looking for a stage there is slower than adding it to a preset.
 
-| Key | Type, default | Group | Control |
-|---|---|---|---|
-| `batch` | bool, `true` | batch | group switch |
-| `batch_presets` | list of 1..7, `[]` | batch | one bar of seven segments, `min_items` 1, hint "게임 화면 왼쪽부터 센 번호" |
-| `batch_rotate` | bool, `false` | batch | segments "모두 실행" / "하루에 하나씩", label "여러 개일 때" |
-| `batch_runs` | int 0..3, `0` | batch | segments "최대", "1회", "2회", "3회", label "단계별 횟수" |
-| `batch_only_campaign` | bool, `false` | batch | segments "항상" / "캠페인 중에만", label "실행 조건" |
-| `sweep` | bool, `true` | sweep | group switch |
-| `stage` | choice, `highest` | sweep | drop-down, label "단계" |
-| `sweep_runs` | int 0..50, `0` | sweep | "최대" / "직접 입력" and a number, label "횟수" |
-| `sweep_only_campaign` | bool, `false` | sweep | segments "항상" / "캠페인 중에만", label "실행 조건" |
+Settings of `tasks/spend_mission.json`, all in the group `batch` (block title "일괄 소탕", no switch: the check box of the task is enough):
 
-`group_sequence` is true. Block titles: "일괄 소탕", "남은 AP 소탕". Description: "AP로 임무를 소탕합니다." Warning under the bar: "프리셋을 하나 이상 골라야 실행합니다".
+| Key | Type, default | Control |
+|---|---|---|
+| `batch_presets` | list of 1..7, `[]` | one bar of seven segments, `min_items` 1, hint "게임 화면 왼쪽부터 센 번호" |
+| `batch_rotate` | bool, `false` | segments "모두 실행" / "하루에 하나씩", label "여러 개일 때" |
+| `batch_runs` | int 0..3, `0` | segments "최대", "1회", "2회", "3회", label "단계별 횟수" |
+| `only_campaign` | bool, `false` | segments "항상" / "캠페인 중에만", label "실행 조건" |
 
-- Each block has its own condition; "only during a campaign" for the whole task is both conditions set. The stage sweep reads the same campaign mark on the mission page as the batch part.
-- Each block can be switched off without losing its values. With no preset chosen the batch block does nothing and says so.
-- When neither part may run, the task ends as skipped ("no campaign bonus now" or "nothing switched on").
+- Description: "고른 프리셋으로 임무를 일괄 소탕합니다." Warning under the rows while no preset is chosen: "프리셋을 하나 이상 골라야 실행합니다".
+- The campaign is read from the badge on the missions card of the campaign hub, as in the other tasks, not from the mission page (`docs/notes/game-structure.md`, Campaigns).
+- When nothing was swept, the task ends as skipped with the reason ("no campaign bonus now", "not enough AP", "nothing to sweep here").
 
 ## 7. Fixed first and last steps
 

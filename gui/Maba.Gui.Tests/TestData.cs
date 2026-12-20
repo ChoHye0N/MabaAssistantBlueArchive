@@ -49,7 +49,7 @@ public static class Make
     public static Func<string, string?> Text(IReadOnlyDictionary<string, string> table) =>
         key => table.TryGetValue(key, out var value) ? value : null;
 
-    // The mission task as the design draws it: two blocks that run in sequence, a switch each.
+    // A made-up task with all a block can have: two blocks that run in sequence, a switch each.
     public static CoreTask MissionTask() => Task("spend_mission", "",
         Setting("batch", "bool", true, ui: "group_switch", group: "batch"),
         Setting("batch_presets", "list", choices: new[] { "1", "2", "3", "4", "5", "6", "7" }, ui: "segmented", group: "batch", minItems: 1),

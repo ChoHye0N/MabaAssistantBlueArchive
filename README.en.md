@@ -65,7 +65,7 @@ Release builds ask GitHub at start whether something new exists. No game or acco
 - Commission sweeps (Base Defense, Item Retrieval)
 - Scrimmage (with several academies chosen, the tickets are shared among them)
 - Event story and quests
-- Campaign missions: batch sweeps (Normal, Hard presets), then a sweep with the AP that is left
+- Campaign missions: batch sweeps with the presets you filled in the game (areas and difficulty)
 - Tactical challenge: claim rewards and use tickets
 
 ### 03. Complete
@@ -91,7 +91,7 @@ Release builds ask GitHub at start whether something new exists. No game or acco
 | Popup Handling | Login notices, attendance, reward, battle result and help popups, handled by one global handler; notices it does not know (expiring items, network notices) are closed too, and the run goes on |
 | Battle Automation | Keeps AUTO and 3x speed on in battles |
 | Story Skip | Stories are only skipped, never read |
-| Task Configuration | Turn each task on or off and set its details; a setting with few values is chosen with buttons; campaign missions sum up what the current settings will do in one line, "Settings summary" |
+| Task Configuration | Turn each task on or off and set its details; a setting with few values is chosen with buttons |
 | Account Tracking | Nickname, level, credits, pyroxene and AP per account, shown on the My info tab (stored on this PC only) |
 | Task Profiles | Save and switch sets of selected tasks, their settings and run order; Read resources and Account record stay at the start and the end of a run whatever the order (a switch turns each on and off); a task that gives AP (cafe, free package, AP purchase and others) moved behind the AP spending is reported in the log when the run starts |
 | AP Purchase | Buy AP with pyroxene within a price limit and a count (off by default, runs only when selected) |

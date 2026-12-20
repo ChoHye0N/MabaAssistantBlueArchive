@@ -136,7 +136,7 @@
     <sys:String x:Key="TaskInfo.commission">거점 방어와 물건 회수를 정한 횟수만큼 소탕합니다.</sys:String>
     <sys:String x:Key="TaskInfo.scrimmage">학원교류회를 티켓으로 소탕합니다.</sys:String>
     <sys:String x:Key="TaskInfo.spend_event">이벤트 스토리를 넘기고, 퀘스트를 진행한 뒤 남은 AP로 소탕합니다.</sys:String>
-    <sys:String x:Key="TaskInfo.spend_mission">AP로 임무를 소탕합니다.</sys:String>
+    <sys:String x:Key="TaskInfo.spend_mission">고른 프리셋으로 임무를 일괄 소탕합니다.</sys:String>
     <sys:String x:Key="TaskInfo.tactical_challenge">보상을 받고 티켓을 씁니다.</sys:String>
     <sys:String x:Key="TaskInfo.mail_claim_all">우편함 보상을 모두 받습니다.</sys:String>
     <sys:String x:Key="TaskInfo.mission_claim_all">일일 미션 보상을 모두 받습니다.</sys:String>
@@ -206,7 +206,6 @@
     <sys:String x:Key="Setting.bounty.sweep_runs">소탕 횟수</sys:String>
     <sys:String x:Key="Setting.spend_event.sweep_runs">소탕 횟수</sys:String>
     <sys:String x:Key="SettingGroup.spend_mission.batch">일괄 소탕</sys:String>
-    <sys:String x:Key="SettingGroup.spend_mission.sweep">남은 AP 소탕</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_presets">프리셋</sys:String>
     <sys:String x:Key="SettingHint.spend_mission.batch_presets">게임 화면 왼쪽부터 센 번호</sys:String>
     <sys:String x:Key="SettingHint.craft.quick_preset">왼쪽부터 센 번호</sys:String>
@@ -217,17 +216,9 @@
     <sys:String x:Key="Setting.spend_mission.batch_rotate.off">모두 실행</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_rotate.on">하루에 하나씩</sys:String>
     <sys:String x:Key="Setting.spend_mission.batch_runs">단계별 횟수</sys:String>
-    <sys:String x:Key="Setting.spend_mission.batch_only_campaign">실행 조건</sys:String>
-    <sys:String x:Key="Setting.spend_mission.batch_only_campaign.off">항상</sys:String>
-    <sys:String x:Key="Setting.spend_mission.batch_only_campaign.on">캠페인 중에만</sys:String>
-    <sys:String x:Key="Setting.spend_mission.stage">단계</sys:String>
-    <sys:String x:Key="Setting.spend_mission.sweep_runs">횟수</sys:String>
-    <sys:String x:Key="Setting.spend_mission.sweep_only_campaign">실행 조건</sys:String>
-    <sys:String x:Key="Setting.spend_mission.sweep_only_campaign.off">항상</sys:String>
-    <sys:String x:Key="Setting.spend_mission.sweep_only_campaign.on">캠페인 중에만</sys:String>
-    <sys:String x:Key="SettingBrief.spend_mission.batch_presets">프리셋 {0}</sys:String>
-    <sys:String x:Key="SettingBrief.spend_mission.stage.highest">최고 단계</sys:String>
-    <sys:String x:Key="SettingBrief.spend_mission.stage">{0}단계</sys:String>
+    <sys:String x:Key="Setting.spend_mission.only_campaign">실행 조건</sys:String>
+    <sys:String x:Key="Setting.spend_mission.only_campaign.off">항상</sys:String>
+    <sys:String x:Key="Setting.spend_mission.only_campaign.on">캠페인 중에만</sys:String>
     <sys:String x:Key="Setting.bounty.only_campaign">캠페인 중에만 실행</sys:String>
     <sys:String x:Key="Setting.commission.only_campaign">캠페인 중에만 실행</sys:String>
     <sys:String x:Key="Setting.scrimmage.only_campaign">캠페인 중에만 실행</sys:String>
