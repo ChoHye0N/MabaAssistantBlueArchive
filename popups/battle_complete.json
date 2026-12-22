@@ -1,9 +1,12 @@
 {
   "id": "battle_complete",
-  "notes": ["Battle Complete screen with the confirm button at the bottom right (first screen after a victory)."],
+  "notes": [
+    "Battle Complete screen with the confirm button at the bottom right (first screen after a victory).",
+    "The title is drawn over the battle map, and a bright map lowers its score: about 0.94 on dark maps, 0.90 to 0.91 on a bright beach map (2026-12-22). Its threshold is 0.85; the confirm button has to match as well."
+  ],
   "priority": 6,
   "anchors": [
-    { "template": "battle_complete.png", "roi": { "x": 20, "y": 0, "w": 500, "h": 110 }, "threshold": 0.9 },
+    { "template": "battle_complete.png", "roi": { "x": 20, "y": 0, "w": 500, "h": 110 }, "threshold": 0.85 },
     { "template": "battle_complete_ok.png", "roi": { "x": 1080, "y": 610, "w": 200, "h": 110 }, "threshold": 0.9 }
   ],
   "dismiss": { "template": "battle_complete_ok.png", "roi": { "x": 1080, "y": 610, "w": 200, "h": 110 }, "threshold": 0.9 }
