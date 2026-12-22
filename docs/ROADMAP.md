@@ -10,6 +10,7 @@ A live check spends at most once (one sweep, one battle, one craft) and only wit
 - [ ] AP used by commissions and event battles: with one sweep each, the log line `AP used N` and the task's result show what the sweep cost, and the reading before the way home is not covered (the reward window after an event battle, a result still closing). Scrimmage, an event sweep and missions were right on 2026-12-20
 - [ ] A sweep count above the AP, and a battle in a mission grid map
 - [ ] Second try of a sweeping task (bounty, commissions, scrimmage, event, missions; written 2026-11-14): a failure before the confirm click is repeated and one after it is not. Entering an event story stage is marked `commits`, because whether it spends AP before the sortie is not known
+- [ ] Movie after an event story stage (written 2026-12-22 from one failed run and its log): back skips it and the run goes on to the quests
 - [ ] A lost event battle (written 2026-12-11, checked on saved frames only): a story stage or quest left uncleared stops its loop with a warning instead of being played again
 
 **Other tasks**
@@ -76,6 +77,7 @@ Ideas, each needs a decision or a look at the game first (2026-11-14):
 - [x] Missions, 2026-12-20: one batch sweep of a preset with one run per stage, the count, the AP used and the way home
 - [x] Quick craft: one craft on 2026-12-17 and three at once on 2026-12-20, with the 'craft N times?' question
 - [x] Summary lines, and AP reads with `at_most` that gave the right numbers, 2026-12-13 (no misread happened, so the rejection is unit-tested only)
+- [x] Event quests that open one after the other, 2026-12-22: quests 4 to 10 were played in one run, each picked once the list had stopped moving after the battle before
 
 ### OCR and languages
 - [x] OCR sidecar with RapidOCR; accuracy measured on saved and native crops (`docs/notes/ocr-accuracy.md`)

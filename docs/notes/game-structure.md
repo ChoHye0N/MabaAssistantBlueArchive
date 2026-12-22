@@ -96,6 +96,10 @@ An event whose play period ended still opens and says so, in place of the stage 
 
 A story stage with a battle can start the battle with a fixed team, without the formation screen (2026-11-24). Some events draw a divider between the white Story/Quest/Challenge tabs, so the white tab bar is not one area (2026-11-24).
 
+After a story stage an event can play a movie with sung subtitles over the event page, for longer than half a minute (2026-12-22, after the 8th of 9 stages). Back during it asks whether to skip it, with the same question as the memorial lobby animation; the stage's reward result follows. Which stage of an event has one: verify.
+
+Event quests open one after the other. After a quest battle the event page first shows the list as it was (the quest just cleared still with grey stars), then scrolls it and plays the unlock of the next quest, about 3 s in all (2026-12-22).
+
 ## Campaigns
 A campaign raises the rewards of one kind of content for a limited time, usually for about a week. Public sources and past announcements; no official schedule for 2026 was found.
 

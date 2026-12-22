@@ -17,9 +17,10 @@
     "Uncleared event quests (grey stars) are played with the 'quest_team' team before the highest 3-star quest is swept. Campaign missions that are not cleared are grid maps and are not played yet (roadmap).",
     "Story stages are taken from the top 'Story' tag (cleared stages lose the tag; locked ones keep a grey tag, so the first tag in the list is the first stage not cleared, and a locked one opens nothing, which ends the story). The list opens scrolled to its first open stage (seen 2026-12-11, 11 stages, about six rows in sight), so a stage above it would be out of sight: before each pick the list is dragged to its top, then down until a tag shows; the end of the list is the drag that changes nothing ('remember' and 'same' on the rows). Story scenes are skipped like the owner's earlier project does: back opens the skip confirmation, which is confirmed (popups/story_*.json). Battles use the event's preset team with AUTO.",
     "After a story stage the event page shows for a moment, then the reward result opens over it; the event title and the story tags still match through its dark overlay. The next stage is picked only once the Story/Quest tab bar is bright white again (no overlay); one white tab of at least 5000 pixels is enough, because some events draw a divider that splits the white tabs into two blobs of about 8000 (2026-11-24).",
+    "After a story stage the game may play a movie over the event page (seen 2026-12-22 after the 8th of 9 stages, with sung subtitles): it hides the event title for longer than the wait for the tab bar. While the title is gone, back opens the question whether to skip it, which the popup 'lobby_skip' confirms (the same question as for the lobby animation); the reward result of the stage follows. The reward result itself keeps the title in view, so back is never pressed over it.",
     "Every player's progress differs, so stages are chosen on screen: 'highest' takes the highest stage with 3 stars; a number picks that stage (found with OCR while scrolling). Event bonuses depend on the students in the team, so the farmed quest and the team are settings.",
     "Sweeps are confirmed only on the 'run the sweep?' question; any other dialog (for example an AP purchase offer) is closed with back. AP is read with OCR; below 20 AP the task is skipped.",
-    "A lost battle leaves its stage uncleared, so the next round would pick the same stage and spend AP on it again. The number and name line of the mission info window (the same window for story battles and quests) is remembered; when the same stage opens twice in a row, the window is closed and that loop stops with a warning. Measured on saved frames: the same stage at rest changes 0 % of that line, two stages with similar names 11 % and more.",
+    "A lost battle leaves its stage uncleared, so the next round would pick the same stage and spend AP on it again. The number and name line of the mission info window (the same window for story battles and quests) is remembered; when the same stage opens twice in a row, the window is closed and that loop stops with a warning. After a quest battle the event page shows the list as it was for a moment (the quest just cleared still has grey stars), then scrolls it and plays the unlock of the next quest (seen 2026-12-22): the list is read again only after it stayed the same for 2 s, else the loop saw no grey stars during the scroll and stopped after one quest. Measured on saved frames: the same stage at rest changes 0 % of that line, two stages with similar names 11 % and more.",
     "AP used: AP is read from the top bar before the first spending step (`ap_start`) and again before every way home that can follow one (`ap_end`); the difference is stored as `ap_used` (`spends_ap`). Both readings are optional: when one fails after something was spent, the run reports the AP used as unknown, not as zero."
   ],
   "settings": [
@@ -192,7 +193,10 @@
               "action": "loop",
               "max": 15,
               "until": { "color": { "hsv_min": [0, 0, 225], "hsv_max": [180, 40, 255], "area": [5000, 30000], "roi": { "x": 680, "y": 85, "w": 530, "h": 50 } } },
-              "steps": [{ "action": "sleep", "sleep_ms": 2000 }]
+              "steps": [
+                { "action": "sleep", "sleep_ms": 2000 },
+                { "action": "back", "when": { "absent": { "template": "event_title.png", "roi": { "x": 80, "y": 0, "w": 130, "h": 55 }, "threshold": 0.9 } } }
+              ]
             },
             { "action": "click", "x": 766, "y": 110, "on_page": "event", "no_verify": true }
           ]
@@ -313,7 +317,16 @@
               "until": { "present": { "template": "event_title.png", "roi": { "x": 80, "y": 0, "w": 130, "h": 55 }, "threshold": 0.9 } },
               "steps": [{ "action": "sleep", "sleep_ms": 2000 }]
             },
-            { "action": "click", "when": { "absent": { "template": "event_quest_tab_active.png", "roi": { "x": 680, "y": 75, "w": 540, "h": 70 }, "threshold": 0.9 } }, "template": "event_quest_tab.png", "roi": { "x": 680, "y": 75, "w": 540, "h": 70 }, "threshold": 0.9, "on_page": "event", "no_verify": true, "optional": true, "quiet": true }
+            { "action": "click", "when": { "absent": { "template": "event_quest_tab_active.png", "roi": { "x": 680, "y": 75, "w": 540, "h": 70 }, "threshold": 0.9 } }, "template": "event_quest_tab.png", "roi": { "x": 680, "y": 75, "w": 540, "h": 70 }, "threshold": 0.9, "on_page": "event", "no_verify": true, "optional": true, "quiet": true },
+            {
+              "action": "loop",
+              "max": 8,
+              "steps": [
+                { "action": "remember", "store": "quest_list", "roi": { "x": 680, "y": 130, "w": 560, "h": 560 } },
+                { "action": "sleep", "sleep_ms": 2000 },
+                { "action": "if", "when": { "same": "quest_list" }, "then": [{ "action": "break" }] }
+              ]
+            }
           ]
         }
       ]
