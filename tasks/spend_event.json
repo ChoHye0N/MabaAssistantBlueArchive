@@ -11,7 +11,7 @@
   "notes": [
     "A story episode with a battle can skip the formation screen and fight with a fixed team (seen 2026-11-24): the sortie wait is optional and the later wait for the event page covers that battle.",
     "Story stages, then the highest 3-star Quest of the event banner set in 'event_banner'.",
-    "Event route: main screen -> campaign -> banner at the top left. The banner rotates; swipe right until the first dot is lit (colour check), then swipe left for banner 2 or 3, then click at once.",
+    "Event route: main screen -> campaign -> banner at the top left. With several events the banner rotates and a white box with a dot per event is under it: swipe right until the first dot is lit (colour check), then swipe left for banner 2 or 3, then click at once. With one event there is no box and nothing to swipe to (seen 2027-01-02).",
     "An event without Story and Quest tabs (a settlement event) has no stages here: the target is skipped.",
     "An event whose play period ended still opens ('the event period has ended'): it is skipped.",
     "Uncleared event quests (grey stars) are played with the 'quest_team' team before the highest 3-star quest is swept. Campaign missions that are not cleared are grid maps and are not played yet (roadmap).",
@@ -60,29 +60,36 @@
   ],
   "steps": [
     { "action": "goto", "page": "campaign" },
+    { "action": "wait_stable", "timeout_ms": 3000 },
     {
-      "action": "loop",
-      "max": 5,
-      "until": { "color": { "hsv_min": [90, 170, 220], "hsv_max": [102, 255, 255], "area": [5, 40], "roi": { "x": 90, "y": 222, "w": 14, "h": 14 } } },
-      "steps": [
-        { "action": "swipe", "from": { "x": 60, "y": 170 }, "to": { "x": 150, "y": 170 }, "duration_ms": 300 },
-        { "action": "wait_stable", "timeout_ms": 4000 }
-      ]
-    },
-    {
-      "action": "swipe",
-      "from": { "x": 150, "y": 170 },
-      "to": { "x": 60, "y": 170 },
-      "duration_ms": 300,
-      "when": { "setting": "event_banner", "equals": 2 }
-    },
-    {
-      "action": "loop",
-      "max": 2,
-      "when": { "setting": "event_banner", "equals": 3 },
-      "steps": [
-        { "action": "swipe", "from": { "x": 150, "y": 170 }, "to": { "x": 60, "y": 170 }, "duration_ms": 300 },
-        { "action": "wait_stable", "timeout_ms": 4000 }
+      "action": "if",
+      "when": { "color": { "hsv_min": [0, 0, 225], "hsv_max": [180, 25, 255], "area": [100, 900], "roi": { "x": 80, "y": 218, "w": 50, "h": 22 } } },
+      "then": [
+        {
+          "action": "loop",
+          "max": 5,
+          "until": { "color": { "hsv_min": [90, 170, 220], "hsv_max": [102, 255, 255], "area": [5, 40], "roi": { "x": 90, "y": 222, "w": 14, "h": 14 } } },
+          "steps": [
+            { "action": "swipe", "from": { "x": 60, "y": 170 }, "to": { "x": 150, "y": 170 }, "duration_ms": 300 },
+            { "action": "wait_stable", "timeout_ms": 4000 }
+          ]
+        },
+        {
+          "action": "swipe",
+          "from": { "x": 150, "y": 170 },
+          "to": { "x": 60, "y": 170 },
+          "duration_ms": 300,
+          "when": { "setting": "event_banner", "equals": 2 }
+        },
+        {
+          "action": "loop",
+          "max": 2,
+          "when": { "setting": "event_banner", "equals": 3 },
+          "steps": [
+            { "action": "swipe", "from": { "x": 150, "y": 170 }, "to": { "x": 60, "y": 170 }, "duration_ms": 300 },
+            { "action": "wait_stable", "timeout_ms": 4000 }
+          ]
+        }
       ]
     },
     {

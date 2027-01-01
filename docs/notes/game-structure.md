@@ -14,7 +14,7 @@ The client language is chosen in the game's options and changes every text, also
 - The menu collection holds options, account, equipment, items, attendance, sticker book and title. The title button may allow a new login without closing the game (**verify**).
 - After some idle time the interface hides on the lobby; a tap brings it back.
 
-**Campaign hub.** Top row: missions, virtual aptitude test (beta, locked; added 2026-11-10, which made the missions card narrower), story. Then bounty, commissions, scrimmage, total assault, joint firing drill, grand assault, tactical challenge, limit-release showdown. Event banners sit at the top left and rotate when there are several.
+**Campaign hub.** Top row: missions, virtual aptitude test (beta, locked; added 2026-11-10, which made the missions card narrower), story. Then bounty, commissions, scrimmage, total assault, joint firing drill, grand assault, tactical challenge, limit-release showdown. Event banners sit at the top left and rotate when there are several; a white box under them then holds a dot per event, and with one event there is no box.
 
 **Sub pages.** The top bar shows AP, credits, pyroxene, the options gear and the home button.
 

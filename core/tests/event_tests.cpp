@@ -20,24 +20,40 @@ namespace {
 // main screen -> campaign -> event page (story tab) -> stage window -> story -> event page.
 class EventGame : public maba_test::SceneController, public maba::IOcr {
 public:
-    enum : std::size_t { kMain = 0, kCampaign, kEvent, kStage, kEventDone, kMovie, kSkipQuestion };
+    enum : std::size_t { kMain = 0, kCampaign, kEvent, kStage, kEventDone, kMovie, kSkipQuestion, kSecondBanner };
 
-    explicit EventGame(int stories) : SceneController({11, 12, 13, 14, 15, 16, 17}), stories_(stories) {
+    explicit EventGame(int stories) : SceneController({11, 12, 13, 14, 15, 16, 17, 18}), stories_(stories) {
         matcher.Add("main.png", {11});
-        matcher.Add("campaign_title.png", {12});
-        matcher.Add("home.png", {12, 13, 15}, {1200, 10, 40, 30});
+        matcher.Add("campaign_title.png", {12, 18});
+        matcher.Add("home.png", {12, 13, 15, 18}, {1200, 10, 40, 30});
         matcher.Add("event_title.png", {13, 15});
         matcher.Add("event_story_tag.png", {13}, {700, 300, 40, 20});
         matcher.Add("stage_episode_enter.png", {14}, {600, 500, 40, 20});
         matcher.Add("popup_lobby_skip_question.png", {17}, {600, 320, 40, 20});
         matcher.Add("dialog_ok_button.png", {17}, {760, 490, 40, 20});
-        Paint(kCampaign, 94, 226, 5, 5, {255, 170, 0});  // the dot of the newest event banner
         for (auto s : {kEvent, kEventDone}) Paint(s, 700, 95, 200, 30, {250, 250, 250});  // story tab chosen
         on_click = [this](maba::Point p, FakeController&) { Clicked(p); };
         before_screenshot = [this](FakeController&) {
             if (movie_in > 0 && --movie_in == 0) scene = kMovie;
         };
         back_to = {{kStage, kEvent}};
+    }
+
+    // Two events: a white box with a dot per banner under the banner, the dot of the one shown lit.
+    // The older event is shown at first. With one event there is no box at all.
+    void AddSecondEvent() {
+        for (auto s : {kCampaign, kSecondBanner}) Paint(s, 91, 222, 24, 13, {245, 245, 245});
+        Paint(kCampaign, 96, 226, 4, 4, {255, 190, 40});
+        Paint(kSecondBanner, 106, 226, 4, 4, {255, 190, 40});
+        two_events_ = true;
+    }
+
+    bool Swipe(maba::Point from, maba::Point to, int) override {
+        if (scene == kCampaign || scene == kSecondBanner) {
+            ++banner_swipes;
+            if (two_events_) scene = to.x > from.x ? kCampaign : kSecondBanner;
+        }
+        return true;
     }
 
     bool Back() override {
@@ -56,7 +72,8 @@ public:
 
     maba_test::SceneMatcher matcher;
     bool movie = false;  // the last story stage is followed by a movie
-    int ap = 500, played = 0, backs_on_event = 0;
+    int ap = 500, played = 0, backs_on_event = 0, banner_swipes = 0;
+    bool opened_second = false;  // the older event was opened
 
 private:
     struct Bgr { std::uint8_t b, g, r; };
@@ -72,7 +89,8 @@ private:
 
     void Clicked(maba::Point p) {
         const auto at = [&](int x, int y) { return p.x == x && p.y == y; };
-        if (scene == kMain && at(1150, 600)) scene = kCampaign;
+        if (scene == kMain && at(1150, 600)) scene = two_events_ ? kSecondBanner : kCampaign;
+        else if (scene == kSecondBanner && at(95, 165)) opened_second = true, scene = kEvent;
         else if (scene == kCampaign && at(95, 165)) scene = kEvent;
         else if (scene == kEvent && at(720 + 307, 310 - 16)) scene = kStage;
         else if (scene == kStage && at(620, 510)) {
@@ -89,6 +107,7 @@ private:
     }
 
     int stories_, movie_in = 0;
+    bool two_events_ = false;
 };
 
 template <typename Game>
@@ -148,7 +167,6 @@ public:
         matcher.Add("stage_mission_start.png", {14}, {900, 520, 40, 20});
         matcher.Add("formation_title.png", {15});
         matcher.Add("formation_sortie.png", {15}, {1150, 640, 40, 20});
-        Paint(kCampaign, 94, 226, 5, 5, {255, 170, 0});
         on_click = [this](maba::Point p, FakeController&) { Clicked(p); };
         before_screenshot = [this](FakeController&) {
             if (shots_ < 0) return;
@@ -219,6 +237,24 @@ MABA_TEST(EventPlaysTheOpenStoryStages) {
     CHECK(game.played == 3 && game.scene == EventGame::kMain);
     CHECK(r.ap_used && *r.ap_used == 30);
     CHECK(game.backs == 0);  // nothing covered the event page: back is never pressed
+}
+
+// One event has no dots under its banner: there is nothing to swipe to (seen 2027-01-02).
+MABA_TEST(EventOpensTheOnlyBannerWithoutSwiping) {
+    EventGame game(1);
+    Play(game, kStory);
+    CHECK(game.played == 1 && game.banner_swipes == 0);
+}
+
+MABA_TEST(EventSwipesToTheChosenBannerOfTwo) {
+    EventGame newest(1);
+    newest.AddSecondEvent();
+    Play(newest, kStory);
+    CHECK(newest.played == 1 && newest.banner_swipes == 1 && !newest.opened_second);
+    EventGame second(1);
+    second.AddSecondEvent();
+    Play(second, R"({"event_story": true, "clear_quests": false, "event_banner": 2})");
+    CHECK(second.played == 1 && second.opened_second);
 }
 
 // After a story stage the game may play a movie over the event page (seen 2026-12-22). Back asks

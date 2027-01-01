@@ -12,6 +12,7 @@ A live check spends at most once (one sweep, one battle, one craft) and only wit
 - [ ] Second try of a sweeping task (bounty, commissions, scrimmage, event, missions; written 2026-11-14): a failure before the confirm click is repeated and one after it is not. Entering an event story stage is marked `commits`, because whether it spends AP before the sortie is not known
 - [ ] Movie after an event story stage (written 2026-12-22 from one failed run and its log): back skips it and the run goes on to the quests
 - [ ] Battle Complete over a bright battle map (written 2026-12-22, checked on saved frames only): with the title threshold at 0.85 the screen is closed like on a dark map
+- [ ] Event banner with two or more events (changed 2027-01-02, checked on saved frames and with one event in the game): the box with the dots is seen and the chosen banner is opened
 - [ ] A lost event battle (written 2026-12-11, checked on saved frames only): a story stage or quest left uncleared stops its loop with a warning instead of being played again
 
 **Other tasks**
