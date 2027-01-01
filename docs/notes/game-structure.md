@@ -22,7 +22,7 @@ The client language is chosen in the game's options and changes every text, also
 |---|---|
 | Cafe | Two cafes. Income panel, invitation tickets, students to touch. The wheel zooms; even fully zoomed out the view does not cover the whole room |
 | Schedule | 12 locations in a list, then "all schedules" with the rooms, then a room dialog. In the room list an owned student has a pink portrait frame and a heart with the relationship rank, a student not owned a grey frame. After a room is done today its owned students get a green check and the portraits turn dark; a room without owned students shows no check (**verify**). An arrow at the right edge of a location goes to the next location and round to the first. Details: `schedule.md` |
-| Bounty | 3 locations, then a stage list |
+| Bounty | 5 locations (top to bottom: Overpass, Desert Railroad, Classroom, Road, Mansion; 고가도로, 사막 기찻길, 교실, 파괴된 도로, 고저택), then a list of 10 stages. The last two came with an update seen 2027-01-02; their English names were not seen in the English client: verify. The fifth row is cut off until the list is scrolled. In the new ones stages 01 to 07 were open while none had been cleared. The stage list opens scrolled to its end, so the first stages are above the screen |
 | Commissions | Base Defense (EXP items) and Item Retrieval (credits), then a stage list |
 | Scrimmage | 3 academies (top to bottom: Trinity, Gehenna, Millennium; 트리니티, 게헨나, 밀레니엄), then a stage list |
 | Tactical challenge | Claim rewards, opponent list, formation, sortie |

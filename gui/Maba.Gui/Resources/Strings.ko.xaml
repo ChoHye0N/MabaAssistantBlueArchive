@@ -192,6 +192,8 @@
     <sys:String x:Key="Setting.bounty.location.1">고가도로</sys:String>
     <sys:String x:Key="Setting.bounty.location.2">사막 기찻길</sys:String>
     <sys:String x:Key="Setting.bounty.location.3">교실</sys:String>
+    <sys:String x:Key="Setting.bounty.location.4">파괴된 도로</sys:String>
+    <sys:String x:Key="Setting.bounty.location.5">고저택</sys:String>
     <sys:String x:Key="Setting.scrimmage.academies">학원</sys:String>
     <sys:String x:Key="Setting.scrimmage.stage">소탕 단계</sys:String>
     <sys:String x:Key="Setting.scrimmage.sweep_runs">학원별 소탕 횟수</sys:String>

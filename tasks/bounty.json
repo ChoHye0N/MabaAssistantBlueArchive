@@ -10,6 +10,8 @@
   "notes": [
     "Route: main screen -> campaign -> bounty -> location -> stage -> MAX -> sweep.",
     "Stage names end in a letter (A, B, ...): later letters are harder and give more. Progress differs per player, so the default is the highest stage with 3 stars; 'stage' picks a number instead.",
+    "Five locations since the update seen 2027-01-02. The list scrolls by about 80 px and the fifth is cut off at the bottom; the click points lie on their row both at the top and at the end of the list, so nothing is scrolled.",
+    "The stage list opens scrolled to its end. In a location cleared only in part the stages with 3 stars are above the screen, so 'highest' drags the list down until one shows or the list stops moving.",
     "The sweep is confirmed only on the 'run the sweep?' question; any other dialog (for example a purchase offer) is closed with back."
   ],
   "settings": [
@@ -20,7 +22,7 @@
       "description": "Run only while the campaign hub shows a campaign bonus on this task's tile."
     },
     { "key": "sweep_runs", "type": "int", "default": 0, "min": 0, "max": 50, "zero_is": "max", "description": "Sweeps per stage: 0 = as many as possible (MAX), otherwise that number." },
-    { "key": "location", "type": "int", "default": 1, "min": 1, "max": 3, "ui": "segmented", "description": "Location in the list, top to bottom (1-3)." },
+    { "key": "location", "type": "int", "default": 1, "min": 1, "max": 5, "ui": "segmented", "description": "Location in the list, top to bottom (1-5)." },
     {
       "key": "stage",
       "type": "choice",
@@ -47,7 +49,7 @@
     {
       "action": "click",
       "x": 1000,
-      "y": 190,
+      "y": 180,
       "expect": { "template": "bounty_stage_list.png", "roi": { "x": 850, "y": 85, "w": 170, "h": 50 }, "threshold": 0.9 },
       "timeout_ms": 6000,
       "when": { "setting": "location", "equals": 1 }
@@ -55,7 +57,7 @@
     {
       "action": "click",
       "x": 1000,
-      "y": 300,
+      "y": 295,
       "expect": { "template": "bounty_stage_list.png", "roi": { "x": 850, "y": 85, "w": 170, "h": 50 }, "threshold": 0.9 },
       "timeout_ms": 6000,
       "when": { "setting": "location", "equals": 2 }
@@ -63,10 +65,26 @@
     {
       "action": "click",
       "x": 1000,
-      "y": 410,
+      "y": 418,
       "expect": { "template": "bounty_stage_list.png", "roi": { "x": 850, "y": 85, "w": 170, "h": 50 }, "threshold": 0.9 },
       "timeout_ms": 6000,
       "when": { "setting": "location", "equals": 3 }
+    },
+    {
+      "action": "click",
+      "x": 1000,
+      "y": 540,
+      "expect": { "template": "bounty_stage_list.png", "roi": { "x": 850, "y": 85, "w": 170, "h": 50 }, "threshold": 0.9 },
+      "timeout_ms": 6000,
+      "when": { "setting": "location", "equals": 4 }
+    },
+    {
+      "action": "click",
+      "x": 1000,
+      "y": 662,
+      "expect": { "template": "bounty_stage_list.png", "roi": { "x": 850, "y": 85, "w": 170, "h": 50 }, "threshold": 0.9 },
+      "timeout_ms": 6000,
+      "when": { "setting": "location", "equals": 5 }
     },
     { "action": "read_number", "roi": { "x": 240, "y": 178, "w": 90, "h": 40 }, "store": "tickets", "lenient": true, "optional": true },
     {
@@ -78,6 +96,17 @@
       "action": "if",
       "when": { "setting": "stage", "equals": "highest" },
       "then": [
+        {
+          "action": "loop",
+          "max": 5,
+          "until": { "present": { "template": "stage_three_stars.png", "roi": { "x": 680, "y": 130, "w": 560, "h": 560 }, "threshold": 0.9 } },
+          "steps": [
+            { "action": "remember", "store": "stage_list", "roi": { "x": 690, "y": 130, "w": 360, "h": 560 } },
+            { "action": "swipe", "from": { "x": 940, "y": 250 }, "to": { "x": 940, "y": 560 }, "duration_ms": 500 },
+            { "action": "wait_stable", "timeout_ms": 4000 },
+            { "action": "if", "when": { "same": "stage_list" }, "then": [{ "action": "break" }] }
+          ]
+        },
         {
           "action": "click",
           "template": "stage_three_stars.png",

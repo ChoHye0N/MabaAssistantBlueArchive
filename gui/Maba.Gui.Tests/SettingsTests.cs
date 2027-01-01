@@ -101,8 +101,8 @@ public static class SettingsTests
         string[] Segments(string task, string key, int min, int max) =>
             new SettingItemViewModel(task, Make.Setting(key, "int", min, min, max, ui: "segmented"), null, () => { }, Strings.Find)
                 .Segments.Select(s => s.Label).ToArray();
-        var places = Segments("bounty", "location", 1, 3);
-        T.Check(places.Distinct().Count() == 3 && places.All(p => p.Length > 1 && !char.IsDigit(p[0])));
+        var places = Segments("bounty", "location", 1, 5);
+        T.Check(places.Distinct().Count() == 5 && places.All(p => p.Length > 1 && !char.IsDigit(p[0])));
         foreach (var (task, key, max) in new[] { ("craft", "quick_crafts", 3), ("tactical_challenge", "matches", 5) })
         {
             var counts = Segments(task, key, 0, max);

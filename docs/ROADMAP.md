@@ -22,6 +22,7 @@ A live check spends at most once (one sweep, one battle, one craft) and only wit
 - [ ] Unfinished battle at login (`popups/resume_battle.json`, written 2026-12-17 from saved frames): the stop button leads to the main screen without another question
 - [ ] Game started through Steam: the wait while the new window gives no picture, and a title screen met during a task (entered, not backed out of). Entering through the age rating, the opening movie and the title worked on 2026-12-11 and 2026-12-13
 - [ ] Steam not running or signed out; the memorial lobby animation at login (skipped elsewhere)
+- [ ] Bounty in the two new locations, Road and Mansion (written 2027-01-02): a sweep there, once stages have 3 stars, and 'highest' finding a stage above the part of the list that shows first
 - [ ] Help window over the bounty list (written 2026-12-11): the popup handler closes it with its X
 - [ ] The order warning (`prefer_before`) and the start waits set in the GUI, in a real run
 - [ ] HDR: the warning on a display with HDR on, and what HDR does to the captured colours
